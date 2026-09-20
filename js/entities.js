@@ -53,6 +53,10 @@ class Unit {
     this.hoverSpeed = 0.35 + Math.random() * 0.25;
     this.hoverSeed = Math.random() * 100;
 
+    // Cơ chế Đại Chiến Titan Boss
+    this.isTitanBoss = false;
+    this.bossNovaTimer = 0;
+
     // Hàng đợi tim thời gian thực (Realtime Like Queue)
     this.likeQueue = 0;
     this.likeFireInterval = 65;
@@ -61,11 +65,31 @@ class Unit {
 
   // Tên phân hạng tiến hóa xe tăng Diep.io
   getClassName() {
+    if (this.isTitanBoss) return "👑 TITAN BOSS";
     if (this.level >= 10) return "👑 Overlord";
     if (this.level >= 7) return "💥 Destroyer";
     if (this.level >= 5) return "🔥 Triplet";
     if (this.level >= 3) return "⚡ Twin";
     return "🎯 Tank";
+  }
+
+  // Đột biến thành TITAN BOSS (Cơ chế cân bằng tự động khi có người quá mạnh)
+  mutateToTitanBoss() {
+    this.isTitanBoss = true;
+    this.targetRadius = this.baseRadius * 2.2;
+    this.maxHp = 18000;
+    this.hp = this.maxHp;
+    this.attack = Math.round(this.attack * 1.6);
+    this.bossNovaTimer = 0;
+
+    window.soundEngine.playMegaNuke();
+    window.fxManager.spawnShockwave(this.x, this.y, 250, "#f59e0b", 12);
+    window.fxManager.spawnExplosion(this.x, this.y, 60, "#f59e0b", [5, 12]);
+    window.fxManager.triggerShake(16, 700);
+
+    if (window.game) {
+      window.game.onUnitMutatedToBoss(this);
+    }
   }
 
   // Tăng điểm kinh nghiệm khi bắn vỡ hình khối Diep.io
@@ -122,6 +146,13 @@ class Unit {
     window.fxManager.spawnText(this.x, this.y - this.radius - 20, `${this.getClassName()} CẤP ${this.level}!`, "#d97706", 16, true);
     window.fxManager.spawnShockwave(this.x, this.y, this.radius * 2.5, "#f59e0b", 6);
     window.fxManager.spawnExplosion(this.x, this.y, 25, "#f59e0b", [3, 7]);
+
+    // Kiểm tra đột biến thành TITAN BOSS nếu đạt kill streak >= 6 hoặc Cấp 10
+    if (!this.isTitanBoss && (this.kills >= 6 || this.level >= 10)) {
+      if (window.game && !window.game.activeTitanBoss) {
+        this.mutateToTitanBoss();
+      }
+    }
   }
 
   takeDamage(amount, attacker = null) {
@@ -141,6 +172,15 @@ class Unit {
 
     if (remainingDamage > 0) {
       this.hp -= remainingDamage;
+
+      // Cập nhật thanh máu Boss trực tiếp nếu đây là Titan Boss
+      if (this.isTitanBoss) {
+        const bossFill = document.getElementById("bossHpFill");
+        if (bossFill) {
+          bossFill.style.width = `${Math.max(0, (this.hp / this.maxHp) * 100)}%`;
+        }
+      }
+
       const isCrit = Math.random() < 0.25;
       const displayDamage = Math.round(remainingDamage);
       const color = isCrit ? "#e11d48" : "#334155";
@@ -173,10 +213,14 @@ class Unit {
   }
 
   onDeath(killer) {
-    window.soundEngine.playExplosion(1.5);
-    window.fxManager.spawnExplosion(this.x, this.y, 45, this.color, [3, 8]);
-    window.fxManager.spawnShockwave(this.x, this.y, 90, this.color, 7);
-    window.fxManager.triggerShake(6, 200);
+    window.soundEngine.playExplosion(this.isTitanBoss ? 2.6 : 1.5);
+    window.fxManager.spawnExplosion(this.x, this.y, this.isTitanBoss ? 80 : 45, this.color, [4, 10]);
+    window.fxManager.spawnShockwave(this.x, this.y, this.isTitanBoss ? 180 : 90, this.color, 8);
+    window.fxManager.triggerShake(this.isTitanBoss ? 16 : 6, 350);
+
+    if (this.isTitanBoss && window.game) {
+      window.game.onTitanBossDefeated(this, killer);
+    }
 
     if (killer && killer.isAlive) {
       killer.onKillEnemy();
@@ -375,6 +419,26 @@ class Unit {
     this.x = Math.max(margin, Math.min(width - margin, this.x));
     this.y = Math.max(margin + 55, Math.min(height - margin - 25, this.y));
 
+    // Cơ chế phòng vệ tự động của Titan Boss: Sóng chấn đẩy lùi mỗi 8.5s
+    if (this.isTitanBoss) {
+      this.bossNovaTimer += dt;
+      if (this.bossNovaTimer >= 8500) {
+        this.bossNovaTimer = 0;
+        window.soundEngine.playShockwave();
+        window.fxManager.spawnShockwave(this.x, this.y, 220, "#f59e0b", 9);
+        window.fxManager.spawnText(this.x, this.y - this.radius - 28, "SÓNG CHẤN PHÒNG VỆ!", "#f59e0b", 16, true);
+        enemies.forEach(e => {
+          const d = Math.hypot(e.x - this.x, e.y - this.y);
+          if (d < 220) {
+            const angle = Math.atan2(e.y - this.y, e.x - this.x);
+            e.vx += Math.cos(angle) * 11;
+            e.vy += Math.sin(angle) * 11;
+            e.takeDamage(320, this);
+          }
+        });
+      }
+    }
+
     const now = Date.now();
 
     // 1. Xả đạn từ hàng đợi tim thời gian thực (Zero Delay Like Stream)
@@ -514,6 +578,21 @@ class Unit {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(this.level, badgeX, badgeY);
+
+    // Vương miện hoàng gia và hào quang xoay quanh Titan Boss
+    if (this.isTitanBoss) {
+      ctx.save();
+      ctx.font = "22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("👑", this.x, this.y - this.radius - 36);
+
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius + 12 + Math.sin(this.pulseAngle * 2) * 3, 0, Math.PI * 2);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Tên người xem và cấp phân hạng xe tăng nổi phía trên
     const nameY = this.y - this.radius - 20;

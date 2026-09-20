@@ -47,6 +47,9 @@ class TikTokWarfareGame {
     this.lastBotSpawnTime = 0;
     this.lastBotActionTime = 0;
 
+    // Cơ chế Đại Chiến Titan Boss (Cân bằng khi có người quá mạnh)
+    this.activeTitanBoss = null;
+
     // Trạng thái kết nối WebSocket tới TikTok Bridge
     this.wsConnected = false;
     this.tiktokUser = null;
@@ -214,11 +217,19 @@ class TikTokWarfareGame {
     const user = data.user;
     if (!user || !user.id) return;
 
-    // Lấy hoặc tự động sinh tướng cho người xem này
+    // Lấy hoặc tự động sinh tướng cho người xem (có giới hạn số lượng tối đa trên sân để đảm bảo 60 FPS mượt mà)
     let unit = this.userUnits.get(user.id);
     if (!unit || !unit.isAlive) {
-      unit = this.smartSpawn(user.name, user.avatar);
-      this.userUnits.set(user.id, unit);
+      const maxUnits = 36;
+      if (this.units.length < maxUnits) {
+        unit = this.smartSpawn(user.name, user.avatar);
+        this.userUnits.set(user.id, unit);
+      } else {
+        // Khi phòng live quá đông (như live @tz.official_ có hàng nghìn người),
+        // gắn hành động của người xem vào một tướng đồng minh ngẫu nhiên trên sân để không làm tụt FPS
+        const livingUnits = this.units.filter(u => u.isAlive);
+        unit = livingUnits[Math.floor(Math.random() * livingUnits.length)];
+      }
     }
 
     if (data.type === "comment") {
@@ -425,10 +436,67 @@ class TikTokWarfareGame {
   }
 
   smartSpawn(name = null, avatarUrl = null) {
-    const leftCount = this.units.filter(u => u.team === "LEFT" && u.isAlive).length;
-    const rightCount = this.units.filter(u => u.team === "RIGHT" && u.isAlive).length;
-    const team = leftCount <= rightCount ? "LEFT" : "RIGHT";
+    let team = "LEFT";
+
+    // CƠ CHẾ CÂN BẰNG TỰ ĐỘNG KHI CÓ TITAN BOSS:
+    // Nếu có 1 người đã trở thành Titan Boss, khóa hoàn toàn phe của Boss,
+    // toàn bộ người mới tham gia tự động gia nhập phe đối lập (Liên Minh Thợ Săn)
+    if (this.activeTitanBoss && this.activeTitanBoss.isAlive) {
+      team = this.activeTitanBoss.team === "LEFT" ? "RIGHT" : "LEFT";
+    } else {
+      const leftCount = this.units.filter(u => u.team === "LEFT" && u.isAlive).length;
+      const rightCount = this.units.filter(u => u.team === "RIGHT" && u.isAlive).length;
+      team = leftCount <= rightCount ? "LEFT" : "RIGHT";
+    }
+
     return this.spawnUnit(team, name || window.avatarManager.getRandomName(), avatarUrl);
+  }
+
+  // Khi có một tướng đạt chuỗi tiêu diệt lớn và tiến hóa thành TITAN BOSS
+  onUnitMutatedToBoss(boss) {
+    this.activeTitanBoss = boss;
+    const bossTeam = boss.team === "LEFT" ? "PHE LAM" : "PHE ĐỎ";
+    const hunterTeam = boss.team === "LEFT" ? "PHE ĐỎ" : "PHE LAM";
+    const bossColor = boss.team === "LEFT" ? "#0284c7" : "#e11d48";
+
+    this.triggerMegaBanner(`👑 ${boss.name} TIẾN HÓA THÀNH TITAN BOSS (${bossTeam})!`);
+    this.pushNotification(`⚠️ BÁO ĐỘNG ĐẠI CHIẾN: ${boss.name} đã trở thành Titan Boss! Toàn bộ người xem gia nhập ${hunterTeam} để săn Boss!`, bossColor);
+
+    const banner = document.getElementById("bossRaidBanner");
+    const title = document.getElementById("bossRaidTitle");
+    const sub = document.getElementById("bossRaidSub");
+    const fill = document.getElementById("bossHpFill");
+    if (banner && title && fill) {
+      banner.classList.remove("hidden");
+      title.innerText = `Boss: ${boss.name} (${bossTeam})`;
+      fill.style.width = "100%";
+      if (sub) sub.innerText = `Khóa phe ${bossTeam}! Toàn bộ người xem gia nhập ${hunterTeam} để hạ gục Boss!`;
+    }
+  }
+
+  // Khi TITAN BOSS bị tiêu diệt
+  onTitanBossDefeated(boss, killer) {
+    const killerName = killer ? killer.name : "Liên Minh Thợ Săn";
+    const hunterTeam = boss.team === "LEFT" ? "PHE ĐỎ" : "PHE LAM";
+    const hunterColor = boss.team === "LEFT" ? "#e11d48" : "#0284c7";
+
+    this.triggerMegaBanner(`🎉 ${killerName} ĐÃ HẠ GỤC TITAN BOSS! ${hunterTeam} CHIẾN THẮNG!`);
+    this.pushNotification(`🏆 TITAN BOSS ĐÃ BỊ TIÊU DIỆT! ${killerName} nhận thưởng 5000 XP! Cân bằng 2 phe trở lại!`, hunterColor);
+    window.soundEngine.playMegaNuke();
+    window.fxManager.triggerShake(20, 1000);
+
+    // Thưởng kinh nghiệm và khiên lớn cho thợ săn kết liễu
+    if (killer && killer.isAlive) {
+      killer.gainXp(3000);
+      killer.applyShield(3500, 12000);
+    }
+
+    this.activeTitanBoss = null;
+
+    const banner = document.getElementById("bossRaidBanner");
+    if (banner) {
+      banner.classList.add("hidden");
+    }
   }
 
   spawnUnit(team, name, avatarUrl = null) {

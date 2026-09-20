@@ -107,10 +107,13 @@ class FloatingText {
     ctx.save();
     ctx.globalAlpha = Math.max(0, this.alpha);
     ctx.font = `bold ${Math.round(this.fontSize * this.scale)}px 'Inter', sans-serif`;
-    ctx.fillStyle = this.color;
     ctx.textAlign = "center";
-    ctx.shadowBlur = 3;
-    ctx.shadowColor = "rgba(255, 255, 255, 0.8)";
+
+    // Viền sáng nhẹ tương phản siêu nhanh (Không dùng shadowBlur gây lag CPU)
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(this.text, this.x + 1, this.y + 1);
+
+    ctx.fillStyle = this.color;
     ctx.fillText(this.text, this.x, this.y);
     ctx.restore();
   }
@@ -154,50 +157,46 @@ class SpeechBubble {
     const x = this.targetUnit.x;
     const y = this.targetUnit.y - this.targetUnit.radius - 32;
 
-    ctx.save();
     ctx.globalAlpha = Math.max(0, this.alpha);
 
     ctx.font = "600 12px 'Inter', sans-serif";
     const textWidth = ctx.measureText(this.text).width;
     const paddingX = 10;
-    const paddingY = 6;
     const bubbleWidth = Math.max(48, textWidth + paddingX * 2);
     const bubbleHeight = 24;
     const bx = x - bubbleWidth / 2;
     const by = y - bubbleHeight;
     const radius = 8;
 
-    // Bóng đổ mềm mại phong cách Light Mode
-    ctx.shadowColor = "rgba(0, 0, 0, 0.12)";
-    ctx.shadowBlur = 8;
-    ctx.shadowOffsetY = 3;
+    // Bóng đổ hình học tốc độ cao (thay thế shadowBlur)
+    ctx.fillStyle = "rgba(15, 23, 42, 0.08)";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx, by + 2, bubbleWidth, bubbleHeight, radius);
+    else ctx.rect(bx, by + 2, bubbleWidth, bubbleHeight);
+    ctx.fill();
 
     // Thân bong bóng thoại màu trắng ngọc trai
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.moveTo(bx + radius, by);
-    ctx.lineTo(bx + bubbleWidth - radius, by);
-    ctx.quadraticCurveTo(bx + bubbleWidth, by, bx + bubbleWidth, by + radius);
-    ctx.lineTo(bx + bubbleWidth, by + bubbleHeight - radius);
-    ctx.quadraticCurveTo(bx + bubbleWidth, by + bubbleHeight, bx + bubbleWidth - radius, by + bubbleHeight);
-    
-    // Mũi nhọn trỏ xuống đầu tướng
-    ctx.lineTo(x + 5, by + bubbleHeight);
-    ctx.lineTo(x, by + bubbleHeight + 6);
-    ctx.lineTo(x - 5, by + bubbleHeight);
-
-    ctx.lineTo(bx + radius, by + bubbleHeight);
-    ctx.quadraticCurveTo(bx, by + bubbleHeight, bx, by + bubbleHeight - radius);
-    ctx.lineTo(bx, by + radius);
-    ctx.quadraticCurveTo(bx, by, bx + radius, by);
-    ctx.closePath();
+    if (ctx.roundRect) ctx.roundRect(bx, by, bubbleWidth, bubbleHeight, radius);
+    else ctx.rect(bx, by, bubbleWidth, bubbleHeight);
     ctx.fill();
 
-    // Viền sáng theo màu phe
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
+    // Mũi nhọn trỏ xuống
+    ctx.beginPath();
+    ctx.moveTo(x - 5, by + bubbleHeight);
+    ctx.lineTo(x, by + bubbleHeight + 5);
+    ctx.lineTo(x + 5, by + bubbleHeight);
+    ctx.closePath();
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+
+    // Viền màu phe
     ctx.strokeStyle = this.targetUnit.color || "#0284c7";
     ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx, by, bubbleWidth, bubbleHeight, radius);
+    else ctx.rect(bx, by, bubbleWidth, bubbleHeight);
     ctx.stroke();
 
     // Nội dung chữ bình luận sắc nét
@@ -205,8 +204,6 @@ class SpeechBubble {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(this.text, x, by + bubbleHeight / 2);
-
-    ctx.restore();
   }
 }
 
@@ -245,12 +242,11 @@ class Shockwave {
     if (!this.active) return;
     const progress = this.radius / this.maxRadius;
     const alpha = Math.max(0, 1 - progress);
+
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = this.color;
     ctx.lineWidth = Math.max(1, this.lineWidth * (1 - progress * 0.7));
-    ctx.shadowBlur = 6;
-    ctx.shadowColor = this.color;
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
     ctx.stroke();
@@ -365,6 +361,7 @@ class FXManager {
   }
 
   draw(ctx) {
+    ctx.save();
     for (let i = 0; i < this.shockwavePoolSize; i++) {
       if (this.shockwaves[i].active) this.shockwaves[i].draw(ctx);
     }
@@ -377,6 +374,7 @@ class FXManager {
     for (let i = 0; i < this.bubblePoolSize; i++) {
       if (this.bubbles[i].active) this.bubbles[i].draw(ctx);
     }
+    ctx.restore();
   }
 }
 

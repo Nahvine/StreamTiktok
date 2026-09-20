@@ -136,17 +136,18 @@ class AvatarManager {
 
     ctx.restore();
 
-    // Viền tròn phát sáng theo màu phe
+    // Viền tròn phát sáng theo màu phe với hiệu ứng vòng hào quang nhẹ
     ctx.beginPath();
     ctx.arc(32, 32, 28, 0, Math.PI * 2);
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = teamColor;
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = teamColor + "55";
     ctx.stroke();
 
-    ctx.shadowBlur = 8;
-    ctx.shadowColor = teamColor;
+    ctx.beginPath();
+    ctx.arc(32, 32, 28, 0, Math.PI * 2);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = teamColor;
     ctx.stroke();
-    ctx.shadowBlur = 0;
   }
 }
 

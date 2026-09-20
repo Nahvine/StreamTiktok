@@ -342,8 +342,6 @@ class Unit {
   update(dt, enemies, allies, width, height, shapes = []) {
     if (!this.isAlive) return null;
 
-    this.pulseAngle += 0.04 * (dt / 16.66);
-
     if (this.radius < this.targetRadius) {
       this.radius += (this.targetRadius - this.radius) * 0.05 * (dt / 16.66);
     }
@@ -353,15 +351,17 @@ class Unit {
       if (this.shieldTimer <= 0) this.shield = 0;
     }
 
-    // Tìm mục tiêu để ngắm nòng pháo: ưu tiên kẻ địch, nếu không có kẻ địch thì ngắm khối neutral shapes
+    // Tìm mục tiêu để ngắm nòng pháo: ưu tiên kẻ địch, nếu không có kẻ địch thì ngắm khối neutral shapes (Khoảng cách bình phương siêu tốc)
     let target = null;
-    let targetDist = Infinity;
+    let targetDistSq = Infinity;
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (!e.isAlive) continue;
-      const dist = Math.hypot(e.x - this.x, e.y - this.y);
-      if (dist < targetDist) {
-        targetDist = dist;
+      const dx = e.x - this.x;
+      const dy = e.y - this.y;
+      const dSq = dx * dx + dy * dy;
+      if (dSq < targetDistSq) {
+        targetDistSq = dSq;
         target = e;
       }
     }
@@ -369,9 +369,11 @@ class Unit {
       for (let i = 0; i < shapes.length; i++) {
         const s = shapes[i];
         if (!s.isAlive) continue;
-        const dist = Math.hypot(s.x - this.x, s.y - this.y);
-        if (dist < targetDist) {
-          targetDist = dist;
+        const dx = s.x - this.x;
+        const dy = s.y - this.y;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < targetDistSq) {
+          targetDistSq = dSq;
           target = s;
         }
       }
@@ -383,28 +385,33 @@ class Unit {
 
     // VẬT LÝ BỒNG BỀNH DIEP.IO:
     // Ma sát trượt tắt dần + dao động bồng bềnh nhẹ tại chỗ (KHÔNG tự động lao vào giữa)
-    this.vx *= this.friction;
-    this.vy *= this.friction;
-
-    const curSpeed = Math.hypot(this.vx, this.vy);
-    if (curSpeed > 9) {
-      this.vx = (this.vx / curSpeed) * 9;
-      this.vy = (this.vy / curSpeed) * 9;
+    const curSpeedSq = this.vx * this.vx + this.vy * this.vy;
+    if (curSpeedSq > 0.0001) {
+      this.vx *= 0.88;
+      this.vy *= 0.88;
+    } else {
+      this.vx = 0;
+      this.vy = 0;
     }
 
+    // Dao động lượn bồng bềnh tự nhiên (Hover float)
+    this.pulseAngle += 0.035;
     const floatHoverX = Math.cos(this.pulseAngle * this.hoverSpeed + this.hoverSeed) * 0.24;
     const floatHoverY = Math.sin(this.pulseAngle * this.hoverSpeed + this.hoverSeed) * 0.24;
 
-    // Lực dãn cách nhẹ giữa các đồng minh TRÊN TRỤC DỌC (Y) để không bị đè lên nhau, tuyệt đối không đẩy ngang sang giữa sân
+    // Lực dãn cách nhẹ giữa các đồng minh TRÊN TRỤC DỌC (Y) (AABB + khoảng cách bình phương)
     let separationY = 0;
     for (let i = 0; i < allies.length; i++) {
       const ally = allies[i];
       if (ally === this || !ally.isAlive) continue;
       const sepDistX = this.x - ally.x;
+      if (sepDistX > 60 || sepDistX < -60) continue;
       const sepDistY = this.y - ally.y;
-      const sepDist = Math.hypot(sepDistX, sepDistY);
+      if (sepDistY > 60 || sepDistY < -60) continue;
       const minDist = this.radius + ally.radius + 6;
-      if (sepDist > 0 && sepDist < minDist) {
+      const sepDistSq = sepDistX * sepDistX + sepDistY * sepDistY;
+      if (sepDistSq > 0 && sepDistSq < minDist * minDist) {
+        const sepDist = Math.sqrt(sepDistSq);
         const factor = (minDist - sepDist) / minDist;
         separationY += (sepDistY / sepDist) * factor * 0.9;
       }
@@ -428,9 +435,10 @@ class Unit {
         window.fxManager.spawnShockwave(this.x, this.y, 220, "#f59e0b", 9);
         window.fxManager.spawnText(this.x, this.y - this.radius - 28, "SÓNG CHẤN PHÒNG VỆ!", "#f59e0b", 16, true);
         enemies.forEach(e => {
-          const d = Math.hypot(e.x - this.x, e.y - this.y);
-          if (d < 220) {
-            const angle = Math.atan2(e.y - this.y, e.x - this.x);
+          const edx = e.x - this.x;
+          const edy = e.y - this.y;
+          if (edx * edx + edy * edy < 220 * 220) {
+            const angle = Math.atan2(edy, edx);
             e.vx += Math.cos(angle) * 11;
             e.vy += Math.sin(angle) * 11;
             e.takeDamage(320, this);
@@ -449,7 +457,7 @@ class Unit {
     }
 
     // 2. Tự động bắn nếu có mục tiêu trong tầm
-    if (target && targetDist <= this.attackRange && now - this.lastAttackTime >= this.attackInterval) {
+    if (target && targetDistSq <= this.attackRange * this.attackRange && now - this.lastAttackTime >= this.attackInterval) {
       this.lastAttackTime = now;
       return this.manualFire(target);
     }
@@ -662,29 +670,41 @@ class Bullet {
       window.fxManager.spawnParticle(this.x, this.y, 0, 0, 2, this.color, 0.08, "circle");
     }
 
-    // Va chạm với tướng đối phương
+    // Va chạm với tướng đối phương (Thuật toán Fast AABB + Squared Distance, loại bỏ Math.sqrt)
+    const bx = this.x;
+    const by = this.y;
+    const br = this.radius;
+
     for (let i = 0; i < enemies.length; i++) {
       const enemy = enemies[i];
       if (!enemy.isAlive) continue;
-      const dist = Math.hypot(enemy.x - this.x, enemy.y - this.y);
-      if (dist <= enemy.radius + this.radius) {
-        enemy.takeDamage(this.damage, this.owner);
-        this.isAlive = false;
-        return;
+      const maxR = enemy.radius + br;
+      const dx = enemy.x - bx;
+      if (dx > -maxR && dx < maxR) {
+        const dy = enemy.y - by;
+        if (dy > -maxR && dy < maxR && (dx * dx + dy * dy <= maxR * maxR)) {
+          enemy.takeDamage(this.damage, this.owner);
+          this.isAlive = false;
+          return;
+        }
       }
     }
 
-    // Va chạm với các hình khối Diep.io (Yellow Squares, Red Triangles, Blue Pentagons, Alpha)
+    // Va chạm với các hình khối Diep.io
     for (let i = 0; i < shapes.length; i++) {
       const s = shapes[i];
       if (!s.isAlive) continue;
-      const dist = Math.hypot(s.x - this.x, s.y - this.y);
-      if (dist <= s.radius + this.radius) {
-        s.takeDamage(this.damage, this.owner);
-        window.soundEngine.playShapePop();
-        window.fxManager.spawnParticle(this.x, this.y, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, 3, s.color, 0.08, "spark");
-        this.isAlive = false;
-        return;
+      const maxR = s.radius + br;
+      const dx = s.x - bx;
+      if (dx > -maxR && dx < maxR) {
+        const dy = s.y - by;
+        if (dy > -maxR && dy < maxR && (dx * dx + dy * dy <= maxR * maxR)) {
+          s.takeDamage(this.damage, this.owner);
+          window.soundEngine.playShapePop();
+          window.fxManager.spawnParticle(bx, by, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, 3, s.color, 0.08, "spark");
+          this.isAlive = false;
+          return;
+        }
       }
     }
   }
@@ -730,7 +750,8 @@ class Rocket {
     if (this.target && this.target.isAlive) {
       const dx = this.target.x - this.x;
       const dy = this.target.y - this.y;
-      const dist = Math.hypot(dx, dy) || 1;
+      const distSq = dx * dx + dy * dy;
+      const dist = distSq > 0 ? Math.sqrt(distSq) : 1;
       const targetVx = (dx / dist) * this.speed;
       const targetVy = (dy / dist) * this.speed;
       this.vx += (targetVx - this.vx) * 0.12 * (dt / 16.66);
@@ -743,8 +764,10 @@ class Rocket {
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (!e.isAlive) continue;
-      const dist = Math.hypot(e.x - this.x, e.y - this.y);
-      if (dist <= e.radius + 8) {
+      const ex = e.x - this.x;
+      const ey = e.y - this.y;
+      const hitRadius = e.radius + 8;
+      if (ex * ex + ey * ey <= hitRadius * hitRadius) {
         this.explode(enemies);
         return;
       }
@@ -766,8 +789,11 @@ class Rocket {
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (!e.isAlive) continue;
-      const dist = Math.hypot(e.x - this.x, e.y - this.y);
-      if (dist <= splashRadius) {
+      const exd = e.x - this.x;
+      const eyd = e.y - this.y;
+      const distSq = exd * exd + eyd * eyd;
+      if (distSq <= splashRadius * splashRadius) {
+        const dist = Math.sqrt(distSq);
         const falloff = 1 - (dist / splashRadius) * 0.5;
         e.takeDamage(this.damage * falloff, this.owner);
       }
@@ -905,8 +931,11 @@ class ClusterBomb {
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (!e.isAlive) continue;
-      const dist = Math.hypot(e.x - this.targetX, e.y - this.targetY);
-      if (dist <= radius) {
+      const bxd = e.x - this.targetX;
+      const byd = e.y - this.targetY;
+      const distSq = bxd * bxd + byd * byd;
+      if (distSq <= radius * radius) {
+        const dist = Math.sqrt(distSq);
         const falloff = 1 - (dist / radius) * 0.4;
         e.takeDamage(this.damage * falloff, this.owner);
       }
@@ -950,8 +979,9 @@ class MegaNuke {
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (!e.isAlive) continue;
-      const dist = Math.hypot(e.x - this.x, e.y - this.y);
-      if (dist <= this.radius && !e._hitByNuke) {
+      const nxd = e.x - this.x;
+      const nyd = e.y - this.y;
+      if (nxd * nxd + nyd * nyd <= this.radius * this.radius && !e._hitByNuke) {
         e._hitByNuke = true;
         e.takeDamage(this.damage, this.owner);
         window.fxManager.spawnExplosion(e.x, e.y, 15, "#0284c7", [3, 7]);

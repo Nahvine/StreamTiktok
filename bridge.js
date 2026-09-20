@@ -2,27 +2,24 @@
  * TIKTOK LIVE BRIDGE SERVER
  * -------------------------
  * Cầu nối trung gian đọc dữ liệu trực tiếp từ TikTok Live và truyền về game qua WebSocket.
+ * Sử dụng TikTokLiveConnection (v2.5.0).
  * 
  * Cách dùng:
- *   node bridge.js @ten_tai_khoan_tiktok
- * 
- * Ví dụ:
- *   node bridge.js @streamer_vn
+ *   node bridge.js @_bevish_
  */
 
 const http = require('http');
 const { WebSocketServer } = require('ws');
-const { WebcastPushConnection } = require('tiktok-live-connector');
+const { TikTokLiveConnection } = require('tiktok-live-connector');
 
 const WS_PORT = 8878;
 const HTTP_PORT = 8879;
 
-// Lấy username từ tham số dòng lệnh hoặc mặc định
 let tiktokUsername = process.argv[2] ? process.argv[2].replace('@', '') : null;
 
 // Khởi tạo WebSocket Server cho Web Game kết nối
 const wss = new WebSocketServer({ port: WS_PORT });
-console.log(`[Bridge] WebSocket Server dang chay tai ws://localhost:${WS_PORT}`);
+console.log(`[Bridge] WebSocket Server đang chạy tại ws://localhost:${WS_PORT}`);
 
 function broadcast(data) {
   const jsonStr = JSON.stringify(data);
@@ -33,8 +30,11 @@ function broadcast(data) {
   });
 }
 
+let tiktokConnection = null;
+let tiktokConnectionState = false;
+
 wss.on('connection', (ws) => {
-  console.log('[Bridge] Game client da ket noi vao WebSocket');
+  console.log('[Bridge] Game client đã kết nối vào WebSocket');
   ws.send(JSON.stringify({
     type: 'status',
     connected: Boolean(tiktokConnectionState),
@@ -42,9 +42,8 @@ wss.on('connection', (ws) => {
   }));
 });
 
-// Khởi tạo HTTP Server dự phòng (cho phép gửi webhook từ TikFinity hoặc curl test)
+// HTTP API Server (Hỗ trợ đổi kênh TikTok trực tiếp từ Web UI hoặc Webhook)
 const server = http.createServer((req, res) => {
-  // CORS Headers
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -93,15 +92,22 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(HTTP_PORT, () => {
-  console.log(`[Bridge] HTTP API Server dang chay tai http://localhost:${HTTP_PORT}`);
+  console.log(`[Bridge] HTTP API Server đang chạy tại http://localhost:${HTTP_PORT}`);
 });
 
-let tiktokConnection = null;
-let tiktokConnectionState = false;
+function extractAvatar(user) {
+  if (!user) return null;
+  return (
+    user.avatarThumb?.urlListList?.[0] ||
+    user.profilePicture?.urlListList?.[0] ||
+    user.avatarMedium?.urlListList?.[0] ||
+    null
+  );
+}
 
 function connectToTikTok(user) {
   tiktokUsername = user.replace('@', '');
-  console.log(`[Bridge] Dang ket noi toi TikTok Live cua @${tiktokUsername}...`);
+  console.log(`[Bridge] Đang kết nối tới TikTok Live của @${tiktokUsername}...`);
 
   if (tiktokConnection) {
     try {
@@ -109,24 +115,20 @@ function connectToTikTok(user) {
     } catch (e) {}
   }
 
-  tiktokConnection = new WebcastPushConnection(tiktokUsername, {
-    processInitialData: false,
-    enableExtendedGiftInfo: true,
-    requestPollingIntervalMs: 1000
-  });
+  tiktokConnection = new TikTokLiveConnection(tiktokUsername, {});
 
   tiktokConnection.connect().then(state => {
     tiktokConnectionState = true;
-    console.log(`[Bridge] Ket noi THANH CONG toi phong livestream cua @${tiktokUsername} (Room ID: ${state.roomId})`);
+    console.log(`[Bridge] KẾT NỐI THÀNH CÔNG tới phòng livestream của @${tiktokUsername} (Room ID: ${tiktokConnection.roomId})`);
     broadcast({
       type: 'status',
       connected: true,
       username: tiktokUsername,
-      roomId: state.roomId
+      roomId: tiktokConnection.roomId
     });
   }).catch(err => {
     tiktokConnectionState = false;
-    console.error(`[Bridge] Loi ket noi toi @${tiktokUsername}:`, err.message || err);
+    console.error(`[Bridge] Lỗi kết nối tới @${tiktokUsername}:`, err.message || err);
     broadcast({
       type: 'status',
       connected: false,
@@ -135,71 +137,98 @@ function connectToTikTok(user) {
     });
   });
 
-  // Sự kiện bình luận (Chat)
+  // Bắt sự kiện bình luận (Chat)
   tiktokConnection.on('chat', data => {
-    console.log(`[Chat] @${data.uniqueId} (${data.nickname}): ${data.comment}`);
+    const userId = data.user?.displayId || data.user?.id || 'user_' + Math.random().toString(36).substr(2, 6);
+    const userName = data.user?.nickname || data.user?.displayId || 'Khán giả';
+    const comment = data.content || data.comment || '';
+    const avatar = extractAvatar(data.user);
+
+    console.log(`[Chat] @${userId} (${userName}): "${comment}"`);
     broadcast({
       type: 'comment',
       user: {
-        id: data.uniqueId,
-        name: data.nickname || data.uniqueId,
-        avatar: data.profilePictureUrl || null
+        id: userId,
+        name: userName,
+        avatar: avatar
       },
-      text: data.comment
+      text: comment
     });
   });
 
-  // Sự kiện thả tim (Like)
+  // Bắt sự kiện thả tim (Like)
   tiktokConnection.on('like', data => {
-    console.log(`[Like] @${data.uniqueId} tha ${data.likeCount} tim`);
+    const userId = data.user?.displayId || data.user?.id || 'liker_' + Math.random().toString(36).substr(2, 6);
+    const userName = data.user?.nickname || data.user?.displayId || 'Khán giả';
+    const avatar = extractAvatar(data.user);
+    const count = data.count || 1;
+    const total = data.total || data.totalLikeCount || count;
+
+    console.log(`[Like] @${userId} (${userName}) thả ${count} tim (Tổng phòng: ${total})`);
     broadcast({
       type: 'like',
       user: {
-        id: data.uniqueId,
-        name: data.nickname || data.uniqueId,
-        avatar: data.profilePictureUrl || null
+        id: userId,
+        name: userName,
+        avatar: avatar
       },
-      count: data.likeCount || 1,
-      totalLikes: data.totalLikeCount
+      count: count,
+      totalLikes: total
     });
   });
 
-  // Sự kiện gửi quà (Gift / Donate)
+  // Bắt sự kiện gửi quà (Gift)
   tiktokConnection.on('gift', data => {
-    // Chỉ xử lý khi chuỗi tặng quà kết thúc hoặc quà đơn
-    if (data.giftType === 1 && !data.repeatEnd) return;
+    const userId = data.user?.displayId || data.user?.id || 'donor_' + Math.random().toString(36).substr(2, 6);
+    const userName = data.user?.nickname || data.user?.displayId || 'Mạnh thường quân';
+    const avatar = extractAvatar(data.user);
+    const giftName = data.giftDetails?.giftName || data.gift?.name || data.giftName || 'Quà';
+    const diamondCount = data.giftDetails?.diamondCount || data.gift?.diamondCount || data.diamondCount || 1;
 
-    console.log(`[Gift] @${data.uniqueId} tang ${data.giftName} (Diamonds: ${data.diamondCount})`);
+    console.log(`[Gift] @${userId} (${userName}) tặng ${giftName} (Kim cương: ${diamondCount})`);
     broadcast({
       type: 'gift',
       user: {
-        id: data.uniqueId,
-        name: data.nickname || data.uniqueId,
-        avatar: data.profilePictureUrl || null
+        id: userId,
+        name: userName,
+        avatar: avatar
       },
-      giftName: data.giftName,
-      diamondCount: data.diamondCount || 1,
+      giftName: giftName,
+      diamondCount: diamondCount,
       repeatCount: data.repeatCount || 1
     });
   });
 
-  // Sự kiện chia sẻ luồng live (Share)
+  // Bắt sự kiện chia sẻ luồng live (Share)
   tiktokConnection.on('share', data => {
-    console.log(`[Share] @${data.uniqueId} da chia se luong live`);
+    const userId = data.user?.displayId || data.user?.id || 'sharer_' + Math.random().toString(36).substr(2, 6);
+    const userName = data.user?.nickname || data.user?.displayId || 'Khán giả';
+    const avatar = extractAvatar(data.user);
+
+    console.log(`[Share] @${userId} (${userName}) đã chia sẻ livestream`);
     broadcast({
       type: 'share',
       user: {
-        id: data.uniqueId,
-        name: data.nickname || data.uniqueId,
-        avatar: data.profilePictureUrl || null
+        id: userId,
+        name: userName,
+        avatar: avatar
       }
     });
   });
 
-  // Khi phiên live ngắt kết nối
   tiktokConnection.on('disconnected', () => {
     tiktokConnectionState = false;
-    console.log('[Bridge] Phien TikTok Live da dong.');
+    console.log('[Bridge] Phòng TikTok Live đã ngắt kết nối.');
+    broadcast({
+      type: 'status',
+      connected: false,
+      username: tiktokUsername
+    });
+  });
+
+  tiktokConnection.on('streamEnd', () => {
+    tiktokConnectionState = false;
+    console.log('[Bridge] Buổi livestream đã kết thúc.');
     broadcast({
       type: 'status',
       connected: false,
@@ -208,9 +237,9 @@ function connectToTikTok(user) {
   });
 }
 
-// Nếu đã truyền username từ dòng lệnh, tự kết nối luôn
+// Nếu truyền username hoặc mặc định test
 if (tiktokUsername) {
   connectToTikTok(tiktokUsername);
 } else {
-  console.log('[Bridge] Chua co username. Ban co the truyen qua: node bridge.js @username hoac ket noi qua giao dien web.');
+  console.log('[Bridge] Chưa có username. Bạn có thể truyền qua: node bridge.js @_bevish_ hoặc kết nối qua giao diện web.');
 }

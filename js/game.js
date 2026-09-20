@@ -191,13 +191,11 @@ class TikTokWarfareGame {
     if (unit.team === "LEFT") this.scores.team1.likes += count;
     else this.scores.team2.likes += count;
 
-    // Bắn ngay lập tức viên đầu tiên với độ trễ 0ms
+    // Bắn ngay lập tức viên đầu tiên với độ trễ 0ms (dù không có địch vẫn bắn theo nòng chĩa)
     const enemies = this.units.filter(u => u.team !== unit.team && u.isAlive);
-    if (enemies.length > 0) {
-      const target = enemies[Math.floor(Math.random() * enemies.length)];
-      const firstBullet = unit.manualFire(target);
-      if (firstBullet) this.bullets.push(firstBullet);
-    }
+    const target = enemies.length > 0 ? enemies[Math.floor(Math.random() * enemies.length)] : null;
+    const firstBullet = unit.manualFire(target);
+    if (firstBullet) this.bullets.push(firstBullet);
 
     // Các nhịp tap còn lại (ví dụ 14 tim) được nạp vào hàng đợi để xả liên tục với tốc độ 65ms/viên
     unit.likeQueue = Math.min(unit.likeQueue + (count - 1), 30);

@@ -174,11 +174,20 @@ class Unit {
     }
   }
 
-  manualFire(target) {
-    if (!target || !target.isAlive) return null;
+  manualFire(target = null) {
+    if (!this.isAlive) return null;
     window.soundEngine.playLaser(this.team === "LEFT");
-    const angle = Math.atan2(target.y - this.y, target.x - this.x);
-    this.turretAngle = angle;
+
+    // Nếu có mục tiêu còn sống thì ngắm vào mục tiêu, ngược lại bắn thẳng theo góc nòng pháo đang chĩa
+    let angle = this.turretAngle;
+    if (target && target.isAlive) {
+      angle = Math.atan2(target.y - this.y, target.x - this.x);
+      this.turretAngle = angle;
+    } else if (angle === undefined || isNaN(angle)) {
+      angle = this.team === "LEFT" ? 0 : Math.PI;
+      this.turretAngle = angle;
+    }
+
     const speed = 9;
     const vx = Math.cos(angle) * speed;
     const vy = Math.sin(angle) * speed;
@@ -269,8 +278,8 @@ class Unit {
 
     const now = Date.now();
 
-    // 1. Xả đạn từ hàng đợi tim thời gian thực (Zero Delay Like Stream)
-    if (this.likeQueue > 0 && nearestEnemy && now - this.lastLikeFireTime >= this.likeFireInterval) {
+    // 1. Xả đạn từ hàng đợi tim thời gian thực (Zero Delay Like Stream) - Bắn luôn theo hướng nòng dù hết địch
+    if (this.likeQueue > 0 && now - this.lastLikeFireTime >= this.likeFireInterval) {
       this.lastLikeFireTime = now;
       this.likeQueue--;
       return this.manualFire(nearestEnemy);

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Live Warfare - Đại Chiến 2 Phe</title>
+  <meta name="description" content="Web game đối kháng 2 phe tương tác thời gian thực cho livestream TikTok Live" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Màn vẽ Canvas chính (60-120 FPS) -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Thanh thông tin tỉ số trên cùng (Top HUD) -->
+  <header class="top-hud">
+    <div class="team-score-badge left" id="leftTeamBadge">
+      <div class="score-num" id="leftScore">0</div>
+      <div class="team-info">
+        <span class="team-name left">PHE LAM</span>
+        <span class="team-units" id="leftCount">0 Tướng</span>
+      </div>
+    </div>
+
+    <div class="vs-badge">
+      <span class="vs-text">ĐỐI ĐẦU</span>
+      <span class="fps-text" id="fpsCounter">60 FPS</span>
+    </div>
+
+    <div class="team-score-badge right" id="rightTeamBadge">
+      <div class="score-num" id="rightScore">0</div>
+      <div class="team-info" style="text-align: right;">
+        <span class="team-name right">PHE ĐỎ</span>
+        <span class="team-units" id="rightCount">0 Tướng</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nút tiện ích góc trên bên phải -->
+  <aside class="top-bar-actions">
+    <button class="icon-btn" id="muteBtn" title="Bật/Tắt âm thanh (M)">🔊</button>
+    <button class="icon-btn" id="fullscreenBtn" title="Toàn màn hình (F11)">⛶</button>
+    <button class="icon-btn" id="settingsBtn" title="Cài đặt thông số (C)">⚙</button>
+  </aside>
+
+  <!-- Luồng sự kiện nổi thời gian thực (Event Feed) -->
+  <section class="event-feed" id="eventFeed"></section>
+
+  <!-- Biểu ngữ siêu quà Donate vũ trụ TikTok -->
+  <div class="mega-banner hidden" id="megaBanner">
+    <div class="mega-banner-text" id="megaBannerText">SIÊU QUÀ VŨ TRỤ TIKTOK!</div>
+  </div>
+
+  <!-- Bảng phím tắt TikTok HUD Overlay (Phím K để ẩn/hiện) -->
+  <div class="keybinds-hud" id="keybindsHud">
+    <div class="hud-header">
+      <div class="hud-title">
+        <span>🎮</span> ÁNH XẠ PHÍM TIKTOK LIVE
+      </div>
+      <button class="icon-btn" id="closeHudBtn" style="width: 24px; height: 24px; font-size: 12px;">✕</button>
+    </div>
+
+    <div class="hud-teams-grid">
+      <!-- Phe 1 (Lam) -->
+      <div class="hud-team-col">
+        <div class="hud-team-header left">PHE LAM (TRÁI)</div>
+        <div class="key-row"><span class="key-desc">Vào trận:</span> <span class="key-badge">1</span></div>
+        <div class="key-row"><span class="key-desc">Thả tim (Bắn):</span> <span class="key-badge">Q</span></div>
+        <div class="key-row"><span class="key-desc">Bình luận (Sóng):</span> <span class="key-badge">W</span></div>
+        <div class="key-row"><span class="key-desc">Chia sẻ (Khiên):</span> <span class="key-badge">E</span></div>
+        <div class="key-row"><span class="key-desc">Quà 1 (Tên lửa):</span> <span class="key-badge">R</span></div>
+        <div class="key-row"><span class="key-desc">Quà 2 (Laser):</span> <span class="key-badge">T</span></div>
+        <div class="key-row"><span class="key-desc">Quà 3 (Bom chùm):</span> <span class="key-badge">Y</span></div>
+        <div class="key-row"><span class="key-desc">Quà 4 (Siêu Nuke):</span> <span class="key-badge">U</span></div>
+      </div>
+
+      <!-- Phe 2 (Đỏ) -->
+      <div class="hud-team-col">
+        <div class="hud-team-header right">PHE ĐỎ (PHẢI)</div>
+        <div class="key-row"><span class="key-desc">Vào trận:</span> <span class="key-badge">2</span></div>
+        <div class="key-row"><span class="key-desc">Thả tim (Bắn):</span> <span class="key-badge">A</span></div>
+        <div class="key-row"><span class="key-desc">Bình luận (Sóng):</span> <span class="key-badge">S</span></div>
+        <div class="key-row"><span class="key-desc">Chia sẻ (Khiên):</span> <span class="key-badge">D</span></div>
+        <div class="key-row"><span class="key-desc">Quà 1 (Tên lửa):</span> <span class="key-badge">F</span></div>
+        <div class="key-row"><span class="key-desc">Quà 2 (Laser):</span> <span class="key-badge">G</span></div>
+        <div class="key-row"><span class="key-desc">Quà 3 (Bom chùm):</span> <span class="key-badge">H</span></div>
+        <div class="key-row"><span class="key-desc">Quà 4 (Siêu Nuke):</span> <span class="key-badge">J</span></div>
+      </div>
+    </div>
+
+    <div class="hud-footer-hint">
+      Phím <span class="key-badge">Space</span>: Tự động cân bằng phe | Phím <span class="key-badge">K</span>: Ẩn/Hiện bảng này
+    </div>
+  </div>
+
+  <!-- Thanh điều khiển nhanh dưới màn hình (Bottom Bar) -->
+  <footer class="bottom-bar">
+    <button class="action-pill-btn" id="toggleBotsBtn">
+      <span class="icon">🤖</span> Bật Bot Preview (B)
+    </button>
+    <button class="action-pill-btn" id="smartSpawnBtn">
+      <span class="icon">➕</span> Thêm Quân Cân Bằng (Space)
+    </button>
+    <button class="action-pill-btn" id="toggleHudBtn">
+      <span class="icon">⌨</span> Bảng Phím (K)
+    </button>
+    <button class="action-pill-btn" id="resetBtn">
+      <span class="icon">🔄</span> Reset (X)
+    </button>
+  </footer>
+
+  <!-- Modal cài đặt thông số cân bằng trò chơi -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Cài Đặt Trò Chơi</h3>
+        <button class="modal-close-btn" id="closeSettingsBtn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-group">
+          <div class="setting-label">
+            <span>Máu cơ bản tướng (HP)</span>
+            <span id="hpValueLabel">6500</span>
+          </div>
+          <input type="range" class="setting-range" id="hpRange" min="2000" max="15000" step="500" value="6500" />
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">
+            <span>Sức tấn công cơ bản (ATK)</span>
+            <span id="atkValueLabel">130</span>
+          </div>
+          <input type="range" class="setting-range" id="atkRange" min="50" max="400" step="10" value="130" />
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">
+            <span>Tốc độ Bot xả phím (ms)</span>
+            <span id="botSpeedLabel">250 ms</span>
+          </div>
+          <input type="range" class="setting-range" id="botSpeedRange" min="100" max="800" step="50" value="250" />
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">
+            <span>Âm lượng hiệu ứng</span>
+            <span id="volumeValueLabel">35%</span>
+          </div>
+          <input type="range" class="setting-range" id="volumeRange" min="0" max="100" step="5" value="35" />
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-primary" id="saveSettingsBtn">Lưu & Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nạp mã nguồn kịch bản -->
+  <script src="keybinds.config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/game.js"></script>
+
+  <!-- Script liên kết các nút bấm giao diện người dùng -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const toggleBotsBtn = document.getElementById("toggleBotsBtn");
+      const smartSpawnBtn = document.getElementById("smartSpawnBtn");
+      const toggleHudBtn = document.getElementById("toggleHudBtn");
+      const closeHudBtn = document.getElementById("closeHudBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const muteBtn = document.getElementById("muteBtn");
+      const fullscreenBtn = document.getElementById("fullscreenBtn");
+      const settingsBtn = document.getElementById("settingsBtn");
+      const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+      const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+
+      toggleBotsBtn.onclick = () => window.tiktokGame.toggleBotSimulation();
+      smartSpawnBtn.onclick = () => window.tiktokGame.smartSpawn();
+      toggleHudBtn.onclick = () => window.tiktokGame.toggleHud();
+      closeHudBtn.onclick = () => window.tiktokGame.toggleHud();
+      resetBtn.onclick = () => window.tiktokGame.resetGame();
+
+      muteBtn.onclick = () => {
+        const isMuted = window.soundEngine.toggleMute();
+        muteBtn.innerText = isMuted ? "🔇" : "🔊";
+      };
+
+      fullscreenBtn.onclick = () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      };
+
+      settingsBtn.onclick = () => window.tiktokGame.toggleSettingsModal();
+      closeSettingsBtn.onclick = () => window.tiktokGame.toggleSettingsModal();
+
+      // Cập nhật cài đặt
+      const hpRange = document.getElementById("hpRange");
+      const hpLabel = document.getElementById("hpValueLabel");
+      hpRange.oninput = () => {
+        hpLabel.innerText = hpRange.value;
+        window.TikTokGameConfig.balance.unitBaseHp = parseInt(hpRange.value);
+      };
+
+      const atkRange = document.getElementById("atkRange");
+      const atkLabel = document.getElementById("atkValueLabel");
+      atkRange.oninput = () => {
+        atkLabel.innerText = atkRange.value;
+        window.TikTokGameConfig.balance.unitBaseAttack = parseInt(atkRange.value);
+      };
+
+      const botSpeedRange = document.getElementById("botSpeedRange");
+      const botSpeedLabel = document.getElementById("botSpeedLabel");
+      botSpeedRange.oninput = () => {
+        botSpeedLabel.innerText = `${botSpeedRange.value} ms`;
+        window.TikTokGameConfig.balance.botSimulation.actionIntervalMs = parseInt(botSpeedRange.value);
+      };
+
+      const volumeRange = document.getElementById("volumeRange");
+      const volumeLabel = document.getElementById("volumeValueLabel");
+      volumeRange.oninput = () => {
+        volumeLabel.innerText = `${volumeRange.value}%`;
+        window.soundEngine.setVolume(parseInt(volumeRange.value) / 100);
+      };
+
+      saveSettingsBtn.onclick = () => {
+        window.tiktokGame.toggleSettingsModal();
+      };
+    });
+  </script>
+</body>
+</html>

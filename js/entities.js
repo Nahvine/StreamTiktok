@@ -46,6 +46,11 @@ class Unit {
 
     this.pulseAngle = Math.random() * Math.PI * 2;
     this.config = config;
+
+    // Hàng đợi tim thời gian thực (Realtime Like Queue)
+    this.likeQueue = 0;
+    this.likeFireInterval = 65; // ms giữa 2 viên đạn (khoảng 15 phát/giây cực nhanh, chuẩn nhịp tap máy)
+    this.lastLikeFireTime = 0;
   }
 
   // Điều khiển bước di chuyển theo bình luận (up, down, left, right)
@@ -263,6 +268,15 @@ class Unit {
     this.y = Math.max(margin + 60, Math.min(height - margin - 20, this.y));
 
     const now = Date.now();
+
+    // 1. Xả đạn từ hàng đợi tim thời gian thực (Zero Delay Like Stream)
+    if (this.likeQueue > 0 && nearestEnemy && now - this.lastLikeFireTime >= this.likeFireInterval) {
+      this.lastLikeFireTime = now;
+      this.likeQueue--;
+      return this.manualFire(nearestEnemy);
+    }
+
+    // 2. Tự động bắn nếu kẻ địch trong tầm
     if (nearestEnemy && nearestDist <= this.attackRange && now - this.lastAttackTime >= this.attackInterval) {
       this.lastAttackTime = now;
       return this.manualFire(nearestEnemy);

@@ -98,9 +98,11 @@ server.listen(HTTP_PORT, () => {
 function extractAvatar(user) {
   if (!user) return null;
   return (
+    user.avatarThumb?.urlList?.[0] ||
+    user.avatarMedium?.urlList?.[0] ||
+    user.avatarLarge?.urlList?.[0] ||
     user.avatarThumb?.urlListList?.[0] ||
     user.profilePicture?.urlListList?.[0] ||
-    user.avatarMedium?.urlListList?.[0] ||
     null
   );
 }

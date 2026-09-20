@@ -149,7 +149,7 @@ class TikTokWarfareGame {
     if (data.type === "comment") {
       this.handleUserComment(unit, data.text);
     } else if (data.type === "like") {
-      this.triggerSingleUnitLike(unit);
+      this.triggerUnitLikesBatch(unit, data.count || 1);
     } else if (data.type === "gift") {
       this.handleUserGift(unit, data);
     } else if (data.type === "share") {
@@ -164,6 +164,7 @@ class TikTokWarfareGame {
     if (team === "LEFT") this.scores.team1.comments++;
     else this.scores.team2.comments++;
 
+    // Chỉ di chuyển khi người dùng bình luận đúng hướng (up, down, left, right hoặc tiếng Việt)
     if (text === "up" || text === "len" || text === "lên" || text === "w") {
       unit.moveStep("up", rawText);
     } else if (text === "down" || text === "xuong" || text === "xuống" || text === "s") {
@@ -173,26 +174,33 @@ class TikTokWarfareGame {
     } else if (text === "right" || text === "phai" || text === "phải" || text === "d") {
       unit.moveStep("right", rawText);
     } else if (text.includes("ban") || text.includes("bắn") || text.includes("fire")) {
-      this.triggerSingleUnitLike(unit);
+      this.triggerUnitLikesBatch(unit, 1);
       window.fxManager.spawnSpeechBubble(unit, rawText);
     } else {
-      // Bình luận tự do: Hiện bong bóng thoại và kích hoạt sóng xung kích nhẹ
-      unit.moveStep(null, rawText);
+      // Nếu không phải bình luận up/down/left/right thì vẫn hiện bong bóng thoại để đọc chat
+      window.fxManager.spawnSpeechBubble(unit, rawText);
     }
 
     this.updateStatsUI();
   }
 
-  triggerSingleUnitLike(unit) {
+  // Đồng bộ hóa tim thời gian thực: Bắn viên đầu tiên tức thì (0ms) và xếp các viên còn lại vào nhịp xả liên thanh
+  triggerUnitLikesBatch(unit, count = 1) {
+    if (!unit || !unit.isAlive) return;
+
+    if (unit.team === "LEFT") this.scores.team1.likes += count;
+    else this.scores.team2.likes += count;
+
+    // Bắn ngay lập tức viên đầu tiên với độ trễ 0ms
     const enemies = this.units.filter(u => u.team !== unit.team && u.isAlive);
-    if (enemies.length === 0) return;
+    if (enemies.length > 0) {
+      const target = enemies[Math.floor(Math.random() * enemies.length)];
+      const firstBullet = unit.manualFire(target);
+      if (firstBullet) this.bullets.push(firstBullet);
+    }
 
-    if (unit.team === "LEFT") this.scores.team1.likes++;
-    else this.scores.team2.likes++;
-
-    const target = enemies[Math.floor(Math.random() * enemies.length)];
-    const bullet = unit.manualFire(target);
-    if (bullet) this.bullets.push(bullet);
+    // Các nhịp tap còn lại (ví dụ 14 tim) được nạp vào hàng đợi để xả liên tục với tốc độ 65ms/viên
+    unit.likeQueue = Math.min(unit.likeQueue + (count - 1), 30);
     this.updateStatsUI();
   }
 

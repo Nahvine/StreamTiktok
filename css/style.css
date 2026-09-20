@@ -153,6 +153,61 @@ body, html {
 }
 
 /* ==========================================================================
+   LIVE MVP LEADERBOARD HUD (LIGHT MODE)
+   ========================================================================== */
+
+.mvp-hud {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.mvp-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 5px 16px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-soft);
+}
+
+.mvp-icon {
+  font-size: 16px;
+}
+
+.mvp-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.mvp-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.mvp-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
    TOP RIGHT QUICK ACTIONS & CONNECTION BADGE
    ========================================================================== */
 

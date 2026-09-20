@@ -29,11 +29,12 @@ class Unit {
 
     this.attack = config.balance.unitBaseAttack || 130;
     this.speed = config.balance.unitBaseSpeed || 1.15;
-    this.attackRange = config.balance.attackRange || 280;
+    this.attackRange = config.balance.attackRange || 2400; // Tầm bắn bao trùm toàn sân đấu rộng rãi
     this.attackInterval = config.balance.attackInterval || 850;
     this.lastAttackTime = Date.now() + Math.random() * 500;
 
     this.level = 1;
+    this.xp = 0;
     this.kills = 0;
     this.isAlive = true;
 
@@ -47,30 +48,54 @@ class Unit {
     this.pulseAngle = Math.random() * Math.PI * 2;
     this.config = config;
 
+    // Vật lý bồng bềnh Diep.io (Floating Inertia & Friction)
+    this.friction = 0.92; // Ma sát trượt bồng bềnh êm ái
+    this.hoverSpeed = 0.35 + Math.random() * 0.25;
+    this.hoverSeed = Math.random() * 100;
+
     // Hàng đợi tim thời gian thực (Realtime Like Queue)
     this.likeQueue = 0;
-    this.likeFireInterval = 65; // ms giữa 2 viên đạn (khoảng 15 phát/giây cực nhanh, chuẩn nhịp tap máy)
+    this.likeFireInterval = 65;
     this.lastLikeFireTime = 0;
   }
 
-  // Điều khiển bước di chuyển theo bình luận (up, down, left, right)
+  // Tên phân hạng tiến hóa xe tăng Diep.io
+  getClassName() {
+    if (this.level >= 10) return "👑 Overlord";
+    if (this.level >= 7) return "💥 Destroyer";
+    if (this.level >= 5) return "🔥 Triplet";
+    if (this.level >= 3) return "⚡ Twin";
+    return "🎯 Tank";
+  }
+
+  // Tăng điểm kinh nghiệm khi bắn vỡ hình khối Diep.io
+  gainXp(amount) {
+    this.xp += amount;
+    const needed = this.level * 180;
+    if (this.xp >= needed && this.level < 10) {
+      this.xp -= needed;
+      this.onKillEnemy();
+    }
+  }
+
+  // Điều khiển di chuyển Diep.io bồng bềnh theo bình luận (up, down, left, right)
   moveStep(direction, commentText = null) {
     if (!this.isAlive) return;
 
-    const stepDist = 45;
+    const impulse = 6.2; // Lực đẩy gia tốc trượt bồng bềnh chuẩn Diep.io
     let dirAngle = 0;
 
     if (direction === "up") {
-      this.y = Math.max(110, this.y - stepDist);
+      this.vy -= impulse;
       dirAngle = -Math.PI / 2;
     } else if (direction === "down") {
-      this.y = Math.min(window.innerHeight - 80, this.y + stepDist);
+      this.vy += impulse;
       dirAngle = Math.PI / 2;
     } else if (direction === "left") {
-      this.x = Math.max(this.radius + 10, this.x - stepDist);
+      this.vx -= impulse;
       dirAngle = Math.PI;
     } else if (direction === "right") {
-      this.x = Math.min(window.innerWidth - this.radius - 10, this.x + stepDist);
+      this.vx += impulse;
       dirAngle = 0;
     }
 
@@ -94,7 +119,7 @@ class Unit {
     this.attack = Math.round(this.attack * (1 + bonus.attackPercent));
 
     window.soundEngine.playLevelUp();
-    window.fxManager.spawnText(this.x, this.y - this.radius - 20, `CẤP ${this.level}! +HP +SỨC MẠNH`, "#d97706", 16, true);
+    window.fxManager.spawnText(this.x, this.y - this.radius - 20, `${this.getClassName()} CẤP ${this.level}!`, "#d97706", 16, true);
     window.fxManager.spawnShockwave(this.x, this.y, this.radius * 2.5, "#f59e0b", 6);
     window.fxManager.spawnExplosion(this.x, this.y, 25, "#f59e0b", [3, 7]);
   }
@@ -178,7 +203,6 @@ class Unit {
     if (!this.isAlive) return null;
     window.soundEngine.playLaser(this.team === "LEFT");
 
-    // Nếu có mục tiêu còn sống thì ngắm vào mục tiêu, ngược lại bắn thẳng theo góc nòng pháo đang chĩa
     let angle = this.turretAngle;
     if (target && target.isAlive) {
       angle = Math.atan2(target.y - this.y, target.x - this.x);
@@ -188,19 +212,90 @@ class Unit {
       this.turretAngle = angle;
     }
 
-    const speed = 9;
-    const vx = Math.cos(angle) * speed;
-    const vy = Math.sin(angle) * speed;
+    const speed = 10.5;
+    const bullets = [];
 
-    // Tia lửa đầu nòng
-    const muzzleX = this.x + Math.cos(angle) * (this.radius + 10);
-    const muzzleY = this.y + Math.sin(angle) * (this.radius + 10);
-    window.fxManager.spawnParticle(muzzleX, muzzleY, vx * 0.2, vy * 0.2, 5, "#f59e0b", 0.1, "spark");
+    // TIẾN HÓA NÒNG PHÁO DIEP.IO THEO CẤP & ĐỘ GIẬT LÙI (RECOIL):
+    if (this.level >= 10) {
+      // Overlord / Quad: Bắn 3 đạn xòe trước + 1 đạn đẩy lùi sau
+      const recoil = 1.3;
+      this.vx -= Math.cos(angle) * recoil;
+      this.vy -= Math.sin(angle) * recoil;
 
-    return new Bullet(muzzleX, muzzleY, vx, vy, this.attack * 1.3, this.color, this);
+      [-0.22, 0, 0.22].forEach(offsetAngle => {
+        const a = angle + offsetAngle;
+        const vx = Math.cos(a) * speed;
+        const vy = Math.sin(a) * speed;
+        const mx = this.x + Math.cos(a) * (this.radius + 14);
+        const my = this.y + Math.sin(a) * (this.radius + 14);
+        bullets.push(new Bullet(mx, my, vx, vy, this.attack * 0.95, this.color, this));
+      });
+      const backA = angle + Math.PI;
+      bullets.push(new Bullet(this.x + Math.cos(backA) * this.radius, this.y + Math.sin(backA) * this.radius, Math.cos(backA) * speed, Math.sin(backA) * speed, this.attack * 0.7, this.color, this));
+    } else if (this.level >= 7) {
+      // Destroyer: Đại bác hạng nặng nòng to, đạn cực đại, giật lùi cực mạnh
+      const recoil = 2.4;
+      this.vx -= Math.cos(angle) * recoil;
+      this.vy -= Math.sin(angle) * recoil;
+
+      const vx = Math.cos(angle) * (speed * 0.92);
+      const vy = Math.sin(angle) * (speed * 0.92);
+      const mx = this.x + Math.cos(angle) * (this.radius + 16);
+      const my = this.y + Math.sin(angle) * (this.radius + 16);
+      const heavyBullet = new Bullet(mx, my, vx, vy, this.attack * 2.3, this.color, this);
+      heavyBullet.radius = 8;
+      bullets.push(heavyBullet);
+    } else if (this.level >= 5) {
+      // Triplet: 3 nòng xòe quạt
+      const recoil = 1.1;
+      this.vx -= Math.cos(angle) * recoil;
+      this.vy -= Math.sin(angle) * recoil;
+
+      [-0.16, 0, 0.16].forEach(offsetAngle => {
+        const a = angle + offsetAngle;
+        const vx = Math.cos(a) * speed;
+        const vy = Math.sin(a) * speed;
+        const mx = this.x + Math.cos(a) * (this.radius + 12);
+        const my = this.y + Math.sin(a) * (this.radius + 12);
+        bullets.push(new Bullet(mx, my, vx, vy, this.attack * 0.75, this.color, this));
+      });
+    } else if (this.level >= 3) {
+      // Twin: 2 nòng song song
+      const recoil = 0.95;
+      this.vx -= Math.cos(angle) * recoil;
+      this.vy -= Math.sin(angle) * recoil;
+
+      [-6.5, 6.5].forEach(offsetY => {
+        const normAngle = angle + Math.PI / 2;
+        const ox = Math.cos(normAngle) * offsetY;
+        const oy = Math.sin(normAngle) * offsetY;
+        const mx = this.x + Math.cos(angle) * (this.radius + 10) + ox;
+        const my = this.y + Math.sin(angle) * (this.radius + 10) + oy;
+        const vx = Math.cos(angle) * speed;
+        const vy = Math.sin(angle) * speed;
+        bullets.push(new Bullet(mx, my, vx, vy, this.attack * 0.85, this.color, this));
+      });
+    } else {
+      // Basic: 1 nòng cơ bản
+      const recoil = 0.85;
+      this.vx -= Math.cos(angle) * recoil;
+      this.vy -= Math.sin(angle) * recoil;
+
+      const vx = Math.cos(angle) * speed;
+      const vy = Math.sin(angle) * speed;
+      const mx = this.x + Math.cos(angle) * (this.radius + 10);
+      const my = this.y + Math.sin(angle) * (this.radius + 10);
+      bullets.push(new Bullet(mx, my, vx, vy, this.attack * 1.3, this.color, this));
+    }
+
+    const muzzleX = this.x + Math.cos(angle) * (this.radius + 12);
+    const muzzleY = this.y + Math.sin(angle) * (this.radius + 12);
+    window.fxManager.spawnParticle(muzzleX, muzzleY, Math.cos(angle) * 3, Math.sin(angle) * 3, 5, "#f59e0b", 0.1, "spark");
+
+    return bullets;
   }
 
-  update(dt, enemies, allies, width, height) {
+  update(dt, enemies, allies, width, height, shapes = []) {
     if (!this.isAlive) return null;
 
     this.pulseAngle += 0.04 * (dt / 16.66);
@@ -214,43 +309,49 @@ class Unit {
       if (this.shieldTimer <= 0) this.shield = 0;
     }
 
-    // Tìm kẻ địch gần nhất
-    let nearestEnemy = null;
-    let nearestDist = Infinity;
+    // Tìm mục tiêu để ngắm nòng pháo: ưu tiên kẻ địch, nếu không có kẻ địch thì ngắm khối neutral shapes
+    let target = null;
+    let targetDist = Infinity;
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (!e.isAlive) continue;
       const dist = Math.hypot(e.x - this.x, e.y - this.y);
-      if (dist < nearestDist) {
-        nearestDist = dist;
-        nearestEnemy = e;
+      if (dist < targetDist) {
+        targetDist = dist;
+        target = e;
+      }
+    }
+    if (!target && shapes && shapes.length > 0) {
+      for (let i = 0; i < shapes.length; i++) {
+        const s = shapes[i];
+        if (!s.isAlive) continue;
+        const dist = Math.hypot(s.x - this.x, s.y - this.y);
+        if (dist < targetDist) {
+          targetDist = dist;
+          target = s;
+        }
       }
     }
 
-    if (nearestEnemy) {
-      this.turretAngle = Math.atan2(nearestEnemy.y - this.y, nearestEnemy.x - this.x);
+    if (target) {
+      this.turretAngle = Math.atan2(target.y - this.y, target.x - this.x);
     }
 
-    const targetX = nearestEnemy ? nearestEnemy.x : (this.team === "LEFT" ? width * 0.6 : width * 0.4);
-    const targetY = nearestEnemy ? nearestEnemy.y : height * 0.5;
+    // VẬT LÝ BỒNG BỀNH DIEP.IO:
+    // Ma sát trượt tắt dần + dao động bồng bềnh nhẹ tại chỗ (KHÔNG tự động lao vào giữa)
+    this.vx *= this.friction;
+    this.vy *= this.friction;
 
-    const dirX = targetX - this.x;
-    const dirY = targetY - this.y;
-    const distToTarget = Math.hypot(dirX, dirY) || 1;
-
-    const desiredDist = this.attackRange * 0.65;
-    let moveForceX = 0;
-    let moveForceY = 0;
-
-    if (distToTarget > desiredDist) {
-      moveForceX = (dirX / distToTarget) * this.speed;
-      moveForceY = (dirY / distToTarget) * this.speed;
-    } else if (distToTarget < desiredDist * 0.4) {
-      moveForceX = -(dirX / distToTarget) * (this.speed * 0.6);
-      moveForceY = -(dirY / distToTarget) * (this.speed * 0.6);
+    const curSpeed = Math.hypot(this.vx, this.vy);
+    if (curSpeed > 9) {
+      this.vx = (this.vx / curSpeed) * 9;
+      this.vy = (this.vy / curSpeed) * 9;
     }
 
-    let separationX = 0;
+    const floatHoverX = Math.cos(this.pulseAngle * this.hoverSpeed + this.hoverSeed) * 0.24;
+    const floatHoverY = Math.sin(this.pulseAngle * this.hoverSpeed + this.hoverSeed) * 0.24;
+
+    // Lực dãn cách nhẹ giữa các đồng minh TRÊN TRỤC DỌC (Y) để không bị đè lên nhau, tuyệt đối không đẩy ngang sang giữa sân
     let separationY = 0;
     for (let i = 0; i < allies.length; i++) {
       const ally = allies[i];
@@ -258,37 +359,35 @@ class Unit {
       const sepDistX = this.x - ally.x;
       const sepDistY = this.y - ally.y;
       const sepDist = Math.hypot(sepDistX, sepDistY);
-      const minDist = this.radius + ally.radius + 8;
+      const minDist = this.radius + ally.radius + 6;
       if (sepDist > 0 && sepDist < minDist) {
         const factor = (minDist - sepDist) / minDist;
-        separationX += (sepDistX / sepDist) * factor * 1.5;
-        separationY += (sepDistY / sepDist) * factor * 1.5;
+        separationY += (sepDistY / sepDist) * factor * 0.9;
       }
     }
+    this.vy += separationY * 0.3;
 
-    this.vx = (moveForceX + separationX) * 0.85;
-    this.vy = (moveForceY + separationY) * 0.85;
+    this.x += (this.vx + floatHoverX) * (dt / 16.66);
+    this.y += (this.vy + floatHoverY) * (dt / 16.66);
 
-    this.x += this.vx * (dt / 16.66);
-    this.y += this.vy * (dt / 16.66);
-
-    const margin = this.radius + 5;
+    // Giữ vị trí trong vùng sân đấu rộng rãi, không ép vào giữa
+    const margin = this.radius + 12;
     this.x = Math.max(margin, Math.min(width - margin, this.x));
-    this.y = Math.max(margin + 60, Math.min(height - margin - 20, this.y));
+    this.y = Math.max(margin + 55, Math.min(height - margin - 25, this.y));
 
     const now = Date.now();
 
-    // 1. Xả đạn từ hàng đợi tim thời gian thực (Zero Delay Like Stream) - Bắn luôn theo hướng nòng dù hết địch
+    // 1. Xả đạn từ hàng đợi tim thời gian thực (Zero Delay Like Stream)
     if (this.likeQueue > 0 && now - this.lastLikeFireTime >= this.likeFireInterval) {
       this.lastLikeFireTime = now;
       this.likeQueue--;
-      return this.manualFire(nearestEnemy);
+      return this.manualFire(target);
     }
 
-    // 2. Tự động bắn nếu kẻ địch trong tầm
-    if (nearestEnemy && nearestDist <= this.attackRange && now - this.lastAttackTime >= this.attackInterval) {
+    // 2. Tự động bắn nếu có mục tiêu trong tầm
+    if (target && targetDist <= this.attackRange && now - this.lastAttackTime >= this.attackInterval) {
       this.lastAttackTime = now;
-      return this.manualFire(nearestEnemy);
+      return this.manualFire(target);
     }
 
     return null;
@@ -302,7 +401,7 @@ class Unit {
     // Bóng đổ gầm xe Mecha trên nền sàn sáng
     ctx.beginPath();
     ctx.ellipse(this.x, this.y + this.radius * 0.75, this.radius * 1.1, this.radius * 0.45, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
+    ctx.fillStyle = "rgba(15, 23, 42, 0.12)";
     ctx.fill();
 
     // Hào quang cấp độ
@@ -336,14 +435,47 @@ class Unit {
       ctx.restore();
     }
 
-    // Nòng pháo xoay hướng mục tiêu
+    // NÒNG PHÁO DIEP.IO TIẾN HÓA THEO LEVEL:
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.turretAngle);
-    ctx.fillStyle = "#334155";
-    ctx.fillRect(0, -3.5, this.radius + 10, 7);
-    ctx.fillStyle = this.color;
-    ctx.fillRect(this.radius + 6, -4, 4, 8);
+    ctx.fillStyle = "#475569";
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.5;
+
+    if (this.level >= 10) {
+      // Overlord / 4 nòng xoay quanh
+      [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach(ang => {
+        ctx.save();
+        ctx.rotate(ang);
+        ctx.fillRect(0, -4, this.radius + 13, 8);
+        ctx.strokeRect(0, -4, this.radius + 13, 8);
+        ctx.restore();
+      });
+    } else if (this.level >= 7) {
+      // Destroyer - Nòng đại bác khổng lồ
+      ctx.fillRect(0, -7, this.radius + 16, 14);
+      ctx.strokeRect(0, -7, this.radius + 16, 14);
+    } else if (this.level >= 5) {
+      // 3 nòng Triplet
+      [-0.18, 0, 0.18].forEach(ang => {
+        ctx.save();
+        ctx.rotate(ang);
+        ctx.fillRect(0, -3.5, this.radius + 12, 7);
+        ctx.strokeRect(0, -3.5, this.radius + 12, 7);
+        ctx.restore();
+      });
+    } else if (this.level >= 3) {
+      // 2 nòng Twin song song
+      [-6, 6].forEach(offsetY => {
+        ctx.fillRect(0, offsetY - 3, this.radius + 11, 6);
+        ctx.strokeRect(0, offsetY - 3, this.radius + 11, 6);
+      });
+    } else {
+      // 1 nòng cơ bản
+      ctx.fillRect(0, -4, this.radius + 10, 8);
+      ctx.strokeRect(0, -4, this.radius + 10, 8);
+    }
     ctx.restore();
 
     // Thân xe Mecha / Khung giáp tròn
@@ -383,20 +515,22 @@ class Unit {
     ctx.textBaseline = "middle";
     ctx.fillText(this.level, badgeX, badgeY);
 
-    // Tên người xem nổi phía trên (Chữ tối tương phản cao trên Light Mode)
-    const nameY = this.y - this.radius - 16;
+    // Tên người xem và cấp phân hạng xe tăng nổi phía trên
+    const nameY = this.y - this.radius - 20;
+    ctx.font = `bold 10px 'Inter', sans-serif`;
+    ctx.fillStyle = this.level >= 5 ? "#d97706" : "#64748b";
+    ctx.textAlign = "center";
+    ctx.fillText(this.getClassName(), this.x, nameY);
+
     ctx.font = `600 12px 'Inter', sans-serif`;
     ctx.fillStyle = "#0f172a";
-    ctx.textAlign = "center";
-    ctx.shadowBlur = 4;
-    ctx.shadowColor = "rgba(255, 255, 255, 0.9)";
-    ctx.fillText(this.name, this.x, nameY);
+    ctx.fillText(this.name, this.x, nameY + 11);
 
     // Thanh máu (Health Bar)
     const barWidth = Math.max(46, this.radius * 2.2);
     const barHeight = 5;
     const barX = this.x - barWidth / 2;
-    const barY = this.y - this.radius - 7;
+    const barY = this.y - this.radius - 5;
 
     // Nền thanh máu
     ctx.fillStyle = "#e2e8f0";
@@ -430,10 +564,10 @@ class Bullet {
     this.radius = 4.5;
     this.isAlive = true;
     this.lifeTime = 0;
-    this.maxLifeTime = 2500;
+    this.maxLifeTime = 4500; // Đạn bay xa xuyên suốt sân đấu rộng rãi
   }
 
-  update(dt, enemies) {
+  update(dt, enemies, shapes = []) {
     if (!this.isAlive) return;
 
     this.lifeTime += dt;
@@ -445,10 +579,11 @@ class Bullet {
     this.x += this.vx * (dt / 16.66);
     this.y += this.vy * (dt / 16.66);
 
-    if (Math.random() < 0.35) {
+    if (Math.random() < 0.25) {
       window.fxManager.spawnParticle(this.x, this.y, 0, 0, 2, this.color, 0.08, "circle");
     }
 
+    // Va chạm với tướng đối phương
     for (let i = 0; i < enemies.length; i++) {
       const enemy = enemies[i];
       if (!enemy.isAlive) continue;
@@ -456,7 +591,21 @@ class Bullet {
       if (dist <= enemy.radius + this.radius) {
         enemy.takeDamage(this.damage, this.owner);
         this.isAlive = false;
-        break;
+        return;
+      }
+    }
+
+    // Va chạm với các hình khối Diep.io (Yellow Squares, Red Triangles, Blue Pentagons, Alpha)
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i];
+      if (!s.isAlive) continue;
+      const dist = Math.hypot(s.x - this.x, s.y - this.y);
+      if (dist <= s.radius + this.radius) {
+        s.takeDamage(this.damage, this.owner);
+        window.soundEngine.playShapePop();
+        window.fxManager.spawnParticle(this.x, this.y, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, 3, s.color, 0.08, "spark");
+        this.isAlive = false;
+        return;
       }
     }
   }
@@ -470,7 +619,7 @@ class Bullet {
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(this.x, this.y, this.radius * 1.5, 0, Math.PI * 2);
+    ctx.arc(this.x, this.y, this.radius * 1.4, 0, Math.PI * 2);
     ctx.strokeStyle = this.color;
     ctx.lineWidth = 1.5;
     ctx.stroke();
@@ -761,3 +910,168 @@ class MegaNuke {
     ctx.restore();
   }
 }
+
+/**
+ * HÌNH KHỐI DIEP.IO (NEUTRAL FARMING SHAPES)
+ * Khối Vuông Vàng (Yellow Square), Tam Giác Đỏ (Red Triangle), Ngũ Giác Lam (Blue Pentagon),
+ * và Đại Trùm Ngũ Giác Vương (Alpha Pentagon) ở chính giữa sân đấu!
+ */
+class PolygonShape {
+  constructor(id, type, x, y) {
+    this.id = id;
+    this.type = type; // "square" | "triangle" | "pentagon" | "alpha"
+    this.x = x;
+    this.y = y;
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4;
+    this.angle = Math.random() * Math.PI * 2;
+    this.rotationSpeed = (Math.random() - 0.5) * 0.015;
+    this.isAlive = true;
+    this.isAlpha = type === "alpha";
+
+    if (type === "square") {
+      this.sides = 4;
+      this.radius = 14;
+      this.maxHp = 90;
+      this.color = "#fbbf24"; // Vàng
+      this.borderColor = "#d97706";
+      this.xp = 60;
+    } else if (type === "triangle") {
+      this.sides = 3;
+      this.radius = 18;
+      this.maxHp = 220;
+      this.color = "#f87171"; // Đỏ san hô
+      this.borderColor = "#dc2626";
+      this.xp = 160;
+    } else if (type === "pentagon") {
+      this.sides = 5;
+      this.radius = 26;
+      this.maxHp = 600;
+      this.color = "#60a5fa"; // Lam
+      this.borderColor = "#2563eb";
+      this.xp = 450;
+    } else if (type === "alpha") {
+      this.sides = 5;
+      this.radius = 65;
+      this.maxHp = 3600;
+      this.color = "#c084fc"; // Tím vương giả
+      this.borderColor = "#7e22ce";
+      this.xp = 2500;
+    }
+    this.hp = this.maxHp;
+  }
+
+  takeDamage(amount, attacker = null) {
+    if (!this.isAlive) return;
+    this.hp -= amount;
+
+    // Hiệu ứng nảy lùi Diep.io khi dính đạn
+    if (attacker) {
+      const angle = Math.atan2(this.y - attacker.y, this.x - attacker.x);
+      const push = this.isAlpha ? 0.2 : 0.9;
+      this.vx += Math.cos(angle) * push;
+      this.vy += Math.sin(angle) * push;
+    }
+
+    if (this.hp <= 0) {
+      this.hp = 0;
+      this.isAlive = false;
+      this.onDestroyed(attacker);
+    }
+  }
+
+  onDestroyed(killer) {
+    window.soundEngine.playExplosion(this.isAlpha ? 2.2 : 0.85);
+    window.fxManager.spawnExplosion(this.x, this.y, this.radius * 1.5, this.color, [3, 7]);
+    window.fxManager.spawnShockwave(this.x, this.y, this.radius * 2.2, this.borderColor, 4);
+
+    if (killer && killer.isAlive) {
+      killer.gainXp(this.xp);
+      window.fxManager.spawnText(this.x, this.y - 14, `+${this.xp} XP`, this.color, 14, true);
+
+      // Nếu hạ được Trùm Alpha Pentagon: Ban phước buff tốc độ và khiên cho toàn phe!
+      if (this.isAlpha && window.game) {
+        window.game.onAlphaDestroyed(killer);
+      }
+    }
+  }
+
+  update(dt, width, height) {
+    if (!this.isAlive) return;
+
+    this.angle += this.rotationSpeed * (dt / 16.66);
+    this.vx *= 0.97;
+    this.vy *= 0.97;
+
+    this.x += this.vx * (dt / 16.66);
+    this.y += this.vy * (dt / 16.66);
+
+    // Giữ hình khối trôi bồng bềnh tự do ở khu vực trung lập
+    const minX = width * 0.32;
+    const maxX = width * 0.68;
+    const minY = 90;
+    const maxY = height - 80;
+
+    if (this.x < minX) { this.x = minX; this.vx = Math.abs(this.vx) * 0.8; }
+    if (this.x > maxX) { this.x = maxX; this.vx = -Math.abs(this.vx) * 0.8; }
+    if (this.y < minY) { this.y = minY; this.vy = Math.abs(this.vy) * 0.8; }
+    if (this.y > maxY) { this.y = maxY; this.vy = -Math.abs(this.vy) * 0.8; }
+  }
+
+  draw(ctx) {
+    if (!this.isAlive) return;
+    ctx.save();
+
+    // Bóng đổ nhẹ
+    ctx.beginPath();
+    ctx.ellipse(this.x, this.y + this.radius * 0.8, this.radius * 1.1, this.radius * 0.4, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.08)";
+    ctx.fill();
+
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle);
+
+    ctx.beginPath();
+    for (let i = 0; i < this.sides; i++) {
+      const a = (i * 2 * Math.PI) / this.sides;
+      const px = Math.cos(a) * this.radius;
+      const py = Math.sin(a) * this.radius;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+
+    ctx.fillStyle = this.color;
+    ctx.fill();
+    ctx.lineWidth = this.isAlpha ? 4 : 2.5;
+    ctx.strokeStyle = this.borderColor;
+    ctx.stroke();
+
+    if (this.isAlpha) {
+      // Hào quang vương miện Boss
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius * 0.45, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = "#7e22ce";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    ctx.restore();
+
+    // Thanh máu nếu đã nhận sát thương
+    if (this.hp < this.maxHp) {
+      const barW = Math.max(32, this.radius * 2);
+      const barH = this.isAlpha ? 6 : 4;
+      const barX = this.x - barW / 2;
+      const barY = this.y - this.radius - 9;
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(barX, barY, barW, barH);
+      ctx.fillStyle = this.borderColor;
+      ctx.fillRect(barX, barY, barW * (this.hp / this.maxHp), barH);
+    }
+  }
+}
+

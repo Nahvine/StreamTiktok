@@ -177,6 +177,29 @@ class SoundEngine {
     osc.stop(now + 0.25);
   }
 
+  // Tiếng bắn vỡ hình khối Diep.io (Pop crisp)
+  playShapePop() {
+    if (this.isMuted) return;
+    this.ensureContext();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(1040, now + 0.08);
+
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  }
+
   // Tiếng thăng cấp (Level Up)
   playLevelUp() {
     if (this.isMuted) return;

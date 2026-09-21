@@ -127,38 +127,28 @@ class CloneMinion {
       for (let p = 0; p < 5; p++) {
         window.fxManager.spawnParticle(this.x, this.y, (Math.random() - 0.5) * 2, -Math.random() * 2.5 - 1, 2.5, "#f0abfc", 0.06, "spark");
       }
-    }
 
-    // Khởi tạo các đốm sáng linh hồn bay lên trời (Ascending Soul Motes)
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
-      const spd = Math.random() * 1.6 + 0.6;
-      this.soulMotes.push({
-        x: this.x + (Math.random() - 0.5) * 10,
-        y: this.y + (Math.random() - 0.5) * 10,
-        vx: Math.cos(a) * spd * 0.5,
-        vy: -Math.random() * 2.2 - 1.2, // Bay bổng lên trời
-        alpha: 1.0,
-        size: Math.random() * 3.5 + 2.0,
-        color: (i % 2 === 0) ? "#f0abfc" : ((i % 3 === 0) ? "#fef08a" : this.color)
-      });
+      // Khởi tạo các đốm sáng linh hồn bay lên trời (Ascending Soul Motes) qua FXManager
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+        const spd = Math.random() * 1.6 + 0.6;
+        const col = (i % 2 === 0) ? "#f0abfc" : ((i % 3 === 0) ? "#fef08a" : this.color);
+        window.fxManager.spawnParticle(
+          this.x + (Math.random() - 0.5) * 10,
+          this.y + (Math.random() - 0.5) * 10,
+          Math.cos(a) * spd * 0.5,
+          -Math.random() * 2.2 - 1.2,
+          Math.random() * 3.5 + 2.0,
+          col,
+          0.024,
+          "spark"
+        );
+      }
     }
   }
 
   update(dt, enemies, shapes, gameWidth, gameHeight, bulletsArray) {
-    // Nếu đã gục ngã, cập nhật các đốm sáng linh hồn bay lên trời rồi biến mất hoàn toàn
-    if (!this.isAlive) {
-      if (this.soulMotes.length > 0) {
-        for (let i = 0; i < this.soulMotes.length; i++) {
-          const m = this.soulMotes[i];
-          m.x += m.vx * (dt / 16.66);
-          m.y += m.vy * (dt / 16.66);
-          m.alpha -= 0.024 * (dt / 16.66);
-        }
-        this.soulMotes = this.soulMotes.filter(m => m.alpha > 0);
-      }
-      return;
-    }
+    if (!this.isAlive) return;
 
     // Nếu chủ triệu hồi tử trận, lính chết theo ngay lập tức với hiệu ứng biến mất
     if (this.owner && !this.owner.isAlive) {
@@ -439,24 +429,7 @@ class CloneMinion {
   }
 
   draw(ctx) {
-    // 1. Vẽ các đốm sáng linh hồn bay lên trời khi đã gục ngã (Ascending Soul Motes)
-    if (!this.isAlive) {
-      if (this.soulMotes && this.soulMotes.length > 0) {
-        ctx.save();
-        for (let i = 0; i < this.soulMotes.length; i++) {
-          const m = this.soulMotes[i];
-          ctx.beginPath();
-          ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
-          ctx.fillStyle = m.color;
-          ctx.globalAlpha = Math.max(0, Math.min(1, m.alpha));
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-      return;
-    }
-
-    if (!this.isSpawned) return;
+    if (!this.isAlive || !this.isSpawned) return;
     const scale = this.spawnAnim;
     if (scale <= 0) return;
 

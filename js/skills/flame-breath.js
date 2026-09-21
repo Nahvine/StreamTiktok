@@ -614,65 +614,109 @@ class FlameBreath {
     return pts;
   }
 
+  processFlameVictim(v, halfAngle, currentEffectiveRange) {
+    if (!v || !v.isAlive) return;
+
+    const dx = v.x - this.x;
+    const dy = v.y - this.y;
+    const distSq = dx * dx + dy * dy;
+    const maxDist = currentEffectiveRange + (v.radius || 15);
+
+    if (distSq > maxDist * maxDist) return;
+
+    const dist = Math.sqrt(distSq);
+    const angleToVictim = Math.atan2(dy, dx);
+    let diff = angleToVictim - this.angle;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+
+    if (Math.abs(diff) <= halfAngle + ((v.radius || 15) / Math.max(40, dist))) {
+      // Lực hút chân không kéo nhẹ vào tâm luồng lửa
+      if (!v.isTitanBoss && v.vy !== undefined) {
+        const lateralPull = -Math.sin(diff) * 1.6;
+        v.vy += lateralPull;
+      }
+
+      // Tăng độ cháy đượm / hóa than khi đứng trong lửa
+      const curChar = this.victimCharMap.get(v) || 0;
+      this.victimCharMap.set(v, Math.min(1.0, curChar + 0.04));
+
+      const lastHit = this.flameHitMap.get(v) || 0;
+      if (this.lifeTime - lastHit >= this.flameDamageInterval) {
+        this.flameHitMap.set(v, this.lifeTime);
+        this.applyFlameDamage(v, dist);
+
+        // Bùng vũng cháy dưới chân nạn nhân
+        const lastVictimPuddle = this.victimPuddleMap.get(v) || 0;
+        if (this.lifeTime - lastVictimPuddle >= 380) {
+          this.victimPuddleMap.set(v, this.lifeTime);
+          this.spawnPuddleAt(v.x, v.y, Math.random() * 12 + 34);
+        }
+      }
+    }
+  }
+
   // Quét sát thương hình nón lửa
   sweepFlameCone(enemies, enemyClones, enemySwarms, shapes) {
     const halfAngle = this.coneAngle * 0.5;
     const currentEffectiveRange = this.coneRange * this.eruptionProgress;
-    const victims = [];
 
-    if (enemies) victims.push(...enemies);
+    if (enemies) {
+      for (let i = 0; i < enemies.length; i++) this.processFlameVictim(enemies[i], halfAngle, currentEffectiveRange);
+    }
     if (enemyClones) {
       for (let i = 0; i < enemyClones.length; i++) {
         const ca = enemyClones[i];
-        if (ca && ca.isAlive && ca.minions) victims.push(...ca.minions);
+        if (ca && ca.isAlive && ca.minions) {
+          for (let j = 0; j < ca.minions.length; j++) this.processFlameVictim(ca.minions[j], halfAngle, currentEffectiveRange);
+        }
       }
     }
     if (enemySwarms) {
       for (let i = 0; i < enemySwarms.length; i++) {
         const sw = enemySwarms[i];
-        if (sw && sw.isAlive && sw.creatures) victims.push(...sw.creatures);
+        if (sw && sw.isAlive && sw.creatures) {
+          for (let j = 0; j < sw.creatures.length; j++) this.processFlameVictim(sw.creatures[j], halfAngle, currentEffectiveRange);
+        }
       }
     }
+  }
 
-    for (let i = 0; i < victims.length; i++) {
-      const v = victims[i];
-      if (!v || !v.isAlive) continue;
+  processPuddleVictim(pud, t) {
+    if (!t || !t.isAlive) return;
 
-      const dx = v.x - this.x;
-      const dy = v.y - this.y;
-      const distSq = dx * dx + dy * dy;
-      const maxDist = currentEffectiveRange + (v.radius || 15);
+    const dx = t.x - pud.x;
+    const dy = t.y - pud.y;
+    const distSq = dx * dx + dy * dy;
+    const maxR = pud.radius + (t.radius || 15);
 
-      if (distSq > maxDist * maxDist) continue;
+    if (distSq <= maxR * maxR) {
+      const key = `${pud.x}_${pud.y}_${t.id || t.name}`;
+      const lastTick = this.puddleHitMap.get(key) || 0;
+      if (this.lifeTime - lastTick >= this.puddleTickInterval) {
+        this.puddleHitMap.set(key, this.lifeTime);
+        this.applyPuddleDamage(t, pud);
+      }
+    }
+  }
 
-      const dist = Math.sqrt(distSq);
-      const angleToVictim = Math.atan2(dy, dx);
-      let diff = angleToVictim - this.angle;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-
-      if (Math.abs(diff) <= halfAngle + ((v.radius || 15) / Math.max(40, dist))) {
-        // Lực hút chân không kéo nhẹ vào tâm luồng lửa
-        if (!v.isTitanBoss && v.vy !== undefined) {
-          const lateralPull = -Math.sin(diff) * 1.6;
-          v.vy += lateralPull;
+  checkPuddleDamage(pud, enemies, enemyClones, enemySwarms) {
+    if (enemies) {
+      for (let i = 0; i < enemies.length; i++) this.processPuddleVictim(pud, enemies[i]);
+    }
+    if (enemyClones) {
+      for (let i = 0; i < enemyClones.length; i++) {
+        const ca = enemyClones[i];
+        if (ca && ca.isAlive && ca.minions) {
+          for (let j = 0; j < ca.minions.length; j++) this.processPuddleVictim(pud, ca.minions[j]);
         }
-
-        // Tăng độ cháy đượm / hóa than khi đứng trong lửa
-        const curChar = this.victimCharMap.get(v) || 0;
-        this.victimCharMap.set(v, Math.min(1.0, curChar + 0.04));
-
-        const lastHit = this.flameHitMap.get(v) || 0;
-        if (this.lifeTime - lastHit >= this.flameDamageInterval) {
-          this.flameHitMap.set(v, this.lifeTime);
-          this.applyFlameDamage(v, dist);
-
-          // Bùng vũng cháy dưới chân nạn nhân
-          const lastVictimPuddle = this.victimPuddleMap.get(v) || 0;
-          if (this.lifeTime - lastVictimPuddle >= 380) {
-            this.victimPuddleMap.set(v, this.lifeTime);
-            this.spawnPuddleAt(v.x, v.y, Math.random() * 12 + 34);
-          }
+      }
+    }
+    if (enemySwarms) {
+      for (let i = 0; i < enemySwarms.length; i++) {
+        const sw = enemySwarms[i];
+        if (sw && sw.isAlive && sw.creatures) {
+          for (let j = 0; j < sw.creatures.length; j++) this.processPuddleVictim(pud, sw.creatures[j]);
         }
       }
     }
@@ -1035,38 +1079,38 @@ class FlameBreath {
 
       const time = this.lifeTime * 0.016;
       const steps = 24;
-      const topPoints = [];
-      const bottomPoints = [];
-
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const d = t * currentRange;
-        // Giao thoa đa sóng tạo độ cuộn phập phồng hữu cơ
-        const wave1 = Math.sin(time * 1.6 + t * 9.0) * 0.15;
-        const wave2 = Math.cos(time * 2.2 - t * 6.5) * 0.10;
-        const spreadR = (d * Math.tan(halfAngle) + 12) * (1.0 + wave1 + wave2);
-
-        const cx = this.x + Math.cos(this.angle) * d;
-        const cy = this.y + Math.sin(this.angle) * d;
-
-        const perpAngle = this.angle + Math.PI * 0.5;
-        topPoints.push({
-          x: cx + Math.cos(perpAngle) * spreadR,
-          y: cy + Math.sin(perpAngle) * spreadR
-        });
-        bottomPoints.push({
-          x: cx - Math.cos(perpAngle) * spreadR,
-          y: cy - Math.sin(perpAngle) * spreadR
-        });
-      }
+      const perpAngle = this.angle + Math.PI * 0.5;
+      const cosPerp = Math.cos(perpAngle);
+      const sinPerp = Math.sin(perpAngle);
+      const cosAngle = Math.cos(this.angle);
+      const sinAngle = Math.sin(this.angle);
+      const tanHalf = Math.tan(halfAngle);
 
       ctx.beginPath();
       ctx.moveTo(this.x, this.y);
-      for (let i = 0; i < topPoints.length; i++) {
-        ctx.lineTo(topPoints[i].x, topPoints[i].y);
+
+      // Đi dọc theo mép trên từ gốc ra ngọn
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const d = t * currentRange;
+        const wave1 = Math.sin(time * 1.6 + t * 9.0) * 0.15;
+        const wave2 = Math.cos(time * 2.2 - t * 6.5) * 0.10;
+        const spreadR = (d * tanHalf + 12) * (1.0 + wave1 + wave2);
+        const cx = this.x + cosAngle * d;
+        const cy = this.y + sinAngle * d;
+        ctx.lineTo(cx + cosPerp * spreadR, cy + sinPerp * spreadR);
       }
-      for (let i = bottomPoints.length - 1; i >= 0; i--) {
-        ctx.lineTo(bottomPoints[i].x, bottomPoints[i].y);
+
+      // Đi dọc theo mép dưới từ ngọn quay về gốc
+      for (let i = steps; i >= 0; i--) {
+        const t = i / steps;
+        const d = t * currentRange;
+        const wave1 = Math.sin(time * 1.6 + t * 9.0) * 0.15;
+        const wave2 = Math.cos(time * 2.2 - t * 6.5) * 0.10;
+        const spreadR = (d * tanHalf + 12) * (1.0 + wave1 + wave2);
+        const cx = this.x + cosAngle * d;
+        const cy = this.y + sinAngle * d;
+        ctx.lineTo(cx - cosPerp * spreadR, cy - sinPerp * spreadR);
       }
       ctx.closePath();
 
@@ -1079,16 +1123,14 @@ class FlameBreath {
       ctx.beginPath();
       ctx.moveTo(this.x, this.y);
       const coreRange = currentRange * 0.38;
-      const p1 = {
-        x: this.x + Math.cos(this.angle + halfAngle * 0.32) * coreRange,
-        y: this.y + Math.sin(this.angle + halfAngle * 0.32) * coreRange
-      };
-      const p2 = {
-        x: this.x + Math.cos(this.angle - halfAngle * 0.32) * coreRange,
-        y: this.y + Math.sin(this.angle - halfAngle * 0.32) * coreRange
-      };
-      ctx.lineTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(
+        this.x + Math.cos(this.angle + halfAngle * 0.32) * coreRange,
+        this.y + Math.sin(this.angle + halfAngle * 0.32) * coreRange
+      );
+      ctx.lineTo(
+        this.x + Math.cos(this.angle - halfAngle * 0.32) * coreRange,
+        this.y + Math.sin(this.angle - halfAngle * 0.32) * coreRange
+      );
       ctx.closePath();
       ctx.fillStyle = this.palette.coreWhite;
       ctx.globalAlpha = 0.72;

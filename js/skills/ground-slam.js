@@ -127,18 +127,35 @@ class GroundSlam {
    * Tính toán tâm cụm kẻ địch đông đúc nhất (Density Cluster Centroid)
    */
   findDensestEnemyCluster(enemies = [], enemyClones = [], enemySwarms = []) {
-    const candidates = [];
+    if (!GroundSlam._scratchCandidates) {
+      GroundSlam._scratchCandidates = [];
+    }
+    const pool = GroundSlam._scratchCandidates;
+    let candCount = 0;
+
+    function addCand(x, y, weight, ref) {
+      if (candCount < pool.length) {
+        const item = pool[candCount];
+        item.x = x;
+        item.y = y;
+        item.weight = weight;
+        item.ref = ref;
+      } else {
+        pool.push({ x, y, weight, ref });
+      }
+      candCount++;
+    }
 
     if (enemies && enemies.length > 0) {
       for (let i = 0; i < enemies.length; i++) {
         const e = enemies[i];
-        if (e && e.isAlive) candidates.push({ x: e.x, y: e.y, weight: 2.5, ref: e });
+        if (e && e.isAlive) addCand(e.x, e.y, 2.5, e);
       }
     }
     if (enemyClones && enemyClones.length > 0) {
       for (let i = 0; i < enemyClones.length; i++) {
         const c = enemyClones[i];
-        if (c && c.isAlive) candidates.push({ x: c.x, y: c.y, weight: 1.0, ref: c });
+        if (c && c.isAlive) addCand(c.x, c.y, 1.0, c);
       }
     }
     if (enemySwarms && enemySwarms.length > 0) {
@@ -147,14 +164,14 @@ class GroundSlam {
         if (sw && sw.isAlive && sw.creatures) {
           for (let c = 0; c < sw.creatures.length; c++) {
             const cr = sw.creatures[c];
-            if (cr && cr.isAlive) candidates.push({ x: cr.x, y: cr.y, weight: 0.3, ref: cr });
+            if (cr && cr.isAlive) addCand(cr.x, cr.y, 0.3, cr);
           }
         }
       }
     }
 
     // Nếu không có bất kỳ mục tiêu nào, rơi về vị trí tiền tuyến mặc định của đối phương
-    if (candidates.length === 0) {
+    if (candCount === 0) {
       const fallbackX = this.team === "LEFT" ? this.gameWidth * 0.72 : this.gameWidth * 0.28;
       const fallbackY = this.gameHeight * 0.5;
       return { x: fallbackX, y: fallbackY };
@@ -162,17 +179,22 @@ class GroundSlam {
 
     // Tìm điểm neo có mật độ điểm cao nhất trong bán kính 220px
     const clusterRadius = 220;
-    let bestAnchor = candidates[0];
+    const clusterRadiusSq = clusterRadius * clusterRadius;
+    const normFactor = clusterRadius * 1.5;
+    let bestAnchor = pool[0];
     let bestScore = -1;
 
-    for (let i = 0; i < candidates.length; i++) {
-      const p1 = candidates[i];
+    for (let i = 0; i < candCount; i++) {
+      const p1 = pool[i];
       let score = 0;
-      for (let j = 0; j < candidates.length; j++) {
-        const p2 = candidates[j];
-        const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
-        if (dist <= clusterRadius) {
-          score += p2.weight * (1 - dist / (clusterRadius * 1.5));
+      for (let j = 0; j < candCount; j++) {
+        const p2 = pool[j];
+        const dx = p1.x - p2.x;
+        const dy = p1.y - p2.y;
+        const distSq = dx * dx + dy * dy;
+        if (distSq <= clusterRadiusSq) {
+          const dist = Math.sqrt(distSq);
+          score += p2.weight * (1 - dist / normFactor);
         }
       }
       if (score > bestScore) {
@@ -186,10 +208,12 @@ class GroundSlam {
     let weightedX = 0;
     let weightedY = 0;
 
-    for (let i = 0; i < candidates.length; i++) {
-      const p = candidates[i];
-      const dist = Math.hypot(p.x - bestAnchor.x, p.y - bestAnchor.y);
-      if (dist <= clusterRadius) {
+    for (let i = 0; i < candCount; i++) {
+      const p = pool[i];
+      const dx = p.x - bestAnchor.x;
+      const dy = p.y - bestAnchor.y;
+      const distSq = dx * dx + dy * dy;
+      if (distSq <= clusterRadiusSq) {
         weightedX += p.x * p.weight;
         weightedY += p.y * p.weight;
         totalWeight += p.weight;

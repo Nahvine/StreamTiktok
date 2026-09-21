@@ -250,11 +250,13 @@ class TikTokWarfareGame {
   // Phần thưởng khi tiêu diệt Đại Trùm Ngũ Giác Vương
   onAlphaDestroyed(killer) {
     const team = killer.team;
-    const allies = this.units.filter(u => u.team === team && u.isAlive);
-    allies.forEach(u => {
-      u.applyShield(2200, 8000);
-      u.heal(1800);
-    });
+    for (let i = 0; i < this.units.length; i++) {
+      const u = this.units[i];
+      if (u.isAlive && u.team === team) {
+        u.applyShield(2200, 8000);
+        u.heal(1800);
+      }
+    }
     const teamName = team === "LEFT" ? this.config.team1.name : this.config.team2.name;
     const teamColor = team === "LEFT" ? "#0284c7" : "#e11d48";
     this.triggerMegaBanner(`👑 ${killer.name} (${teamName}) DEFEATED ALPHA PENTAGON! TEAM RECEIVED MEGA BUFF!`);
@@ -525,9 +527,10 @@ class TikTokWarfareGame {
       // Nếu phòng live đông và khán giả chưa có tướng riêng, hỗ trợ bắn qua tướng đồng minh ngẫu nhiên
       let shooterUnit = unit;
       if (!shooterUnit || !shooterUnit.isAlive) {
-        const livingUnits = this.units.filter(u => u.isAlive);
-        if (livingUnits.length > 0) {
-          shooterUnit = livingUnits[Math.floor(Math.random() * livingUnits.length)];
+        const totalAlive = this.leftUnits.length + this.rightUnits.length;
+        if (totalAlive > 0) {
+          const randIdx = Math.floor(Math.random() * totalAlive);
+          shooterUnit = randIdx < this.leftUnits.length ? this.leftUnits[randIdx] : this.rightUnits[randIdx - this.leftUnits.length];
         }
       }
       if (shooterUnit) {
@@ -536,9 +539,10 @@ class TikTokWarfareGame {
     } else if (data.type === "gift") {
       let donorUnit = unit;
       if (!donorUnit || !donorUnit.isAlive) {
-        const livingUnits = this.units.filter(u => u.isAlive);
-        if (livingUnits.length > 0) {
-          donorUnit = livingUnits[Math.floor(Math.random() * livingUnits.length)];
+        const totalAlive = this.leftUnits.length + this.rightUnits.length;
+        if (totalAlive > 0) {
+          const randIdx = Math.floor(Math.random() * totalAlive);
+          donorUnit = randIdx < this.leftUnits.length ? this.leftUnits[randIdx] : this.rightUnits[randIdx - this.leftUnits.length];
         }
       }
       if (donorUnit) {
@@ -697,7 +701,7 @@ class TikTokWarfareGame {
     }
 
     // 1 Like = 1 Fire Cannon: Bắn đạn pháo chiến đấu về phía kẻ địch trước mặt
-    const enemies = this.units.filter(u => u.team !== unit.team && u.isAlive);
+    const enemies = unit.team === "LEFT" ? this.rightUnits : this.leftUnits;
     const enemyClones = unit.team === "LEFT" ? this.rightClones : this.leftClones;
     const enemySwarms = unit.team === "LEFT" ? this.rightSwarms : this.leftSwarms;
     let target = null;
@@ -926,7 +930,7 @@ class TikTokWarfareGame {
     if (team === "LEFT") this.scores.team1.gifts++;
     else this.scores.team2.gifts++;
 
-    const enemies = this.units.filter(u => u.team !== team && u.isAlive);
+    const enemies = team === "LEFT" ? this.rightUnits : this.leftUnits;
     const giftCfg = this.config.balance.gifts;
     const targetX = enemies.length > 0
       ? enemies[Math.floor(Math.random() * enemies.length)].x
@@ -1108,7 +1112,7 @@ class TikTokWarfareGame {
     if (team === "LEFT") this.scores.team1.gifts++;
     else this.scores.team2.gifts++;
 
-    const enemies = this.units.filter(u => u.team !== team && u.isAlive);
+    const enemies = team === "LEFT" ? this.rightUnits : this.leftUnits;
     const giftCfg = this.config.balance.gifts;
     const rocketCount = (giftCfg.tier4 && giftCfg.tier4.rocketCount) || 4;
     const damagePerRocket = (giftCfg.tier4 && giftCfg.tier4.damagePerRocket) || 1200;
@@ -1431,8 +1435,8 @@ class TikTokWarfareGame {
     if (this.activeTitanBoss && this.activeTitanBoss.isAlive) {
       team = this.activeTitanBoss.team === "LEFT" ? "RIGHT" : "LEFT";
     } else {
-      const leftCount = this.units.filter(u => u.team === "LEFT" && u.isAlive).length;
-      const rightCount = this.units.filter(u => u.team === "RIGHT" && u.isAlive).length;
+      const leftCount = this.leftUnits.length;
+      const rightCount = this.rightUnits.length;
       team = leftCount <= rightCount ? "LEFT" : "RIGHT";
     }
 
@@ -1634,7 +1638,7 @@ class TikTokWarfareGame {
   }
 
   triggerTeamShare(team, userUnit = null) {
-    const allies = this.units.filter(u => u.team === team && u.isAlive);
+    const allies = team === "LEFT" ? this.leftUnits : this.rightUnits;
     if (allies.length === 0) return;
 
     if (team === "LEFT") this.scores.team1.shares++;
@@ -1650,25 +1654,27 @@ class TikTokWarfareGame {
     // 2. Kèm khiên bảo hộ nhẹ cho toàn đội
     const shareCfg = this.config.balance.shareSkill;
     window.soundEngine.playShield();
-    allies.forEach(ally => {
+    for (let i = 0; i < allies.length; i++) {
+      const ally = allies[i];
       ally.applyShield(shareCfg.shieldAmount, shareCfg.duration);
       ally.heal(shareCfg.healAmount);
-    });
+    }
 
     this.statsDirty = true;
   }
 
   triggerTeamShieldFromComments(team) {
-    const allies = this.units.filter(u => u.team === team && u.isAlive);
+    const allies = team === "LEFT" ? this.leftUnits : this.rightUnits;
     if (allies.length === 0) return;
 
     const shareCfg = this.config.balance.shareSkill;
     window.soundEngine.playShield();
-    allies.forEach(ally => {
+    for (let i = 0; i < allies.length; i++) {
+      const ally = allies[i];
       ally.applyShield(shareCfg.shieldAmount || 1200, shareCfg.duration || 4000);
       ally.heal(shareCfg.healAmount || 800);
       window.fxManager.spawnSpeechBubble(ally, "AEGIS SHIELD!");
-    });
+    }
 
     const teamTitle = team === "LEFT" ? this.config.team1.name : this.config.team2.name;
     const teamColor = team === "LEFT" ? "#0284c7" : "#e11d48";
@@ -1677,8 +1683,10 @@ class TikTokWarfareGame {
   }
 
   triggerGift(team, tier) {
-    const allies = this.units.filter(u => u.team === team && u.isAlive);
-    const caller = allies[Math.floor(Math.random() * allies.length)] || { x: this.width * 0.5, y: this.height * 0.5, name: "Spectator", color: "#0284c7", team: team };
+    const allies = team === "LEFT" ? this.leftUnits : this.rightUnits;
+    const caller = allies.length > 0
+      ? allies[Math.floor(Math.random() * allies.length)]
+      : { x: this.width * 0.5, y: this.height * 0.5, name: "Spectator", color: "#0284c7", team: team };
     this.triggerGiftFromUnit(caller, tier, `Tier ${tier} Gift`);
   }
 
@@ -1862,8 +1870,8 @@ class TikTokWarfareGame {
 
     if (now - this.lastBotSpawnTime >= bCfg.spawnInterval) {
       this.lastBotSpawnTime = now;
-      const leftLiving = this.units.filter(u => u.team === "LEFT" && u.isAlive).length;
-      const rightLiving = this.units.filter(u => u.team === "RIGHT" && u.isAlive).length;
+      const leftLiving = this.leftUnits.length;
+      const rightLiving = this.rightUnits.length;
       if (leftLiving < bCfg.maxUnitsPerTeam && rightLiving < bCfg.maxUnitsPerTeam) {
         this.smartSpawn();
       }

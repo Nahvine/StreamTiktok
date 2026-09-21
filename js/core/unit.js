@@ -811,10 +811,9 @@ class Unit {
         const dy = e.y - this.y;
         const distSq = dx * dx + dy * dy;
         const isForward = (dx * forwardDir) > -40;
-        const dist = Math.sqrt(distSq);
-        let score = 10000 - dist;
-        if (isForward) score += 5000;
-        if (distSq <= attackRangeSq) score += 3000;
+        let score = 100000000 - distSq;
+        if (isForward) score += 50000000;
+        if (distSq <= attackRangeSq) score += 30000000;
 
         if (score > bestScore) {
           bestScore = score;
@@ -832,10 +831,9 @@ class Unit {
           const dy = c.y - this.y;
           const distSq = dx * dx + dy * dy;
           const isForward = (dx * forwardDir) > -40;
-          const dist = Math.sqrt(distSq);
-          let score = 10000 - dist;
-          if (isForward) score += 5000;
-          if (distSq <= attackRangeSq) score += 3000;
+          let score = 100000000 - distSq;
+          if (isForward) score += 50000000;
+          if (distSq <= attackRangeSq) score += 30000000;
 
           if (score > bestScore) {
             bestScore = score;
@@ -857,10 +855,9 @@ class Unit {
             const dy = cr.y - this.y;
             const distSq = dx * dx + dy * dy;
             const isForward = (dx * forwardDir) > -40;
-            const dist = Math.sqrt(distSq);
-            let score = 10000 - dist;
-            if (isForward) score += 5000;
-            if (distSq <= attackRangeSq) score += 3000;
+            let score = 100000000 - distSq;
+            if (isForward) score += 50000000;
+            if (distSq <= attackRangeSq) score += 30000000;
 
             if (score > bestScore) {
               bestScore = score;
@@ -883,8 +880,7 @@ class Unit {
           if (!isForward) continue;
 
           const distSq = dx * dx + dy * dy;
-          const dist = Math.sqrt(distSq);
-          const score = 5000 - dist;
+          const score = 50000000 - distSq;
           if (score > bestShapeScore) {
             bestShapeScore = score;
             target = s;
@@ -1066,40 +1062,30 @@ class Unit {
       const thrusterDist = curR * 0.95;
       const offsetDist = 8.5;
 
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(rearAngle);
+
       for (let s = -1; s <= 1; s += 2) {
-        const perpX = Math.cos(ang + Math.PI / 2) * (offsetDist * s);
-        const perpY = Math.sin(ang + Math.PI / 2) * (offsetDist * s);
-        const tx = this.x + Math.cos(rearAngle) * thrusterDist + perpX;
-        const ty = this.y + Math.sin(rearAngle) * thrusterDist + perpY;
-
-        ctx.save();
-        ctx.translate(tx, ty);
-        ctx.rotate(rearAngle);
-
+        const oy = offsetDist * s;
         // Vỏ ống xả titan
         ctx.fillStyle = "#1e293b";
         ctx.strokeStyle = "#94a3b8";
         ctx.lineWidth = 1.2;
-        ctx.fillRect(-2, -3.5, 6, 7);
-        ctx.strokeRect(-2, -3.5, 6, 7);
+        ctx.fillRect(thrusterDist - 2, oy - 3.5, 6, 7);
+        ctx.strokeRect(thrusterDist - 2, oy - 3.5, 6, 7);
 
         // Ngọn lửa plasma xanh neon
         const flameLen = 6 + Math.sin(this.pulseAngle * 5 + s) * 3;
-        const flameGrad = ctx.createLinearGradient(4, 0, 4 + flameLen, 0);
-        flameGrad.addColorStop(0, "rgba(56, 189, 248, 0.9)");
-        flameGrad.addColorStop(0.6, "rgba(2, 132, 199, 0.5)");
-        flameGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
-
-        ctx.fillStyle = flameGrad;
+        ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
         ctx.beginPath();
-        ctx.moveTo(4, -2.5);
-        ctx.lineTo(4 + flameLen, 0);
-        ctx.lineTo(4, 2.5);
+        ctx.moveTo(thrusterDist + 4, oy - 2.5);
+        ctx.lineTo(thrusterDist + 4 + flameLen, oy);
+        ctx.lineTo(thrusterDist + 4, oy + 2.5);
         ctx.closePath();
         ctx.fill();
-
-        ctx.restore();
       }
+      ctx.restore();
 
       // Vòng viền bạc kép bao quanh buồng lái
       ctx.beginPath();
@@ -1111,11 +1097,13 @@ class Unit {
 
     // 2. MỐC 15+ (VANGUARD): Ốp giáp hông vát cạnh ôm sát thân
     if (tierData.sideArmor) {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(ang);
+
       for (let s = -1; s <= 1; s += 2) {
-        const sideAngle = ang + (Math.PI / 2) * s;
         ctx.save();
-        ctx.translate(this.x, this.y);
-        ctx.rotate(sideAngle);
+        ctx.rotate((Math.PI / 2) * s);
 
         // Ốp giáp hợp kim titan vát cạnh
         ctx.fillStyle = "#334155";
@@ -1134,14 +1122,10 @@ class Unit {
         // Đinh tán / Nẹp cơ khí
         ctx.fillStyle = "#f8fafc";
         ctx.fillRect(curR + 2, -2, 2, 4);
-
         ctx.restore();
       }
 
       // Rãnh giảm giật (Muzzle Brake) ở đầu nòng pháo
-      ctx.save();
-      ctx.translate(this.x, this.y);
-      ctx.rotate(ang);
       ctx.fillStyle = "#94a3b8";
       ctx.fillRect(curR + 10, -5, 1.8, 10);
       ctx.fillRect(curR + 14, -5, 1.8, 10);
@@ -1187,10 +1171,7 @@ class Unit {
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, curR);
-      grad.addColorStop(0, "rgba(6, 182, 212, 0.22)");
-      grad.addColorStop(1, "rgba(6, 182, 212, 0)");
-      ctx.fillStyle = grad;
+      ctx.fillStyle = "rgba(6, 182, 212, 0.12)";
       ctx.beginPath();
       ctx.arc(this.x, this.y, curR, 0, Math.PI * 2);
       ctx.fill();
@@ -1272,10 +1253,7 @@ class Unit {
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      const shimmerGrad = ctx.createRadialGradient(this.x, this.y, curR * 0.9, this.x, this.y, astralR + 2);
-      shimmerGrad.addColorStop(0, "rgba(251, 191, 36, 0.18)");
-      shimmerGrad.addColorStop(1, "rgba(251, 191, 36, 0)");
-      ctx.fillStyle = shimmerGrad;
+      ctx.fillStyle = "rgba(251, 191, 36, 0.12)";
       ctx.beginPath();
       ctx.arc(this.x, this.y, astralR + 2, 0, Math.PI * 2);
       ctx.fill();

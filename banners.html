@@ -304,19 +304,20 @@
     }
     .bottom-header-title { font-size: 0.98rem; font-weight: 900; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.5px; }
 
-    /* 8 Tactical Armory Cards with Large 3D Gift Badges & Visual Artwork */
+    /* 9 Tactical Armory Cards with Large 3D Gift Badges & Visual Artwork */
     .armory-cards-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr);
-      gap: 10px; flex: 1; height: 100%; position: relative; z-index: 2;
+      display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+      gap: 8px; flex: 1; height: 100%; position: relative; z-index: 2;
     }
 
     .armory-item {
       background: #ffffff; border: 1.5px solid var(--border-card);
-      border-radius: var(--radius-lg); padding: 8px 10px;
+      border-radius: var(--radius-md); padding: 6px 9px;
       display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: var(--shadow-sm); text-align: left; position: relative;
       transition: all 0.15s ease;
     }
+    .armory-item.border-zap { border-color: #a5f3fc; }
     .armory-item.border-rose { border-color: #fecdd3; }
     .armory-item.border-bracelet { border-color: #bae6fd; }
     .armory-item.border-perfume { border-color: #a7f3d0; }
@@ -326,65 +327,91 @@
     .armory-item.border-corgi { border-color: #fde68a; }
     .armory-item.border-follow { border-color: #fecdd3; }
 
-    /* PROMINENT TIKTOK GIFT HERO ICON (60px) ANCHORED TOP-LEFT */
+    /* PROMINENT TIKTOK GIFT HERO ICON (46px) ANCHORED TOP-LEFT */
     .armory-item-head {
-      display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+      display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
     }
 
     .gift-3d-avatar {
-      width: 60px; height: 60px; border-radius: 14px;
+      width: 46px; height: 46px; border-radius: 12px;
       display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; box-shadow: 0 4px 14px rgba(0,0,0,0.09);
+      flex-shrink: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.08);
       overflow: hidden; border: 1.5px solid rgba(0,0,0,0.06);
       background: #ffffff;
-      padding: 3px;
+      padding: 2px;
     }
     .gift-real-img {
       width: 100%; height: 100%; object-fit: contain;
-      filter: drop-shadow(0 2px 5px rgba(0,0,0,0.12));
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12));
     }
 
     .gift-info-col {
       display: flex; flex-direction: column; justify-content: center;
-      flex: 1; min-width: 0; gap: 2px;
+      flex: 1; min-width: 0; gap: 1px;
     }
     .gift-top-row {
       display: flex; justify-content: space-between; align-items: center; width: 100%;
     }
-    .gift-item-name { font-size: 0.94rem; font-weight: 900; color: var(--text-main); line-height: 1.1; }
-    .gift-skill-tag { font-size: 0.72rem; font-weight: 800; color: var(--blue-primary); }
+    .gift-item-name { font-size: 0.88rem; font-weight: 900; color: var(--text-main); line-height: 1.1; }
+    .gift-skill-tag { font-size: 0.70rem; font-weight: 800; color: var(--blue-primary); }
+    .armory-item.cyan .gift-skill-tag { color: #0891b2; }
     .armory-item.purple .gift-skill-tag { color: var(--purple-primary); }
     .armory-item.amber .gift-skill-tag { color: var(--amber-primary); }
     .armory-item.red .gift-skill-tag { color: var(--red-primary); }
     .armory-item.emerald .gift-skill-tag { color: var(--emerald-primary); }
 
     .armory-price-tag {
-      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800;
+      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800;
       background: var(--amber-bg); color: var(--amber-primary);
-      padding: 2px 7px; border-radius: var(--radius-full); border: 1px solid var(--amber-border);
+      padding: 1.5px 6px; border-radius: var(--radius-full); border: 1px solid var(--amber-border);
       white-space: nowrap;
     }
     .armory-price-tag.free {
       background: var(--emerald-bg); color: var(--emerald-primary); border-color: var(--emerald-border);
     }
+    .armory-price-tag.cyan {
+      background: rgba(6, 182, 212, 0.1); color: #0891b2; border-color: rgba(6, 182, 212, 0.3);
+    }
 
     /* Weapon Illustration Visual Box */
     .weapon-illustration-box {
-      width: 100%; height: 100px; border-radius: 8px;
+      width: 100%; height: 68px; border-radius: 7px;
       background: #f8fafc; border: 1px solid #e2e8f0;
       display: flex; align-items: center; justify-content: center;
-      margin-bottom: 4px; overflow: hidden; position: relative;
+      margin-bottom: 3px; overflow: hidden; position: relative;
     }
     .weapon-illustration-box svg { width: 100%; height: 100%; }
 
     .stat-pill {
-      position: absolute; bottom: 4px; right: 5px;
-      font-family: var(--font-mono); font-size: 0.64rem; font-weight: 800;
-      padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.94);
+      position: absolute; bottom: 3px; right: 4px;
+      font-family: var(--font-mono); font-size: 0.60rem; font-weight: 800;
+      padding: 1.5px 5px; border-radius: 4px; background: rgba(255,255,255,0.94);
       box-shadow: 0 1px 4px rgba(0,0,0,0.12); border: 0.5px solid rgba(0,0,0,0.08);
     }
 
-    .armory-desc { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; line-height: 1.15; }
+    .armory-desc { font-size: 0.65rem; color: var(--text-muted); font-weight: 600; line-height: 1.15; }
+
+    /* Static Zap Tier D Micro-Animation */
+    .anim-zap-node { animation: zapNodePulse 0.9s infinite ease-in-out; transform-origin: 18px 34px; }
+    @keyframes zapNodePulse {
+      0%, 100% { r: 3px; opacity: 0.6; }
+      50% { r: 6.5px; opacity: 1; filter: drop-shadow(0 0 6px #06b6d4); }
+    }
+
+    .anim-zap-arc { animation: zapArcFlash 0.9s infinite linear; }
+    @keyframes zapArcFlash {
+      0%, 40% { opacity: 0; stroke-dashoffset: 120; }
+      45% { opacity: 1; stroke-dashoffset: 0; }
+      70% { opacity: 0.9; }
+      75%, 100% { opacity: 0; }
+    }
+
+    .anim-zap-spark { animation: zapSparkBurst 0.9s infinite ease-out 0.45s; transform-origin: 94px 34px; }
+    @keyframes zapSparkBurst {
+      0% { transform: scale(0.2); opacity: 0; }
+      30% { transform: scale(1.4); opacity: 1; filter: drop-shadow(0 0 6px #22d3ee); }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
 
     /* ==========================================================================
        60FPS DYNAMIC MICRO-ANIMATIONS (CSS KEYFRAMES)
@@ -662,11 +689,15 @@
             </div>
           </div>
 
-          <!-- Top Quick Strip (Team Shield Goal & Level Roadmap) -->
+          <!-- Top Quick Strip (Team Shield Goal, Free Zap & Level Roadmap) -->
           <div class="top-quick-strip">
             <div class="quick-strip-card" style="border-left: 4px solid var(--blue-primary);">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="#0284c7"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
               <span>TEAM SHIELD: <b>100 "shield" msgs</b> = +1200 HP Shield & Heal</span>
+            </div>
+            <div class="quick-strip-card" style="border-left: 4px solid #0891b2;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#0891b2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>FREE SKILL: <b>Comment "electric"</b> = Static Zap (Tier D)</span>
             </div>
             <div class="quick-strip-card" style="border-left: 4px solid var(--amber-primary);">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="#d97706"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
@@ -845,7 +876,7 @@
               </div>
 
               <div class="step-badge purple">
-                Comment: up / down / left / right
+                Comment: up / down / left / right • "electric" for Zap
               </div>
             </div>
 
@@ -971,12 +1002,74 @@
           
           <div class="bottom-header-row">
             <div class="bottom-header-title">TACTICAL WEAPONS & GIFTS ARMORY</div>
-            <span class="panel-headline-badge amber">8 Super Skills</span>
+            <span class="panel-headline-badge amber">9 Tactical Skills</span>
           </div>
 
           <div class="armory-cards-grid">
             
-            <!-- 1. Rose: Auto Sentry Turret (1 Coin) -->
+            <!-- 1. Static Zap: Tier D Electric Arc (Comment "electric" Free) -->
+            <div class="armory-item cyan border-zap">
+              <div class="armory-item-head">
+                <div class="gift-3d-avatar" style="background: linear-gradient(135deg, #0891b2 0%, #06b6d4 50%, #38bdf8 100%);">
+                  <svg viewBox="0 0 40 40" width="28" height="28">
+                    <!-- 3D Electric Bolt Icon -->
+                    <polygon points="22,4 10,22 19,22 17,36 30,17 21,17" fill="#ffffff" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.2))"/>
+                  </svg>
+                </div>
+                <div class="gift-info-col">
+                  <div class="gift-top-row">
+                    <span class="gift-item-name">Static Zap</span>
+                    <span class="armory-price-tag cyan">"electric"</span>
+                  </div>
+                  <span class="gift-skill-tag" style="color:#0891b2;">Tier D Arc</span>
+                </div>
+              </div>
+              <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #ecfeff 0%, #cffafe 100%);">
+                <svg viewBox="0 0 120 70">
+                  <defs>
+                    <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="1.5" result="blur" />
+                      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                    </filter>
+                  </defs>
+                  <!-- Source Cannon Muzzle -->
+                  <g transform="translate(10, 26)">
+                    <rect x="0" y="4" width="14" height="8" rx="2" fill="#0e7490"/>
+                    <circle cx="14" cy="8" class="anim-zap-node" fill="#22d3ee"/>
+                  </g>
+                  <!-- Main 3-Layer Zig-Zag Electric Arc -->
+                  <g class="anim-zap-arc" filter="url(#cyanGlow)">
+                    <!-- Outer Glow Cyan Arc -->
+                    <path d="M24 34 L38 24 L52 42 L66 26 L80 38 L94 34" fill="none" stroke="#06b6d4" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Core Cyan Arc -->
+                    <path d="M24 34 L38 24 L52 42 L66 26 L80 38 L94 34" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Inner White Highlight -->
+                    <path d="M24 34 L38 24 L52 42 L66 26 L80 38 L94 34" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- 30% Fork Arc Branching to 2nd Target -->
+                    <path d="M52 42 L64 54 L78 50 L90 58" fill="none" stroke="#67e8f9" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3,2"/>
+                  </g>
+                  <!-- Target Enemy Drone & Impact Flash -->
+                  <g transform="translate(94, 34)">
+                    <circle cx="0" cy="0" r="7" fill="#1e293b"/>
+                    <circle cx="0" cy="0" r="3.5" fill="#ef4444"/>
+                    <!-- Impact Sparks -->
+                    <g class="anim-zap-spark">
+                      <polygon points="0,-12 3,-3 12,-4 5,3 10,12 0,5 -10,12 -5,3 -12,-4 -3,-3" fill="#22d3ee"/>
+                      <circle cx="0" cy="0" r="5" fill="#ffffff" opacity="0.9"/>
+                    </g>
+                  </g>
+                  <!-- Secondary Target Drone -->
+                  <g transform="translate(90, 58)" opacity="0.65">
+                    <circle cx="0" cy="0" r="5" fill="#1e293b"/>
+                    <circle cx="0" cy="0" r="2.5" fill="#f87171"/>
+                  </g>
+                </svg>
+                <span class="stat-pill" style="color:#0891b2;">115 DMG • Free</span>
+              </div>
+              <div class="armory-desc">Fast electric arc + 30% fork zap</div>
+            </div>
+
+            <!-- 2. Rose: Auto Sentry Turret (1 Coin) -->
             <div class="armory-item border-rose">
               <div class="armory-item-head">
                 <!-- OFFICIAL TIKTOK ROSE GIFT (60px) -->

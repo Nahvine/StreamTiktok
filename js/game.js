@@ -881,30 +881,128 @@ class TikTokWarfareGame {
     this.statsDirty = true;
   }
 
-  // Quà tặng Tier 3 / Share Live: Money Gun Cluster Bombs
+  // Thuật toán tìm tâm điểm ổ địch đông đúc nhất trên chiến trường (Density Clustering Centroid)
+  findDensestEnemyCluster(enemyTeam, radius = 160) {
+    const enemyHeroes = this.units.filter(u => u.team === enemyTeam && u.isAlive);
+    const enemyClones = (enemyTeam === "LEFT" ? this.leftClones : this.rightClones).filter(c => c.isAlive && c.isSpawned);
+    const rawSwarms = enemyTeam === "LEFT" ? this.leftSwarms : this.rightSwarms;
+    const enemyCreatures = [];
+    rawSwarms.forEach(s => {
+      if (s && s.isAlive && s.creatures) {
+        s.creatures.forEach(cr => {
+          if (cr && cr.isAlive) enemyCreatures.push(cr);
+        });
+      }
+    });
+
+    // Gom toàn bộ thực thể địch cùng trọng số ưu tiên
+    const allTargets = [];
+    enemyHeroes.forEach(u => allTargets.push({ x: u.x, y: u.y, weight: u.isTitanBoss ? 4.0 : 2.5 }));
+    enemyClones.forEach(c => allTargets.push({ x: c.x, y: c.y, weight: 1.2 }));
+    enemyCreatures.forEach(cr => allTargets.push({ x: cr.x, y: cr.y, weight: 0.8 }));
+
+    // Nếu không có bất kỳ địch nào trên sân, ném vào trung tâm hàng ngũ đối phương
+    if (allTargets.length === 0) {
+      return {
+        x: enemyTeam === "LEFT" ? this.width * 0.25 : this.width * 0.75,
+        y: this.height * 0.5,
+        targetCount: 0
+      };
+    }
+
+    // Nếu chỉ có 1 mục tiêu duy nhất
+    if (allTargets.length === 1) {
+      return { x: allTargets[0].x, y: allTargets[0].y, targetCount: 1 };
+    }
+
+    // Quét tìm điểm có mật độ địch dày đặc nhất (Density Peak & Weighted Centroid)
+    let bestScore = -1;
+    let bestCentroid = { x: allTargets[0].x, y: allTargets[0].y, targetCount: 1 };
+
+    for (let i = 0; i < allTargets.length; i++) {
+      const center = allTargets[i];
+      let clusterScore = 0;
+      let sumWeight = 0;
+      let sumWeightedX = 0;
+      let sumWeightedY = 0;
+      let inRangeCount = 0;
+
+      for (let j = 0; j < allTargets.length; j++) {
+        const other = allTargets[j];
+        const dx = other.x - center.x;
+        const dy = other.y - center.y;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq <= radius * radius) {
+          const dist = Math.sqrt(distSq);
+          const proximityFactor = 1 - (dist / radius) * 0.5; // Càng gần tâm điểm càng tính điểm cao
+          const score = other.weight * proximityFactor;
+          clusterScore += score;
+          sumWeight += other.weight;
+          sumWeightedX += other.x * other.weight;
+          sumWeightedY += other.y * other.weight;
+          inRangeCount++;
+        }
+      }
+
+      if (clusterScore > bestScore && sumWeight > 0) {
+        bestScore = clusterScore;
+        bestCentroid = {
+          x: sumWeightedX / sumWeight,
+          y: sumWeightedY / sumWeight,
+          targetCount: inRangeCount
+        };
+      }
+    }
+
+    return bestCentroid;
+  }
+
+  // Quà tặng Tier 3 / Share Live: Money Gun Cluster Bombs (Tự động ném trúng ổ địch đông nhất)
   triggerMoneyGunFromUnit(unit, giftName = "Money Gun") {
     if (!unit || !unit.isAlive) return;
     const team = unit.team;
+    const enemyTeam = team === "LEFT" ? "RIGHT" : "LEFT";
     if (team === "LEFT") this.scores.team1.gifts++;
     else this.scores.team2.gifts++;
 
-    const enemies = this.units.filter(u => u.team !== team && u.isAlive);
     const giftCfg = this.config.balance.gifts;
     const count = giftCfg.tier3.bombCount || 5;
-    const targetBaseX = enemies.length > 0
-      ? enemies[Math.floor(Math.random() * enemies.length)].x
-      : (team === "LEFT" ? this.width * 0.7 : this.width * 0.3);
+
+    // 1. Tìm vị trí tâm ổ địch đông đúc nhất (Density Clustering)
+    const denseCluster = this.findDensestEnemyCluster(enemyTeam, 160);
+
+    // 2. Hiệu ứng chữ cảnh báo pháo kích tại tâm ổ địch
+    if (window.fxManager && window.fxManager.spawnText) {
+      window.fxManager.spawnText(denseCluster.x, denseCluster.y - 35, "🎯 5x CLUSTER TARGET LOCKED!", "#10b981", 15, true);
+    }
+    if (window.fxManager && window.fxManager.spawnShockwave) {
+      window.fxManager.spawnShockwave(denseCluster.x, denseCluster.y, 60, "#10b981", 6);
+    }
+
+    // 3. Phân bổ 5 quả bom trùm lên cụm địch:
+    // Quả 1: Trúng đích 100% vào tâm cụm đông nhất (Zero spread error)
+    // Quả 2, 3, 4, 5: Tỏa nhẹ 45px - 70px xung quanh tâm cụm để quét sạch tàn dư
+    const spreadOffsets = [
+      { x: 0, y: 0 },         // Quả 1: Chính tâm ổ địch
+      { x: -55, y: -40 },     // Quả 2: Phía trên bên trái
+      { x: 55, y: -40 },      // Quả 3: Phía trên bên phải
+      { x: -45, y: 45 },      // Quả 4: Phía dưới bên trái
+      { x: 45, y: 45 }        // Quả 5: Phía dưới bên phải
+    ];
 
     for (let i = 0; i < count; i++) {
-      const offsetTargetX = targetBaseX + (Math.random() - 0.5) * 200;
-      const offsetTargetY = this.height * 0.5 + (Math.random() - 0.5) * 260;
-      const bomb = new ClusterBomb(unit.x, unit.y, offsetTargetX, offsetTargetY, giftCfg.tier3.damagePerBomb, unit.color, unit);
+      const offset = spreadOffsets[i] || { x: (Math.random() - 0.5) * 80, y: (Math.random() - 0.5) * 80 };
+      const targetX = Math.max(30, Math.min(this.width - 30, denseCluster.x + offset.x));
+      const targetY = Math.max(70, Math.min(this.height - 40, denseCluster.y + offset.y));
+      const flightTime = 600 + i * 85; // Rải thảm so le bùm bùm bùm cực phê
+      const bomb = new ClusterBomb(unit.x, unit.y, targetX, targetY, giftCfg.tier3.damagePerBomb, unit.color, unit, flightTime);
       this.bombs.push(bomb);
     }
 
     const desc3 = "Cluster Bomb Barrage (Money Gun)";
     this.showTopGiftAnnouncement(unit.name, giftName, desc3, 3, unit.avatar);
-    this.pushNotification(`${unit.name} activated Money Gun! 💸`, "#10b981");
+    this.pushNotification(`${unit.name} launched Cluster Bombs on Enemy Cluster! 💣`, "#10b981");
     this.statsDirty = true;
   }
 
@@ -2014,12 +2112,14 @@ class TikTokWarfareGame {
     }
     this.lasers.length = lWrite;
 
-    // 6. Cập nhật bom chùm
+    // 6. Cập nhật bom chùm (Gây sát thương toàn diện heroes, clones, swarms)
     let bmWrite = 0;
     for (let i = 0; i < this.bombs.length; i++) {
       const bm = this.bombs[i];
       const enemies = bm.owner.team === "LEFT" ? rightUnits : leftUnits;
-      bm.update(dt, enemies);
+      const enemyClones = bm.owner.team === "LEFT" ? this.rightClones : this.leftClones;
+      const enemySwarms = bm.owner.team === "LEFT" ? this.rightSwarms : this.leftSwarms;
+      bm.update(dt, enemies, enemyClones, enemySwarms);
       if (bm.isAlive) {
         this.bombs[bmWrite++] = bm;
       }

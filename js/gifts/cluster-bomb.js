@@ -2,7 +2,7 @@
  * GIFT: CLUSTER BOMB (Bom chùm rải thảm)
  */
 class ClusterBomb {
-  constructor(startX, startY, targetX, targetY, damage, color, owner) {
+  constructor(startX, startY, targetX, targetY, damage, color, owner, flightTime = 700, arcHeight = 120) {
     this.x = startX;
     this.y = startY;
     this.startX = startX;
@@ -13,12 +13,12 @@ class ClusterBomb {
     this.color = color;
     this.owner = owner;
     this.progress = 0;
-    this.flightTime = 700;
-    this.arcHeight = 120;
+    this.flightTime = flightTime || 700;
+    this.arcHeight = arcHeight || 120;
     this.isAlive = true;
   }
 
-  update(dt, enemies) {
+  update(dt, enemies = [], enemyClones = [], enemySwarms = []) {
     if (!this.isAlive) return;
     this.progress += dt / this.flightTime;
 
@@ -28,40 +28,70 @@ class ClusterBomb {
       const linearY = this.startY + (this.targetY - this.startY) * t;
       const arc = 4 * this.arcHeight * t * (1 - t);
       this.y = linearY - arc;
-      window.fxManager.spawnParticle(this.x, this.y, 0, 0, 3, "#ea580c", 0.05, "spark");
+      if (window.fxManager && window.fxManager.spawnParticle) {
+        window.fxManager.spawnParticle(this.x, this.y, 0, 0, 3.5, "#10b981", 0.06, "spark");
+        window.fxManager.spawnParticle(this.x, this.y, 0, 0, 2, "#f59e0b", 0.08, "spark");
+      }
     } else {
-      this.detonate(enemies);
+      this.detonate(enemies, enemyClones, enemySwarms);
     }
   }
 
-  detonate(enemies) {
+  detonate(enemies = [], enemyClones = [], enemySwarms = []) {
     this.isAlive = false;
-    window.soundEngine.playExplosion(2.2);
-    window.fxManager.spawnExplosion(this.targetX, this.targetY, 50, "#ea580c", [4, 9]);
-    window.fxManager.spawnShockwave(this.targetX, this.targetY, 150, "#e11d48", 9);
-    window.fxManager.triggerShake(10, 300);
+    if (window.soundEngine && window.soundEngine.playExplosion) {
+      window.soundEngine.playExplosion(2.2);
+    }
+    if (window.fxManager) {
+      window.fxManager.spawnExplosion(this.targetX, this.targetY, 55, "#10b981", [4, 9]);
+      window.fxManager.spawnShockwave(this.targetX, this.targetY, 160, "#059669", 9);
+      window.fxManager.triggerShake(10, 300);
+    }
 
-    const radius = 150;
-    for (let i = 0; i < enemies.length; i++) {
-      const e = enemies[i];
-      if (!e.isAlive) continue;
-      const bxd = e.x - this.targetX;
-      const byd = e.y - this.targetY;
-      const distSq = bxd * bxd + byd * byd;
-      if (distSq <= radius * radius) {
-        const dist = Math.sqrt(distSq);
-        const falloff = 1 - (dist / radius) * 0.4;
-        e.takeDamage(this.damage * falloff, this.owner);
+    const radius = 160;
+    const applySplash = (targetList) => {
+      if (!targetList || targetList.length === 0) return;
+      for (let i = 0; i < targetList.length; i++) {
+        const e = targetList[i];
+        if (!e || !e.isAlive) continue;
+        const bxd = e.x - this.targetX;
+        const byd = e.y - this.targetY;
+        const distSq = bxd * bxd + byd * byd;
+        if (distSq <= radius * radius) {
+          const dist = Math.sqrt(distSq);
+          const falloff = 1 - (dist / radius) * 0.35;
+          e.takeDamage(this.damage * falloff, this.owner);
+        }
       }
+    };
+
+    applySplash(enemies);
+    applySplash(enemyClones);
+    if (enemySwarms && enemySwarms.length > 0) {
+      enemySwarms.forEach(s => {
+        if (s && s.isAlive && s.creatures) {
+          applySplash(s.creatures);
+        }
+      });
     }
   }
 
   draw(ctx) {
     if (!this.isAlive) return;
     ctx.save();
+    // Vẽ thân bom chùm ngọc lục bảo viền vàng óng
     ctx.beginPath();
-    ctx.arc(this.x, this.y, 7, 0, Math.PI * 2);
-    ctx.fillStyle = "#e11d48";
+    ctx.arc(this.x, this.y, 7.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#059669";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#34d399";
+    ctx.stroke();
+
+    // Điểm sáng trung tâm
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = "#f59e0b";
     ctx.fill();
     ctx.restore();
   }

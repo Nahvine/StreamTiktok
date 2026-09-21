@@ -1023,8 +1023,9 @@ class Unit {
 
     const now = Date.now();
 
-    // 1. 1 Like = 1 Fire Cannon: Xả đạn pháo chiến đấu từ hàng đợi Like
-    if (this.likeQueue > 0 && now - this.lastLikeFireTime >= this.likeFireInterval) {
+    // 1. 1 Like = 1 Fire Cannon: Xả đạn pháo chiến đấu từ hàng đợi Like (Co giãn quán tính thông minh - Elastic Decay)
+    const curLikeInterval = this.getDynamicLikeInterval();
+    if (this.likeQueue > 0 && now - this.lastLikeFireTime >= curLikeInterval) {
       this.lastLikeFireTime = now;
       this.likeQueue--;
       const likeTarget = (target && target.isAlive) ? target : ((enemies && enemies.length > 0) ? enemies[0] : {
@@ -1048,6 +1049,15 @@ class Unit {
     }
 
     return null;
+  }
+
+  // Lấy khoảng thời gian xả đạn động theo quán tính (Decay Interpolation / Elastic Cadence)
+  // Xóa bỏ khoảng lặng ngắt quãng giật cục giữa các đợt 15 tim khi người xem nghỉ tay
+  getDynamicLikeInterval() {
+    if (this.likeQueue > 20) return 30; // Bão tim dồn dập (> 20 viên): xả siêu tốc 33 phát/giây
+    if (this.likeQueue > 8) return 50;  // Nửa đầu batch 15 (9-15 viên): bắn nhanh uy lực 20 phát/giây
+    if (this.likeQueue > 2) return 85;  // Nửa sau batch 15 (3-8 viên): nhịp đạn chắc đều 12 phát/giây
+    return 180;                         // 1-2 viên cuối: giãn nhịp 180ms để giữ nhịp, chờ đợt tim tiếp theo đến nối liền
   }
 
   // Vẽ phụ kiện cơ khí nâng cấp theo 7 mốc Level (Modular Attachments)

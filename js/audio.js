@@ -207,6 +207,61 @@ class SoundEngine {
     } catch (err) {}
   }
 
+  // Tiếng phóng tia điện tĩnh Tier D (Crisp electric zap click)
+  playStaticZap() {
+    if (this.isMuted) return;
+    this.ensureContext();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+
+    // 1. Tia điện cao tần (Chirp 2400Hz -> 450Hz)
+    try {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(2400, now);
+      osc.frequency.exponentialRampToValueAtTime(320, now + 0.08);
+
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } catch (err) {}
+
+    // 2. Tiếng "tách" nổ điện ngắn gọn (Electric noise click)
+    try {
+      const bufferSize = Math.floor(this.ctx.sampleRate * 0.04);
+      const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.2));
+      }
+      const whiteNoise = this.ctx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.setValueAtTime(1800, now);
+
+      const noiseGain = this.ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.28, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.04);
+
+      whiteNoise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(this.masterGain);
+
+      whiteNoise.start(now);
+      whiteNoise.stop(now + 0.05);
+    } catch (err) {}
+  }
+
   // Tiếng phun lửa hình nón uy lực (Corgi 299 Xu / Flame Breath)
   playFlameBreath(element = "fire") {
     if (this.isMuted) return;

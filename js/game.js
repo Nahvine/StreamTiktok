@@ -26,6 +26,7 @@ class TikTokWarfareGame {
     this.cloneArmies = []; // Quân đoàn nhân bản Clone (Tier B / Divine Fingers)
     this.groundSlams = []; // Sóng xung kích đập đất (Tier B / Sunglasses 199 Xu)
     this.flameBreaths = []; // Phun lửa + vũng cháy (Tier B / Corgi 299 Xu)
+    this.staticZaps = []; // Tia điện tĩnh sắc sảo (Tier D / Free Comment Skill)
     this.shapes = []; // Hình khối farm điểm Diep.io (Yellow Squares, Triangles, Pentagons, Alpha)
     this.shapeIdCounter = 1;
 
@@ -631,7 +632,16 @@ class TikTokWarfareGame {
       return;
     }
 
-    // 3. Lệnh di chuyển: hiển thị thông báo chiến đấu nhanh dạng Free Fire (0.5s), không hiện bong bóng thoại
+    // 4. Kỹ năng bình luận miễn phí Tier D: Tia Điện Tĩnh (Static Zap)
+    const isZapCmd = text === "zap" || text === "set" || text === "sét" || text === "dien" || text === "điện" || text === "electric" || text === "shock" || text === "e" || text === "tia" || text === "tiadientinh" || text === "chich" || text === "chích" || text.includes("zap") || text.includes("chích");
+    if (isZapCmd) {
+      this.triggerStaticZapFromUnit(unit);
+      window.fxManager.spawnSpeechBubble(unit, "⚡ Static Zap!");
+      this.statsDirty = true;
+      return;
+    }
+
+    // 5. Lệnh di chuyển: hiển thị thông báo chiến đấu nhanh dạng Free Fire (0.5s), không hiện bong bóng thoại
     if (text === "up" || text === "len" || text === "lên" || text === "w") {
       unit.moveStep("up");
     } else if (text === "down" || text === "xuong" || text === "xuống" || text === "s") {
@@ -649,6 +659,15 @@ class TikTokWarfareGame {
     }
 
     this.statsDirty = true;
+  }
+
+  // Kỹ năng Tier D / Free Comment: Tia Điện Tĩnh (Static Zap)
+  triggerStaticZapFromUnit(unit) {
+    if (!unit || !unit.isAlive) return;
+    const startX = unit.x + Math.cos(unit.turretAngle) * (unit.radius * 0.9);
+    const startY = unit.y + Math.sin(unit.turretAngle) * (unit.radius * 0.9);
+    const zap = new StaticZap(startX, startY, unit, 115);
+    this.staticZaps.push(zap);
   }
 
   // Đồng bộ hóa tim thời gian thực: Bắn đúng số viên tap thật, tự động điều tiết nhịp mượt mà
@@ -2164,6 +2183,20 @@ class TikTokWarfareGame {
     }
     this.flameBreaths.length = fbWrite;
 
+    // 3.87. Cập nhật Tia điện tĩnh Tier D (Static Zap)
+    let szWrite = 0;
+    for (let i = 0; i < this.staticZaps.length; i++) {
+      const sz = this.staticZaps[i];
+      const enemies = sz.owner ? (sz.owner.team === "LEFT" ? rightUnits : leftUnits) : [];
+      const enemyClones = sz.owner ? (sz.owner.team === "LEFT" ? rightClones : leftClones) : [];
+      const enemySwarms = sz.owner ? (sz.owner.team === "LEFT" ? rightSwarms : leftSwarms) : [];
+      sz.update(dt, enemies, this.shapes, enemySwarms, enemyClones);
+      if (sz.isAlive) {
+        this.staticZaps[szWrite++] = sz;
+      }
+    }
+    this.staticZaps.length = szWrite;
+
     // 4. Cập nhật tên lửa
     let rWrite = 0;
     for (let i = 0; i < this.rockets.length; i++) {
@@ -2320,6 +2353,9 @@ class TikTokWarfareGame {
 
     // Vẽ Luồng lửa hình nón, khói đen bốc lên & tàn lửa (Corgi 299 Xu)
     for (let i = 0; i < this.flameBreaths.length; i++) this.flameBreaths[i].draw(ctx);
+
+    // Vẽ Tia điện tĩnh zic-zac sắc nét (Tier D / Static Zap)
+    for (let i = 0; i < this.staticZaps.length; i++) this.staticZaps[i].draw(ctx);
 
     window.fxManager.draw(ctx);
 

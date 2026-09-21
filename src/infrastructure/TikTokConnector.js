@@ -110,20 +110,7 @@ class TikTokConnector {
       const userDTO = UserDTO.fromTikTokUser(data.user, 'liker');
       const count = data.count || 1;
       const total = data.total || data.totalLikeCount || count;
-      
-      const now = Date.now();
-      const lastTime = this.lastLikeTimestamps ? (this.lastLikeTimestamps.get(userDTO.id) || 0) : 0;
-      const deltaMs = lastTime > 0 ? (now - lastTime) : 0;
-      if (!this.lastLikeTimestamps) this.lastLikeTimestamps = new Map();
-      this.lastLikeTimestamps.set(userDTO.id, now);
-
-      const isVinh = userDTO.name.toLowerCase().includes('vinh') || userDTO.id.toLowerCase().includes('vinh');
-      if (isVinh) {
-        console.log(`\x1b[45m\x1b[37m[🎯 BATCH TRACKER - ${userDTO.name}]\x1b[0m +${count} likes | Interval: \x1b[1m\x1b[33m${deltaMs}ms\x1b[0m (${(deltaMs / 1000).toFixed(2)}s) | Est Rate: \x1b[32m${deltaMs > 0 ? (count / (deltaMs / 1000)).toFixed(1) : count} taps/s\x1b[0m | Total: ${total}`);
-      } else {
-        console.log(`[Like] @${userDTO.id} (${userDTO.name}) +${count} likes (Δt: ${deltaMs > 0 ? deltaMs + 'ms' : 'first batch'}, Room total: ${total})`);
-      }
-
+      console.log(`[Like] @${userDTO.id} (${userDTO.name}) tapped ${count} likes (Room total: ${total})`);
       this.onBroadcast(TikTokEventFactory.createLikeEvent(userDTO, count, total));
     });
 

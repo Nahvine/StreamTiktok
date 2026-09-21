@@ -269,7 +269,8 @@ class Unit {
       this.onKillEnemy(false); // Lên cấp do farm XP không tính là mạng hạ gục
       needed = this.getXpNeeded(this.level);
     }
-    if (this.classType === "basic" && this.level >= 3 && !this.canEvolve && !this.isTitanBoss) {
+    // Tự động mở khóa TIẾN HÓA CLASS NGHỀ NGHIỆP khi đạt Cấp 15
+    if (this.classType === "basic" && this.level >= 15 && !this.canEvolve && !this.isTitanBoss) {
       this.canEvolve = true;
     }
   }
@@ -326,8 +327,8 @@ class Unit {
       this.hp = Math.min(this.maxHp, this.hp + hpGain);
       this.attack = Math.round(this.attack * (1 + (bonus.attackPercent || 0.08)));
 
-      // Mở khóa phân nhánh Class theo bình luận khi đạt cấp 3 trở lên
-      if (this.classType === "basic" && this.level >= 3 && !this.canEvolve) {
+      // Mở khóa phân nhánh Class theo bình luận khi đạt cấp 15 trở lên
+      if (this.classType === "basic" && this.level >= 15 && !this.canEvolve) {
         this.canEvolve = true;
         window.fxManager.spawnText(this.x, this.y - this.radius - 36, "CLASS READY! CHOOSE 1-5", "#fbbf24", 14, true);
         if (window.game) {
@@ -1826,11 +1827,11 @@ class Unit {
       ctx.restore();
     }
 
-    // CHỈ BÁO GỢI Ý CHỌN NHÁNH CLASS (Chỉ hiện khi là Tank Basic, cấp 3-14 và chưa chọn nghề)
-    if (this.canEvolve && this.classType === "basic" && this.level < 15 && !this.isTitanBoss) {
+    // CHỈ BÁO GỢI Ý CHỌN NHÁNH CLASS (Chỉ hiện khi là Tank Basic đã đạt cấp 15 trở lên và chưa chọn nghề)
+    if (this.canEvolve && this.classType === "basic" && !this.isTitanBoss) {
       const floatOffset = Math.sin(this.pulseAngle * 3) * 2;
       const promptY = this.y - this.radius - 38 + floatOffset;
-      const promptText = "Chat 1: Tank | 2: Tỉa | 3: Buff | 4: Pháo | 5: Đôi";
+      const promptText = "Chat 1: Tank | 2: Sniper | 3: Support | 4: Cannon | 5: Twin";
       ctx.save();
       ctx.font = "bold 9.5px 'Inter', sans-serif";
       const textW = ctx.measureText(promptText).width;

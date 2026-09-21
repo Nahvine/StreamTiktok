@@ -521,21 +521,6 @@ class TikTokWarfareGame {
         }
       }
     } else if (data.type === "like") {
-      // Theo dõi khoảng cách giữa các batch like của người chơi trên Client
-      if (!this._userLikeBatchTimers) this._userLikeBatchTimers = new Map();
-      const now = Date.now();
-      const lastBatchTime = this._userLikeBatchTimers.get(user.id || user.name) || 0;
-      const deltaMs = lastBatchTime > 0 ? (now - lastBatchTime) : 0;
-      this._userLikeBatchTimers.set(user.id || user.name, now);
-
-      const isVinh = user.name.toLowerCase().includes("vinh") || user.id.toLowerCase().includes("vinh");
-      if (isVinh) {
-        console.log(`%c🎯 [LIKE BATCH MEASUREMENT - ${user.name}] Count: ${data.count || 1} | Δt: ${deltaMs}ms (${(deltaMs/1000).toFixed(2)}s) | Rate: ${deltaMs > 0 ? ((data.count || 1) / (deltaMs / 1000)).toFixed(1) : data.count} taps/s`, "background: #065f46; color: #34d399; font-weight: bold; padding: 3px 6px; border-radius: 4px;");
-        if (window.fxManager && window.fxManager.spawnText && unit) {
-          window.fxManager.spawnText(unit.x, unit.y - unit.radius - 35, `⚡ BATCH: +${data.count || 1} (${deltaMs}ms)`, "#34d399", 13, true);
-        }
-      }
-
       // Nếu phòng live đông và khán giả chưa có tướng riêng, hỗ trợ bắn qua tướng đồng minh ngẫu nhiên
       let shooterUnit = unit;
       if (!shooterUnit || !shooterUnit.isAlive) {
@@ -594,8 +579,8 @@ class TikTokWarfareGame {
           window.fxManager.spawnSpeechBubble(unit, `Class: [${unit.getClassName()}]`);
           return;
         }
-        if (!unit.canEvolve && unit.level < 3) {
-          window.fxManager.spawnSpeechBubble(unit, "Requires Lv.3 to evolve");
+        if (!unit.canEvolve && unit.level < 15) {
+          window.fxManager.spawnSpeechBubble(unit, "Requires Lv.15 to evolve");
           return;
         }
 

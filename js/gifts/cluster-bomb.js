@@ -43,9 +43,34 @@ class ClusterBomb {
       window.soundEngine.playExplosion(2.2);
     }
     if (window.fxManager) {
-      window.fxManager.spawnExplosion(this.targetX, this.targetY, 55, "#10b981", [4, 9]);
-      window.fxManager.spawnShockwave(this.targetX, this.targetY, 160, "#059669", 9);
-      window.fxManager.triggerShake(10, 300);
+      // 1. Sóng chấn đôi đa tầng: Ngọc lục bảo tỏa rộng (165px) & Lõi vàng óng bùng nổ (100px)
+      window.fxManager.spawnShockwave(this.targetX, this.targetY, 165, "#10b981", 8);
+      window.fxManager.spawnShockwave(this.targetX, this.targetY, 105, "#fbbf24", 11);
+
+      // 2. Cụm hạt lửa nổ bộc phá đa sắc (Emerald, Jade, Gold, Amber, Ruby sparks)
+      window.fxManager.spawnExplosion(this.targetX, this.targetY, 32, "#10b981", [4, 9]);
+      window.fxManager.spawnExplosion(this.targetX, this.targetY, 24, "#fbbf24", [3, 7]);
+      window.fxManager.spawnExplosion(this.targetX, this.targetY, 16, "#f97316", [2, 5]);
+
+      // 3. Mảnh đạn pháo sáng chói bung tỏa 8 hướng hình ngôi sao
+      if (window.fxManager.spawnParticle) {
+        for (let s = 0; s < 8; s++) {
+          const angle = (s / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+          const spd = Math.random() * 4.5 + 3.5;
+          window.fxManager.spawnParticle(
+            this.targetX,
+            this.targetY,
+            Math.cos(angle) * spd,
+            Math.sin(angle) * spd,
+            4.2,
+            s % 2 === 0 ? "#34d399" : "#fcd34d",
+            0.028,
+            "spark"
+          );
+        }
+      }
+
+      window.fxManager.triggerShake(10, 320);
     }
 
     const radius = 160;

@@ -23,7 +23,7 @@ class Unit {
     this.radius = this.baseRadius;
     this.targetRadius = this.baseRadius;
 
-    this.maxHp = config.balance.unitBaseHp || 6500;
+    this.maxHp = (window.ProgressionSystem ? window.ProgressionSystem.getBaseHp() : (config?.balance?.unitBaseHp || 12500));
     this.hp = this.maxHp;
     this.shield = 0;
     this.shieldTimer = 0;
@@ -252,11 +252,13 @@ class Unit {
     }
   }
 
-  // Lượng kinh nghiệm cần thiết để lên cấp tiếp theo
-  // Đường cong mượt mà: Cấp thấp dễ thở, cấp cao tăng dần, cấp 100 cực kỳ khó nhưng khả thi
+  // Lượng kinh nghiệm cần thiết để lên cấp tiếp theo (Ủy quyền cho ProgressionSystem quản lý tập trung)
   getXpNeeded(lvl = this.level) {
+    if (window.ProgressionSystem) {
+      return window.ProgressionSystem.getXpNeeded(lvl);
+    }
     const l = Math.max(1, Math.min(99, lvl || 1));
-    return Math.round(120 + l * 30 + Math.floor(Math.pow(l, 2.15) * 5));
+    return Math.round(180 + l * 45 + Math.pow(l, 2.25) * 6);
   }
 
   // Tăng điểm kinh nghiệm
@@ -266,12 +268,8 @@ class Unit {
     let needed = this.getXpNeeded(this.level);
     while (this.xp >= needed && this.level < 100) {
       this.xp -= needed;
-      this.onKillEnemy(false); // Lên cấp do farm XP không tính là mạng hạ gục
+      this.onLevelUp(); // Thăng cấp tuần tự chuẩn theo lượng XP đạt được
       needed = this.getXpNeeded(this.level);
-    }
-    // Tự động mở khóa TIẾN HÓA CLASS NGHỀ NGHIỆP khi đạt Cấp 15
-    if (this.classType === "basic" && this.level >= 15 && !this.canEvolve && !this.isTitanBoss) {
-      this.canEvolve = true;
     }
   }
 
@@ -303,29 +301,34 @@ class Unit {
     window.fxManager.spawnDirectionBadge(this.x, this.y - this.radius - 14, direction, this.color);
   }
 
-  onKillEnemy(incrementKill = true) {
-    if (incrementKill) {
-      this.kills++;
+  // Xử lý khi có mạng hạ gục (Ghi nhận kill streak & kiểm tra đột biến Titan Boss)
+  onKillEnemy(victim = null) {
+    this.kills++;
+
+    // Kiểm tra đột biến thành TITAN BOSS chỉ khi kill streak cực cao (>= 15 mạng)
+    if (!this.isTitanBoss && this.kills >= 15) {
+      if (window.game && !window.game.activeTitanBoss) {
+        this.mutateToTitanBoss();
+      }
     }
+  }
+
+  // Xử lý thăng cấp khi thanh kinh nghiệm đạt 100%
+  onLevelUp() {
     this.level = Math.min(100, this.level + 1);
-    const bonus = this.config.balance.killBonus;
 
     if (this.isTitanBoss) {
-      // CƠ CHẾ CÂN BẰNG TITAN BOSS:
-      // Tăng chỉ số nhẹ có trần giới hạn, tránh Boss lăn cầu tuyết bất tử
-      const hpGain = 400;
-      this.maxHp += 200;
+      // Tăng chỉ số Titan Boss có kiểm soát
+      const hpGain = 500;
+      this.maxHp += 300;
       this.hp = Math.min(this.maxHp, this.hp + hpGain);
-      this.attack = Math.min(220, this.attack + 3);
+      this.attack = Math.min(260, this.attack + 3);
     } else {
-      // QUY TẮC KÍCH THƯỚC NGHIÊM NGẶT:
-      // Tướng thường giữ nguyên kích thước chuẩn (26px, cấp 100 nhích nhẹ 28px).
-      // TUYỆT ĐỐI KHÔNG PHÌNH TO NHƯ BOSS!
       this.targetRadius = (this.level >= 100) ? (this.baseRadius + 2) : this.baseRadius;
-      const hpGain = Math.round(this.maxHp * (bonus.hpPercent || 0.15));
+      const hpGain = window.ProgressionSystem ? window.ProgressionSystem.getHpGainOnLevelUp(this.maxHp) : Math.round(this.maxHp * 0.05);
       this.maxHp += hpGain;
       this.hp = Math.min(this.maxHp, this.hp + hpGain);
-      this.attack = Math.round(this.attack * (1 + (bonus.attackPercent || 0.08)));
+      this.attack = window.ProgressionSystem ? window.ProgressionSystem.getAttackGainOnLevelUp(this.attack) : Math.round(this.attack * 1.04);
 
       // Mở khóa phân nhánh Class theo bình luận khi đạt cấp 15 trở lên
       if (this.classType === "basic" && this.level >= 15 && !this.canEvolve) {
@@ -343,13 +346,6 @@ class Unit {
     window.fxManager.spawnText(this.x, this.y - this.radius - 20, `${rankTitle} LV.${this.level}!`, tierData.badgeBorder || "#d97706", 16, true);
     window.fxManager.spawnShockwave(this.x, this.y, this.radius * 2.2, tierData.badgeBg || "#f59e0b", 6);
     window.fxManager.spawnExplosion(this.x, this.y, 25, tierData.badgeBorder || "#f59e0b", [3, 7]);
-
-    // Kiểm tra đột biến thành TITAN BOSS chỉ khi kill streak cực cao (>= 15 mạng)
-    if (!this.isTitanBoss && this.kills >= 15) {
-      if (window.game && !window.game.activeTitanBoss) {
-        this.mutateToTitanBoss();
-      }
-    }
   }
 
   takeDamage(amount, attacker = null) {
@@ -463,22 +459,13 @@ class Unit {
       window.game.onTitanBossDefeated(this, killer);
     }
 
-    // PHÂN BỔ KINH NGHIỆM & HỖ TRỢ (KILLER 40%, ASSISTERS 5%-40%, 20% SINK)
-    const xpCfg = this.config?.balance?.xp || {
-      killerRatio: 0.40,
-      sinkRatio: 0.20,
-      maxAssistRatio: 0.40,
-      assistWindowMs: 8000,
-      assistMinDamagePercent: 0.05,
-      assistScaling: { 1: 0.20, 2: 0.30, 3: 0.40 }
-    };
-
-    const totalTargetXp = this.isTitanBoss ? 4000 : (160 + this.level * 40);
-    const killerXp = Math.round(totalTargetXp * (xpCfg.killerRatio || 0.40));
+    // PHÂN BỔ KINH NGHIỆM & HỖ TRỢ (KILLER 50%, ASSISTERS 35%, 15% SINK)
+    const totalTargetXp = window.ProgressionSystem ? window.ProgressionSystem.getTargetKillXp(this) : (this.isTitanBoss ? 3500 : (150 + this.level * 25));
+    const killerXp = Math.round(totalTargetXp * 0.50);
 
     // Thưởng Killer
     if (killer && killer.isAlive) {
-      killer.onKillEnemy(true);
+      killer.onKillEnemy(this);
       killer.gainXp(killerXp, 'KILL');
       window.fxManager.spawnText(
         killer.x,

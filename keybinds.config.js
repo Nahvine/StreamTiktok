@@ -72,7 +72,7 @@ const TikTokGameConfig = {
 
   // Game Balance Configuration
   balance: {
-    unitBaseHp: 6500,
+    unitBaseHp: 12500, // Tăng mạnh máu cơ bản (12,500 HP) cho chiến đấu bền bỉ lâu dài
     unitBaseAttack: 130,
     unitBaseSpeed: 1.15,
     unitBaseRadius: 26,

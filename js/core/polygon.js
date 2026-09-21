@@ -24,28 +24,28 @@ class PolygonShape {
       this.maxHp = 90;
       this.color = "#fbbf24"; // Vàng
       this.borderColor = "#d97706";
-      this.xp = 25; // Chuẩn quy định: 25 XP (Lính mới cấp 1-14)
+      this.xp = window.ProgressionSystem ? window.ProgressionSystem.getShapeXp("square") : 15;
     } else if (type === "triangle") {
       this.sides = 3;
       this.radius = 18;
       this.maxHp = 220;
       this.color = "#f87171"; // Đỏ san hô
       this.borderColor = "#dc2626";
-      this.xp = 55; // Chuẩn quy định: 55 XP
+      this.xp = window.ProgressionSystem ? window.ProgressionSystem.getShapeXp("triangle") : 35;
     } else if (type === "pentagon") {
       this.sides = 5;
       this.radius = 26;
       this.maxHp = 600;
       this.color = "#60a5fa"; // Lam
       this.borderColor = "#2563eb";
-      this.xp = 150; // Chuẩn quy định: 150 XP
+      this.xp = window.ProgressionSystem ? window.ProgressionSystem.getShapeXp("pentagon") : 85;
     } else if (type === "alpha") {
       this.sides = 5;
       this.radius = 65;
       this.maxHp = 3600;
       this.color = "#c084fc"; // Tím vương giả
       this.borderColor = "#7e22ce";
-      this.xp = 850; // Chuẩn quy định: 850 XP (Killer 60%, người phá cùng chia 40%)
+      this.xp = window.ProgressionSystem ? window.ProgressionSystem.getShapeXp("alphaPentagon", true) : 500;
     }
     this.hp = this.maxHp;
   }

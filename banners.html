@@ -13,7 +13,7 @@
   <style>
     :root {
       --bg-canvas: #f8fafc;
-      --card-bg: rgba(255, 255, 255, 0.96);
+      --card-bg: rgba(255, 255, 255, 0.98);
       --card-sub: #f1f5f9;
       --border-card: #e2e8f0;
       
@@ -69,7 +69,7 @@
       padding: 20px;
     }
 
-    /* OBS Clean Mode Overrides */
+    /* OBS Mode Overrides */
     body.obs-mode {
       background: transparent !important;
       padding: 0 !important;
@@ -163,24 +163,24 @@
     }
 
     /* ==========================================================================
-       SECTION 1: TOP BANNER (1080 x 420px) — 3 ACTION PREVIEW CARDS
+       SECTION 1: TOP BANNER (1080 x 480px) — UNOBSTRUCTED HIGH-PRIORITY ZONE
        ========================================================================== */
     .banner-top-wrapper {
-      width: 1080px; height: 420px; position: relative;
+      width: 1080px; height: 480px; position: relative;
       background: var(--bg-canvas); border-bottom: 2px solid var(--border-card);
-      display: flex; flex-direction: column; padding: 18px 32px; flex-shrink: 0;
+      display: flex; flex-direction: column; padding: 16px 28px 14px 28px; flex-shrink: 0;
       justify-content: space-between;
     }
 
     /* Header Row */
     .top-match-header {
       display: flex; justify-content: space-between; align-items: center;
-      position: relative; z-index: 2;
+      position: relative; z-index: 2; margin-bottom: 6px;
     }
 
     .faction-pill {
       display: flex; align-items: center; gap: 10px;
-      padding: 8px 18px; border-radius: var(--radius-full);
+      padding: 6px 18px; border-radius: var(--radius-full);
       background: #ffffff; border: 1px solid var(--border-card);
       box-shadow: var(--shadow-sm);
     }
@@ -194,29 +194,41 @@
     .faction-pill.blue .faction-indicator { background: var(--blue-primary); }
     .faction-pill.red .faction-indicator { background: var(--red-primary); }
 
-    .faction-info h3 { font-size: 0.96rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
+    .faction-info h3 { font-size: 0.94rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
     .faction-pill.blue h3 { color: var(--blue-primary); }
     .faction-pill.red h3 { color: var(--red-primary); }
-    .faction-info p { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+    .faction-info p { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
 
     .brand-title-box {
       background: #ffffff; border: 1px solid var(--border-card);
-      border-radius: var(--radius-md); padding: 6px 28px; text-align: center;
+      border-radius: var(--radius-md); padding: 5px 24px; text-align: center;
       box-shadow: var(--shadow-sm);
     }
-    .brand-mode-pill { font-size: 0.65rem; font-weight: 800; color: var(--amber-primary); text-transform: uppercase; letter-spacing: 0.6px; }
-    .brand-title { font-size: 1.55rem; font-weight: 900; color: var(--text-main); text-transform: uppercase; line-height: 1.1; }
-    .brand-subtitle { font-size: 0.72rem; font-weight: 700; color: var(--blue-primary); text-transform: uppercase; }
+    .brand-mode-pill { font-size: 0.64rem; font-weight: 800; color: var(--amber-primary); text-transform: uppercase; letter-spacing: 0.6px; }
+    .brand-title { font-size: 1.48rem; font-weight: 900; color: var(--text-main); text-transform: uppercase; line-height: 1.1; }
 
-    /* 3 Action Cards with Visual Illustrations */
+    /* Top Quick Strip (Team Shield & Roadmap) */
+    .top-quick-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 8px; position: relative; z-index: 2;
+    }
+    .quick-strip-card {
+      background: #ffffff; border: 1px solid var(--border-card);
+      border-radius: var(--radius-md); padding: 5px 12px;
+      display: flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 700;
+      box-shadow: var(--shadow-sm); flex: 1;
+    }
+    .quick-strip-card b { color: var(--blue-primary); }
+
+    /* 3 Combat Action Cards with Visual Illustrations */
     .steps-container {
       display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 14px; position: relative; z-index: 2; height: 275px;
+      gap: 12px; position: relative; z-index: 2; height: 320px;
     }
 
     .step-card {
       background: #ffffff; border: 1px solid var(--border-card);
-      border-radius: var(--radius-lg); padding: 12px 14px;
+      border-radius: var(--radius-lg); padding: 12px;
       display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: var(--shadow-sm); position: relative;
     }
@@ -239,7 +251,7 @@
 
     /* Step Visual Art Box */
     .step-visual-art {
-      width: 100%; height: 145px; border-radius: var(--radius-md);
+      width: 100%; height: 200px; border-radius: var(--radius-md);
       background: var(--card-sub); border: 1px solid var(--border-card);
       display: flex; align-items: center; justify-content: center;
       overflow: hidden; position: relative;
@@ -255,15 +267,6 @@
     .step-badge.blue { background: var(--blue-bg); color: var(--blue-primary); border: 1px solid var(--blue-border); }
     .step-badge.purple { background: var(--purple-bg); color: var(--purple-primary); border: 1px solid var(--purple-border); }
     .step-badge.emerald { background: var(--emerald-bg); color: var(--emerald-primary); border: 1px solid var(--emerald-border); }
-
-    /* TikTok Gift Thumbnail Badge Icon */
-    .gift-thumb-icon {
-      width: 22px; height: 22px; border-radius: 6px;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.08);
-      overflow: hidden;
-    }
-    .gift-thumb-icon svg { width: 100%; height: 100%; }
 
     /* ==========================================================================
        SECTION 2: GAMEPLAY SCENE AREA (1080 x 860px)
@@ -287,90 +290,29 @@
     .mecha-pill.red { background: var(--red-bg); color: var(--red-primary); border: 1.5px solid var(--red-primary); }
 
     /* ==========================================================================
-       SECTION 3: BOTTOM BANNER (1080 x 640px) — ACTIONS & 8 WEAPON ART CARDS
+       SECTION 3: BOTTOM BANNER (1080 x 580px) — 8 PROMINENT WEAPON CARDS
        ========================================================================== */
     .banner-bottom-wrapper {
-      width: 1080px; height: 640px; position: relative;
+      width: 1080px; height: 580px; position: relative;
       background: var(--bg-canvas); display: flex; flex-direction: column;
-      padding: 16px 32px; flex-shrink: 0;
+      padding: 16px 28px 18px 28px; flex-shrink: 0;
     }
 
-    .bottom-columns-grid {
-      display: grid; grid-template-columns: 370px 1fr;
-      gap: 16px; position: relative; z-index: 2; flex: 1; height: 100%;
+    .bottom-header-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; position: relative; z-index: 2;
     }
+    .bottom-header-title { font-size: 0.98rem; font-weight: 900; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.5px; }
 
-    .panel-card {
-      background: var(--card-bg); border: 1px solid var(--border-card);
-      border-radius: var(--radius-lg); padding: 12px 14px;
-      display: flex; flex-direction: column; gap: 7px; box-shadow: var(--shadow-sm);
-    }
-
-    .panel-headline {
-      display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.06); padding-bottom: 5px;
-    }
-    .panel-headline-title { font-size: 0.86rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.4px; }
-    .panel-headline-badge {
-      font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700;
-      padding: 2px 8px; border-radius: var(--radius-full); text-transform: uppercase;
-    }
-    .panel-headline-badge.blue { background: var(--blue-bg); color: var(--blue-primary); border: 1px solid var(--blue-border); }
-    .panel-headline-badge.amber { background: var(--amber-bg); color: var(--amber-primary); border: 1px solid var(--amber-border); }
-
-    /* Left Action Boxes */
-    .actions-list { display: flex; flex-direction: column; gap: 5px; }
-    .action-box {
-      background: #ffffff; border: 1px solid var(--border-card);
-      border-radius: var(--radius-md); padding: 6px 10px;
-      display: flex; align-items: center; justify-content: space-between;
-      box-shadow: var(--shadow-sm);
-    }
-    .action-box-left { display: flex; align-items: center; gap: 8px; }
-    .action-icon-circle {
-      width: 28px; height: 28px; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.06);
-    }
-    .action-icon-circle svg { width: 18px; height: 18px; }
-
-    .action-title { font-size: 0.78rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
-    .action-desc { font-size: 0.68rem; color: var(--text-secondary); font-weight: 600; margin-top: 1px; }
-    .action-desc b { color: var(--blue-primary); }
-
-    .kbd-chip {
-      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700;
-      background: #f1f5f9; color: var(--text-main); padding: 2px 6px;
-      border-radius: 4px; border: 1px solid #cbd5e1;
-    }
-
-    /* Roadmap Progression Levels Table */
-    .progression-roadmap {
-      background: #ffffff; border: 1px solid var(--border-card);
-      border-radius: var(--radius-md); padding: 8px 10px;
-      display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow-sm);
-      margin-top: 1px;
-    }
-    .roadmap-title { font-size: 0.72rem; font-weight: 800; color: var(--text-main); display: flex; justify-content: space-between; text-transform: uppercase; }
-    .roadmap-grid {
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 3px 6px; font-size: 0.65rem; color: var(--text-secondary); font-weight: 600;
-    }
-    .roadmap-item { display: flex; align-items: center; gap: 4px; }
-    .roadmap-lvl {
-      font-family: var(--font-mono); font-weight: 800; color: var(--blue-primary);
-      background: var(--blue-bg); padding: 1px 4px; border-radius: 4px; font-size: 0.62rem;
-    }
-
-    /* 8 Tactical Armory Cards with Visual Artwork */
+    /* 8 Tactical Armory Cards with Large 3D Gift Badges & Visual Artwork */
     .armory-cards-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr);
-      gap: 8px; flex: 1; height: 100%;
+      gap: 10px; flex: 1; height: 100%; position: relative; z-index: 2;
     }
 
     .armory-item {
-      background: #ffffff; border: 1px solid var(--border-card);
-      border-radius: var(--radius-md); padding: 6px 7px;
+      background: #ffffff; border: 1.5px solid var(--border-card);
+      border-radius: var(--radius-lg); padding: 8px 10px;
       display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: var(--shadow-sm); text-align: left; position: relative;
       transition: all 0.15s ease;
@@ -384,14 +326,33 @@
     .armory-item.border-corgi { border-color: #fde68a; }
     .armory-item.border-follow { border-color: #fecdd3; }
 
+    /* Large Gift Head: Prominent 50px Icon + Name & Price */
     .armory-item-head {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;
     }
-    .armory-item-name-group { display: flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 800; color: var(--text-main); }
+    .armory-head-left { display: flex; align-items: center; gap: 8px; }
+
+    /* PROMINENT TIKTOK GIFT ICON (48px) */
+    .gift-3d-avatar {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      overflow: hidden; border: 1px solid rgba(255,255,255,0.8);
+    }
+    .gift-3d-avatar svg { width: 100%; height: 100%; }
+
+    .gift-title-group { display: flex; flex-direction: column; }
+    .gift-item-name { font-size: 0.86rem; font-weight: 900; color: var(--text-main); line-height: 1.1; }
+    .gift-skill-tag { font-size: 0.68rem; font-weight: 700; color: var(--blue-primary); }
+    .armory-item.purple .gift-skill-tag { color: var(--purple-primary); }
+    .armory-item.amber .gift-skill-tag { color: var(--amber-primary); }
+    .armory-item.red .gift-skill-tag { color: var(--red-primary); }
+    .armory-item.emerald .gift-skill-tag { color: var(--emerald-primary); }
+
     .armory-price-tag {
-      font-family: var(--font-mono); font-size: 0.65rem; font-weight: 800;
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800;
       background: var(--amber-bg); color: var(--amber-primary);
-      padding: 1px 6px; border-radius: var(--radius-full); border: 1px solid var(--amber-border);
+      padding: 3px 8px; border-radius: var(--radius-full); border: 1px solid var(--amber-border);
     }
     .armory-price-tag.free {
       background: var(--emerald-bg); color: var(--emerald-primary); border-color: var(--emerald-border);
@@ -399,225 +360,173 @@
 
     /* Weapon Illustration Visual Box */
     .weapon-illustration-box {
-      width: 100%; height: 74px; border-radius: 6px;
+      width: 100%; height: 110px; border-radius: 8px;
       background: #f8fafc; border: 1px solid #e2e8f0;
       display: flex; align-items: center; justify-content: center;
-      margin-bottom: 3px; overflow: hidden; position: relative;
+      margin-bottom: 4px; overflow: hidden; position: relative;
     }
     .weapon-illustration-box svg { width: 100%; height: 100%; }
 
-    /* Stat Pill on Weapon Illustration */
     .stat-pill {
-      position: absolute; bottom: 3px; right: 4px;
-      font-family: var(--font-mono); font-size: 0.58rem; font-weight: 800;
-      padding: 1px 4px; border-radius: 3px; background: rgba(255,255,255,0.92);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 0.5px solid rgba(0,0,0,0.08);
+      position: absolute; bottom: 4px; right: 5px;
+      font-family: var(--font-mono); font-size: 0.64rem; font-weight: 800;
+      padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.94);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12); border: 0.5px solid rgba(0,0,0,0.08);
     }
 
-    .armory-skill-title { font-size: 0.72rem; font-weight: 800; color: var(--blue-primary); line-height: 1.1; }
-    .armory-item.purple .armory-skill-title { color: var(--purple-primary); }
-    .armory-item.amber .armory-skill-title { color: var(--amber-primary); }
-    .armory-item.red .armory-skill-title { color: var(--red-primary); }
-    .armory-item.emerald .armory-skill-title { color: var(--emerald-primary); }
-
-    .armory-desc { font-size: 0.62rem; color: var(--text-muted); font-weight: 500; line-height: 1.15; margin-top: 1px; }
+    .armory-desc { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; line-height: 1.15; }
 
     /* ==========================================================================
-       60FPS DYNAMIC MICRO-ANIMATIONS (CSS KEYFRAMES FOR LIVE OBS LOOP)
+       60FPS DYNAMIC MICRO-ANIMATIONS (CSS KEYFRAMES)
        ========================================================================== */
     
-    /* 1. Pulse Glow Dot */
     @keyframes pulseGlowDot {
       0%, 100% { transform: scale(1); opacity: 0.9; }
       50% { transform: scale(1.3); opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
     }
 
-    /* 2. Finger Tap & Ripples */
-    .anim-finger {
-      animation: tapTouchDown 1.2s infinite ease-in-out;
-      transform-origin: 28px 45px;
-    }
-    @keyframes tapTouchDown {
+    /* Top Step 1: Phone Tap + Hearts Out of Phone + Cannon Fire on Red Tank */
+    .anim-phone-tap { animation: fingerTapPhone 1.2s infinite ease-in-out; transform-origin: 32px 55px; }
+    @keyframes fingerTapPhone {
       0%, 100% { transform: translate(0, 0) scale(1); }
-      40% { transform: translate(2px, 3px) scale(0.95); }
+      35% { transform: translate(3px, 4px) scale(0.92); }
       55% { transform: translate(0, 0) scale(1); }
     }
 
-    .anim-ripple-1 { animation: rippleSpread 1.2s infinite ease-out; transform-origin: 28px 45px; }
-    .anim-ripple-2 { animation: rippleSpread 1.2s infinite ease-out 0.3s; transform-origin: 28px 45px; }
-    .anim-ripple-3 { animation: rippleSpread 1.2s infinite ease-out 0.6s; transform-origin: 28px 45px; }
-    @keyframes rippleSpread {
-      0% { r: 4px; opacity: 0.9; }
-      100% { r: 28px; opacity: 0; }
+    .anim-phone-ripple { animation: phoneRippleSpread 1.2s infinite ease-out; transform-origin: 32px 55px; }
+    @keyframes phoneRippleSpread {
+      0% { r: 3px; opacity: 0.9; }
+      100% { r: 24px; opacity: 0; }
     }
 
-    /* 3. Cannon Recoil & Bullets Stream */
-    .anim-recoil-barrel {
-      animation: barrelKick 0.35s infinite ease-out;
-      transform-origin: 38px 25px;
+    .anim-phone-heart-1 { animation: heartFromScreen 1.8s infinite ease-in-out; }
+    .anim-phone-heart-2 { animation: heartFromScreen 1.8s infinite ease-in-out 0.6s; }
+    .anim-phone-heart-3 { animation: heartFromScreen 1.8s infinite ease-in-out 1.2s; }
+    @keyframes heartFromScreen {
+      0% { transform: translate(32px, 55px) scale(0.4); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translate(45px, 10px) scale(1.1); opacity: 0; }
     }
-    @keyframes barrelKick {
+
+    .anim-cannon-recoil { animation: tankRecoil 0.4s infinite ease-out; }
+    @keyframes tankRecoil {
       0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-4px, 0); }
+      20% { transform: translate(-5px, 0); }
     }
 
-    .anim-muzzle-flash {
-      animation: flashBlink 0.35s infinite steps(2, start);
-    }
-    @keyframes flashBlink {
-      0% { opacity: 0; transform: scale(0.6); }
-      50% { opacity: 1; transform: scale(1.2); }
-      100% { opacity: 0; transform: scale(0.6); }
+    .anim-bullet-fly { animation: bulletFlight 0.4s infinite linear; }
+    @keyframes bulletFlight {
+      0% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(65px); opacity: 0; }
     }
 
-    .anim-laser-stream {
-      animation: streamLaser 0.6s infinite linear;
-    }
-    @keyframes streamLaser {
-      0% { transform: translateX(-15px); opacity: 0.3; }
-      50% { opacity: 1; }
-      100% { transform: translateX(35px); opacity: 0.1; }
-    }
-
-    .anim-float-heart {
-      animation: heartRise 1.8s infinite ease-in-out;
-      transform-origin: center;
-    }
-    @keyframes heartRise {
-      0% { transform: translate(45px, 0px) scale(0.7); opacity: 0.3; }
-      50% { transform: translate(42px, -15px) scale(1.05); opacity: 1; }
-      100% { transform: translate(46px, -32px) scale(0.85); opacity: 0; }
-    }
-
-    .anim-laser-pill {
-      animation: laserPillGlow 1.5s infinite alternate ease-in-out;
-    }
-    @keyframes laserPillGlow {
-      0% { filter: drop-shadow(0 0 2px rgba(2, 132, 199, 0.4)); transform: scale(1); }
-      100% { filter: drop-shadow(0 0 8px rgba(2, 132, 199, 0.8)); transform: scale(1.03); }
-    }
-
-    /* 4. D-Pad Directional Sequencer & Mecha Dash */
-    .anim-dpad-up { animation: dpadLight 3.2s infinite; }
-    .anim-dpad-right { animation: dpadLight 3.2s infinite 0.8s; }
-    .anim-dpad-down { animation: dpadLight 3.2s infinite 1.6s; }
-    .anim-dpad-left { animation: dpadLight 3.2s infinite 2.4s; }
-    @keyframes dpadLight {
-      0%, 100% { fill: #7c3aed; }
-      20%, 30% { fill: #c084fc; filter: drop-shadow(0 0 5px #c084fc); }
-      40% { fill: #7c3aed; }
-    }
-
-    .anim-mecha-glide {
-      animation: mechaMovePath 3.2s infinite ease-in-out;
-    }
-    @keyframes mechaMovePath {
-      0%, 100% { transform: translate(50px, 20px); }
-      25% { transform: translate(56px, 12px); }
-      50% { transform: translate(62px, 24px); }
-      75% { transform: translate(44px, 22px); }
-    }
-
-    .anim-chat-bob {
-      animation: chatBouncing 1.8s infinite ease-in-out;
-    }
-    @keyframes chatBouncing {
+    .anim-enemy-hit { animation: enemyShake 0.4s infinite ease-in-out; }
+    @keyframes enemyShake {
       0%, 100% { transform: translate(0, 0); }
-      50% { transform: translate(0, -4px); }
+      25% { transform: translate(3px, -2px); }
+      75% { transform: translate(-2px, 2px); }
     }
 
-    /* 5. Rockets Ascend & Bombs Drop */
-    .anim-rocket-1 { animation: rocketFly 1.8s infinite ease-in; }
-    .anim-rocket-2 { animation: rocketFly 1.8s infinite ease-in 0.35s; }
-    .anim-rocket-3 { animation: rocketFly 1.8s infinite ease-in 0.7s; }
-    @keyframes rocketFly {
-      0% { transform: translate(0, 20px) rotate(-40deg); opacity: 0; }
+    /* Top Step 2: Ordered Tactical Move (Up -> Right) */
+    .anim-seq-up { animation: dpadUpSeq 3.2s infinite; }
+    .anim-seq-right { animation: dpadRightSeq 3.2s infinite; }
+    @keyframes dpadUpSeq {
+      0%, 45% { fill: #c084fc; filter: drop-shadow(0 0 6px #c084fc); }
+      50%, 100% { fill: #7c3aed; filter: none; }
+    }
+    @keyframes dpadRightSeq {
+      0%, 45% { fill: #7c3aed; filter: none; }
+      50%, 95% { fill: #c084fc; filter: drop-shadow(0 0 6px #c084fc); }
+      100% { fill: #7c3aed; filter: none; }
+    }
+
+    .anim-tactical-mecha { animation: tacticalGlide 3.2s infinite ease-in-out; }
+    @keyframes tacticalGlide {
+      0%, 10% { transform: translate(30px, 80px); }
+      40%, 50% { transform: translate(30px, 30px); } /* Dashes UP dodging bullet */
+      80%, 90% { transform: translate(90px, 30px); } /* Charges RIGHT toward enemy */
+      100% { transform: translate(30px, 80px); }
+    }
+
+    .anim-chat-up { animation: chatUpBubble 3.2s infinite; }
+    .anim-chat-right { animation: chatRightBubble 3.2s infinite; }
+    @keyframes chatUpBubble {
+      0%, 45% { opacity: 1; transform: translateY(-3px); }
+      50%, 100% { opacity: 0; }
+    }
+    @keyframes chatRightBubble {
+      0%, 45% { opacity: 0; }
+      50%, 95% { opacity: 1; transform: translateY(-3px); }
+      100% { opacity: 0; }
+    }
+
+    /* Top Step 3: Homing Rockets & Cluster Bombs Detonating on Enemy */
+    .anim-homing-rocket-1 { animation: homingRocketPath 1.8s infinite ease-in; }
+    .anim-homing-rocket-2 { animation: homingRocketPath 1.8s infinite ease-in 0.3s; }
+    .anim-homing-rocket-3 { animation: homingRocketPath 1.8s infinite ease-in 0.6s; }
+    @keyframes homingRocketPath {
+      0% { transform: translate(0, 0) rotate(-15deg); opacity: 0; }
       20% { opacity: 1; }
-      80% { opacity: 1; }
-      100% { transform: translate(30px, -45px) rotate(-40deg); opacity: 0; }
+      80% { transform: translate(65px, -35px) rotate(-45deg); opacity: 1; }
+      100% { transform: translate(110px, -20px) rotate(-10deg); opacity: 0; }
     }
 
-    .anim-bomb-1 { animation: bombFall 2s infinite ease-in; }
-    .anim-bomb-2 { animation: bombFall 2s infinite ease-in 0.4s; }
-    .anim-bomb-3 { animation: bombFall 2s infinite ease-in 0.8s; }
-    @keyframes bombFall {
-      0% { transform: translate(0, -25px); opacity: 0; }
+    .anim-carpet-bomb-1 { animation: carpetBombDrop 2s infinite ease-in; }
+    .anim-carpet-bomb-2 { animation: carpetBombDrop 2s infinite ease-in 0.3s; }
+    .anim-carpet-bomb-3 { animation: carpetBombDrop 2s infinite ease-in 0.6s; }
+    @keyframes carpetBombDrop {
+      0% { transform: translate(0, -35px); opacity: 0; }
       20% { opacity: 1; }
-      70% { transform: translate(0, 20px); opacity: 1; }
-      100% { transform: translate(0, 35px); opacity: 0; }
+      75% { transform: translate(70px, 20px); opacity: 1; }
+      100% { transform: translate(85px, 35px); opacity: 0; }
     }
 
-    .anim-shockwave {
-      animation: shockwavePulse 2s infinite ease-out 0.8s;
-      transform-origin: 60px 85px;
-    }
-    @keyframes shockwavePulse {
-      0% { transform: scale(0.4); opacity: 0.9; }
-      100% { transform: scale(1.4); opacity: 0; }
+    .anim-explosion-pulse { animation: expShock 2s infinite ease-out 0.75s; transform-origin: 85px 35px; }
+    @keyframes expShock {
+      0% { transform: scale(0.2); opacity: 1; }
+      100% { transform: scale(1.8); opacity: 0; }
     }
 
-    /* 6. Tactical Cards Micro-Animations */
-    /* Turret Fire */
-    .anim-turret-left { animation: barrelKick 0.28s infinite alternate ease-out; }
-    .anim-turret-right { animation: barrelKick 0.28s infinite alternate ease-out 0.14s; }
+    /* Bottom 8 Tactical Weapons Micro-Animations */
+    .anim-turret-recoil-1 { animation: tankRecoil 0.28s infinite alternate ease-out; }
+    .anim-turret-recoil-2 { animation: tankRecoil 0.28s infinite alternate ease-out 0.14s; }
     
-    /* Crescent Wave Shimmer */
-    .anim-crescent-sweep {
-      animation: crescentGlide 1.6s infinite ease-in-out;
-    }
-    @keyframes crescentGlide {
-      0% { transform: translate(-25px, 0); opacity: 0.3; }
-      50% { opacity: 1; filter: drop-shadow(0 0 6px #38bdf8); }
-      100% { transform: translate(15px, 0); opacity: 0.1; }
+    .anim-crescent-slash { animation: crescentSlashGlide 1.5s infinite ease-in-out; }
+    @keyframes crescentSlashGlide {
+      0% { transform: translate(-30px, 0); opacity: 0.2; }
+      50% { opacity: 1; filter: drop-shadow(0 0 8px #38bdf8); }
+      100% { transform: translate(25px, 0); opacity: 0; }
     }
 
-    /* Swarm Drones Flutter */
-    .anim-drone-swarm {
-      animation: swarmBob 1.6s infinite ease-in-out;
-    }
-    @keyframes swarmBob {
+    .anim-swarm-flight { animation: swarmWave 1.6s infinite ease-in-out; }
+    @keyframes swarmWave {
       0%, 100% { transform: translate(0, 0); }
-      50% { transform: translate(2px, -3px) rotate(2deg); }
+      50% { transform: translate(3px, -4px) rotate(3deg); }
     }
 
-    /* Orbital Laser Pulse */
-    .anim-orbital-beam {
-      animation: laserBeamPulse 1.2s infinite alternate ease-in-out;
-      transform-origin: center;
-    }
-    @keyframes laserBeamPulse {
-      0% { opacity: 0.65; transform: scaleX(0.85); }
-      100% { opacity: 1; transform: scaleX(1.2); filter: drop-shadow(0 0 8px #38bdf8); }
+    .anim-ion-laser { animation: laserBeamGlow 1.2s infinite alternate ease-in-out; }
+    @keyframes laserBeamGlow {
+      0% { opacity: 0.65; transform: scaleX(0.8); }
+      100% { opacity: 1; transform: scaleX(1.25); filter: drop-shadow(0 0 10px #38bdf8); }
     }
 
-    /* Clone Army March */
-    .anim-clones-march {
-      animation: cloneTroopMarch 1.4s infinite ease-in-out;
-    }
-    @keyframes cloneTroopMarch {
+    .anim-clone-march { animation: cloneMarching 1.4s infinite ease-in-out; }
+    @keyframes cloneMarching {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-2.5px); }
+      50% { transform: translateY(-3px); }
     }
 
-    /* Ground Slam Spikes */
-    .anim-slam-spike {
-      animation: slamErupt 1.8s infinite ease-out;
-      transform-origin: bottom center;
-    }
-    @keyframes slamErupt {
-      0% { transform: scaleY(0.4); opacity: 0.4; }
-      40% { transform: scaleY(1.15); opacity: 1; }
-      70%, 100% { transform: scaleY(0.9); opacity: 0.8; }
+    .anim-ground-spike { animation: spikeEruption 1.8s infinite ease-out; transform-origin: bottom center; }
+    @keyframes spikeEruption {
+      0% { transform: scaleY(0.3); opacity: 0.3; }
+      35% { transform: scaleY(1.2); opacity: 1; }
+      70%, 100% { transform: scaleY(0.9); opacity: 0.85; }
     }
 
-    /* Corgi Flame Cone */
-    .anim-flame-wave {
-      animation: flameWaver 0.6s infinite alternate ease-in-out;
-      transform-origin: 15px 30px;
-    }
-    @keyframes flameWaver {
-      0% { transform: scale(0.96) rotate(-1deg); }
-      100% { transform: scale(1.04) rotate(1.5deg); filter: drop-shadow(0 0 5px #f59e0b); }
+    .anim-flame-cone { animation: flameConeBillow 0.6s infinite alternate ease-in-out; transform-origin: 15px 30px; }
+    @keyframes flameConeBillow {
+      0% { transform: scale(0.95) rotate(-1deg); }
+      100% { transform: scale(1.05) rotate(2deg); filter: drop-shadow(0 0 8px #f59e0b); }
     }
 
     /* Toast */
@@ -649,12 +558,12 @@
 
     <div class="toolbar-actions">
       <!-- PNG Exports -->
-      <button class="btn btn-secondary" onclick="exportBanner('topBannerElement', 'top_banner_1080x420.png')">PNG Top</button>
-      <button class="btn btn-secondary" onclick="exportBanner('bottomBannerElement', 'bottom_banner_1080x640.png')">PNG Bottom</button>
+      <button class="btn btn-secondary" onclick="exportBanner('topBannerElement', 'top_banner_1080x480.png')">PNG Top</button>
+      <button class="btn btn-secondary" onclick="exportBanner('bottomBannerElement', 'bottom_banner_1080x580.png')">PNG Bottom</button>
       
       <!-- Video Loop Exports (WebM/MP4) -->
-      <button class="btn btn-video" id="btnRecordTop" onclick="recordElementVideo('topBannerElement', 'top_banner_loop_1080x420.webm', 4000)">🎬 Video Top Loop</button>
-      <button class="btn btn-video" id="btnRecordBottom" onclick="recordElementVideo('bottomBannerElement', 'bottom_banner_loop_1080x640.webm', 4000)">🎬 Video Bottom Loop</button>
+      <button class="btn btn-video" onclick="recordElementVideo('topBannerElement', 'top_banner_loop_1080x480.webm', 4000)">🎬 Video Top Loop</button>
+      <button class="btn btn-video" onclick="recordElementVideo('bottomBannerElement', 'bottom_banner_loop_1080x580.webm', 4000)">🎬 Video Bottom Loop</button>
       <button class="btn btn-primary" onclick="exportFullOverlay()">PNG 9:16 Full</button>
     </div>
   </header>
@@ -667,7 +576,7 @@
       <div class="canvas-scaler" id="fullStreamOverlay">
         
         <!-- ==========================================================================
-             TOP BANNER (1080 x 420px) — 3 ANIMATED ACTION PREVIEW CARDS
+             TOP BANNER (1080 x 480px) — UNOBSTRUCTED HIGH-PRIORITY ZONE
              ========================================================================== -->
         <section class="banner-top-wrapper" id="topBannerElement">
           
@@ -684,7 +593,6 @@
             <div class="brand-title-box">
               <div class="brand-mode-pill">2-TEAM FACTION BATTLE</div>
               <h2 class="brand-title">TIKTOK LIVE WARFARE</h2>
-              <div class="brand-subtitle">Interactive Real-Time Showdown</div>
             </div>
 
             <div class="faction-pill red">
@@ -696,64 +604,81 @@
             </div>
           </div>
 
-          <!-- 3 Steps Grid with Action Illustrations -->
+          <!-- Top Quick Strip (Team Shield Goal & Level Roadmap) -->
+          <div class="top-quick-strip">
+            <div class="quick-strip-card" style="border-left: 4px solid var(--blue-primary);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#0284c7"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+              <span>TEAM SHIELD: <b>100 "shield" msgs</b> = +1200 HP Shield & Heal</span>
+            </div>
+            <div class="quick-strip-card" style="border-left: 4px solid var(--amber-primary);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#d97706"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <span>ROADMAP: <b>Lv.1 ➔ 15 ➔ 30 ➔ 45 ➔ 60 ➔ 75 ➔ 90 ➔ 100 Apex</b></span>
+            </div>
+          </div>
+
+          <!-- 3 Combat Action Cards with Visual Illustrations -->
           <div class="steps-container">
             
-            <!-- Step 1: Tap to Shoot Bullet & Like Combo Laser -->
+            <!-- Step 1: Tap to Shoot Bullet (Phone taps -> Hearts float -> Cannon blasts enemy) -->
             <div class="step-card border-blue">
               <div class="step-header">
                 <div class="step-digit-badge">01</div>
                 <div class="step-title-block">
                   <h4>TAP SCREEN</h4>
-                  <span>Instant Fire</span>
+                  <span>Instant Cannon Fire</span>
                 </div>
               </div>
               
-              <!-- Visual Art: Finger Tap Ripple + Cannon Blasting Lasers & Hearts -->
+              <!-- Visual Art: Finger Taps Phone -> Hearts Rise -> Blue Mecha Shoots Enemy Red Tank -->
               <div class="step-visual-art" style="background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);">
-                <svg viewBox="0 0 280 140">
-                  <!-- Touch Phone Mockup & Animated Ripples -->
-                  <g transform="translate(15, 20)">
-                    <rect x="0" y="0" width="55" height="95" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
-                    <rect x="5" y="8" width="45" height="75" rx="6" fill="#e0f2fe"/>
-                    <!-- Expanding Touch Ripples -->
-                    <circle cx="28" cy="45" class="anim-ripple-1" fill="none" stroke="#0284c7" stroke-width="2"/>
-                    <circle cx="28" cy="45" class="anim-ripple-2" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
-                    <circle cx="28" cy="45" class="anim-ripple-3" fill="none" stroke="#7dd3fc" stroke-width="1.2"/>
-                    <!-- Animated Finger Touch -->
-                    <g class="anim-finger">
-                      <path d="M28 45 L36 68 L30 72 L24 55 Z" fill="#0284c7" opacity="0.85"/>
-                      <circle cx="28" cy="45" r="4" fill="#0284c7"/>
+                <svg viewBox="0 0 300 160">
+                  <!-- 1. Phone Mockup with Tap & Rising Hearts -->
+                  <g transform="translate(10, 25)">
+                    <rect x="0" y="0" width="60" height="105" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+                    <rect x="5" y="8" width="50" height="85" rx="6" fill="#e0f2fe"/>
+                    
+                    <!-- Expanding Touch Ripple -->
+                    <circle cx="30" cy="50" class="anim-phone-ripple" fill="none" stroke="#0284c7" stroke-width="2"/>
+                    
+                    <!-- Finger Touching Phone Screen -->
+                    <g class="anim-phone-tap">
+                      <path d="M30 50 L38 75 L32 80 L26 62 Z" fill="#0284c7" opacity="0.9"/>
+                      <circle cx="30" cy="50" r="4" fill="#0284c7"/>
+                    </g>
+
+                    <!-- Rising Red 3D Hearts Floating FROM Phone Screen -->
+                    <g class="anim-phone-heart-1">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e11d48" transform="scale(0.55)"/>
+                    </g>
+                    <g class="anim-phone-heart-2">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#fb7185" transform="scale(0.45)"/>
+                    </g>
+                    <g class="anim-phone-heart-3">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e11d48" transform="scale(0.5)"/>
                     </g>
                   </g>
 
-                  <!-- Firing Cannon Mecha with Barrel Recoil -->
-                  <g transform="translate(100, 48)">
-                    <!-- Tank Chassis -->
-                    <circle cx="25" cy="25" r="22" fill="#0284c7" stroke="#0369a1" stroke-width="2.5"/>
-                    <circle cx="25" cy="25" r="10" fill="#ffffff"/>
-                    <!-- Turret Barrel with Kickback -->
-                    <rect x="38" y="20" width="22" height="10" rx="3" fill="#0369a1" class="anim-recoil-barrel"/>
-                    <!-- Muzzle Flash Burst Blink -->
-                    <polygon points="62,25 72,16 68,25 78,25 68,28 72,36" fill="#38bdf8" class="anim-muzzle-flash"/>
+                  <!-- 2. Blue Mecha Firing with Recoil -->
+                  <g transform="translate(105, 55)" class="anim-cannon-recoil">
+                    <circle cx="22" cy="22" r="20" fill="#0284c7" stroke="#0369a1" stroke-width="2.5"/>
+                    <circle cx="22" cy="22" r="9" fill="#ffffff"/>
+                    <rect x="34" y="17" width="18" height="10" rx="3" fill="#0369a1"/>
+                    <polygon points="54,22 62,15 58,22 68,22 58,25 62,31" fill="#38bdf8"/>
                   </g>
 
-                  <!-- High Velocity Laser Bullets Streaming Continuously -->
-                  <g transform="translate(180, 52)">
-                    <g class="anim-laser-stream">
-                      <line x1="0" y1="21" x2="30" y2="21" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
-                      <line x1="12" y1="21" x2="36" y2="21" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
-                    </g>
-                    <!-- Floating Heart from Likes Rising -->
-                    <g class="anim-float-heart">
-                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e11d48" transform="scale(0.9)"/>
-                    </g>
+                  <!-- Flying Cannon Shells -->
+                  <g transform="translate(165, 72)" class="anim-bullet-fly">
+                    <line x1="0" y1="5" x2="25" y2="5" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
+                    <line x1="10" y1="5" x2="30" y2="5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
                   </g>
 
-                  <!-- Laser Combo Callout Badge with Pulsing Glow -->
-                  <g transform="translate(185, 95)" class="anim-laser-pill">
-                    <rect x="0" y="0" width="85" height="20" rx="10" fill="#0284c7"/>
-                    <text x="42" y="14" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">100x = LASER</text>
+                  <!-- 3. Enemy Red Tank Getting Hit & Shaking -->
+                  <g transform="translate(235, 55)" class="anim-enemy-hit">
+                    <circle cx="20" cy="22" r="18" fill="#e11d48" stroke="#be123c" stroke-width="2"/>
+                    <rect x="-6" y="17" width="14" height="10" rx="3" fill="#be123c"/>
+                    <!-- Hit Spark Flash -->
+                    <polygon points="0,22 -6,14 -2,22 -10,22 -2,25 -6,32" fill="#facc15"/>
+                    <text x="20" y="-4" fill="#e11d48" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800" text-anchor="middle">-130</text>
                   </g>
                 </svg>
               </div>
@@ -763,60 +688,67 @@
               </div>
             </div>
 
-            <!-- Step 2: Comment to Steer & Move Mecha -->
+            <!-- Step 2: Comment to Steer & Dodge Bullets -->
             <div class="step-card border-purple">
               <div class="step-header">
                 <div class="step-digit-badge">02</div>
                 <div class="step-title-block">
                   <h4>COMMENT TO MOVE</h4>
-                  <span>Steer & Dash</span>
+                  <span>Dodge & Advance</span>
                 </div>
               </div>
 
-              <!-- Visual Art: Sleek 4-Way D-Pad Sequencer + Mecha Dashing with Direction Arrows -->
+              <!-- Visual Art: Sequential D-Pad + Mecha Dodging Up & Charging Right -->
               <div class="step-visual-art" style="background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%);">
-                <svg viewBox="0 0 280 140">
-                  <!-- Circular Sleek D-Pad Controller with Glowing Sequencer -->
-                  <g transform="translate(25, 20)">
-                    <circle cx="48" cy="48" r="46" fill="#ffffff" stroke="#c084fc" stroke-width="2"/>
-                    <circle cx="48" cy="48" r="14" fill="#f3e8ff"/>
+                <svg viewBox="0 0 300 160">
+                  <!-- Circular D-Pad Controller -->
+                  <g transform="translate(15, 30)">
+                    <circle cx="45" cy="45" r="42" fill="#ffffff" stroke="#c084fc" stroke-width="2"/>
+                    <circle cx="45" cy="45" r="12" fill="#f3e8ff"/>
                     
-                    <!-- UP Button -->
-                    <rect x="36" y="8" width="24" height="22" rx="5" class="anim-dpad-up"/>
-                    <path d="M48 13 L42 22 L54 22 Z" fill="#ffffff"/>
+                    <!-- UP Button Glowing on Step 1 -->
+                    <rect x="34" y="8" width="22" height="20" rx="5" class="anim-seq-up"/>
+                    <path d="M45 13 L40 21 L50 21 Z" fill="#ffffff"/>
                     
                     <!-- DOWN Button -->
-                    <rect x="36" y="66" width="24" height="22" rx="5" class="anim-dpad-down"/>
-                    <path d="M48 83 L42 74 L54 74 Z" fill="#ffffff"/>
+                    <rect x="34" y="62" width="22" height="20" rx="5" fill="#7c3aed"/>
+                    <path d="M45 77 L40 69 L50 69 Z" fill="#ffffff"/>
 
                     <!-- LEFT Button -->
-                    <rect x="8" y="36" width="22" height="24" rx="5" class="anim-dpad-left"/>
-                    <path d="M13 48 L22 42 L22 54 Z" fill="#ffffff"/>
+                    <rect x="8" y="34" width="20" height="22" rx="5" fill="#7c3aed"/>
+                    <path d="M13 45 L21 40 L21 50 Z" fill="#ffffff"/>
 
-                    <!-- RIGHT Button -->
-                    <rect x="66" y="36" width="22" height="24" rx="5" class="anim-dpad-right"/>
-                    <path d="M83 48 L74 42 L74 54 Z" fill="#ffffff"/>
+                    <!-- RIGHT Button Glowing on Step 2 -->
+                    <rect x="62" y="34" width="20" height="22" rx="5" class="anim-seq-right"/>
+                    <path d="M77 45 L69 40 L69 50 Z" fill="#ffffff"/>
                   </g>
 
-                  <!-- Dynamic Trajectory & Mecha Tank Moving in Smooth Path -->
-                  <g transform="translate(145, 25)">
-                    <!-- Motion / Dash Trail Lines -->
-                    <path d="M10 80 Q 40 80 55 45" fill="none" stroke="#c084fc" stroke-width="3" stroke-dasharray="4,4"/>
-                    <path d="M20 90 Q 50 90 65 55" fill="none" stroke="#e9d5ff" stroke-width="2" stroke-dasharray="3,3"/>
-                    
-                    <!-- Gliding Mecha Tank -->
-                    <g class="anim-mecha-glide">
-                      <circle cx="24" cy="24" r="20" fill="#7c3aed" stroke="#5b21b6" stroke-width="2.5"/>
-                      <circle cx="24" cy="24" r="9" fill="#ffffff"/>
-                      <rect x="36" y="19" width="18" height="10" rx="3" fill="#5b21b6"/>
+                  <!-- Tactical Movement Battlefield -->
+                  <g transform="translate(125, 10)">
+                    <!-- Incoming Red Enemy Bullet being DODGED -->
+                    <line x1="140" y1="85" x2="30" y2="85" stroke="#e11d48" stroke-width="3" stroke-dasharray="4,4"/>
+                    <text x="100" y="105" fill="#e11d48" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="700">DODGED ⚠</text>
+
+                    <!-- Motion Path Trace -->
+                    <path d="M30 80 Q 30 30 90 30" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="4,4"/>
+
+                    <!-- Gliding Mecha Tank following Tactical Path -->
+                    <g class="anim-tactical-mecha">
+                      <circle cx="0" cy="0" r="18" fill="#7c3aed" stroke="#5b21b6" stroke-width="2"/>
+                      <circle cx="0" cy="0" r="8" fill="#ffffff"/>
+                      <rect x="10" y="-5" width="14" height="10" rx="2" fill="#5b21b6"/>
                     </g>
 
-                    <!-- Animated Chat Bubble "up" / "right" -->
-                    <g transform="translate(0, 0)" class="anim-chat-bob">
-                      <rect x="0" y="0" width="70" height="24" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
-                      <polygon points="20,24 26,30 28,24" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
-                      <polygon points="19,23 27,29 27,23" fill="#ffffff"/>
-                      <text x="35" y="16" fill="#7c3aed" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800" text-anchor="middle">💬 "up"</text>
+                    <!-- Chat Bubble 1: "up" -->
+                    <g transform="translate(15, 0)" class="anim-chat-up">
+                      <rect x="0" y="0" width="55" height="20" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+                      <text x="27" y="14" fill="#7c3aed" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">💬 "up"</text>
+                    </g>
+
+                    <!-- Chat Bubble 2: "right" -->
+                    <g transform="translate(85, 0)" class="anim-chat-right">
+                      <rect x="0" y="0" width="65" height="20" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+                      <text x="32" y="14" fill="#7c3aed" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">💬 "right"</text>
                     </g>
                   </g>
                 </svg>
@@ -827,81 +759,85 @@
               </div>
             </div>
 
-            <!-- Step 3: Follow & Share Live Stream (Free Super Artillery) -->
+            <!-- Step 3: Follow & Share (Missiles & Cluster Bombs Striking Enemy) -->
             <div class="step-card border-emerald">
               <div class="step-header">
                 <div class="step-digit-badge">03</div>
                 <div class="step-title-block">
                   <h4>FOLLOW & SHARE</h4>
-                  <span>Free Super Strikes</span>
+                  <span>Super Combat Strikes</span>
                 </div>
               </div>
 
-              <!-- Visual Art: Split View Follow Rockets Ascending + Share Cluster Bombs Exploding -->
+              <!-- Visual Art: Missiles & Cluster Bombs Hitting Red Enemy Base -->
               <div class="step-visual-art" style="background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);">
-                <svg viewBox="0 0 280 140">
-                  <!-- Divider Line -->
-                  <line x1="140" y1="12" x2="140" y2="128" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4,4"/>
+                <svg viewBox="0 0 300 160">
+                  <line x1="0" y1="80" x2="300" y2="80" stroke="#a7f3d0" stroke-width="1.2" stroke-dasharray="4,4"/>
 
-                  <!-- LEFT SIDE: FOLLOW ➔ 4x HOMING ROCKETS -->
-                  <g transform="translate(10, 15)">
-                    <!-- Follow Badge -->
-                    <rect x="5" y="0" width="80" height="22" rx="11" fill="#e11d48"/>
-                    <text x="45" y="15" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800" text-anchor="middle">➕ FOLLOW</text>
+                  <!-- TOP HALF: FOLLOW ➔ 4x HOMING MISSILES EXPLODING ON ENEMY -->
+                  <g transform="translate(10, 10)">
+                    <rect x="0" y="0" width="75" height="20" rx="10" fill="#e11d48"/>
+                    <text x="37" y="14" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">➕ FOLLOW</text>
                     
-                    <!-- 3 Animated Ascending Rockets with Fire Plumes -->
-                    <!-- Rocket 1 -->
-                    <g transform="translate(15, 80)" class="anim-rocket-1">
-                      <path d="M0 0 L18 0 L24 5 L18 10 L0 10 Z" fill="#e11d48"/>
-                      <polygon points="-8,2 0,5 -8,8" fill="#f59e0b"/>
+                    <!-- Blue Mecha Launching Missiles -->
+                    <circle cx="15" cy="45" r="14" fill="#0284c7"/>
+                    <rect x="25" y="41" width="10" height="8" rx="2" fill="#0369a1"/>
+
+                    <!-- 3 Animated Homing Missiles Tracking to Enemy -->
+                    <g transform="translate(35, 45)" class="anim-homing-rocket-1">
+                      <path d="M0 0 L14 0 L18 4 L14 8 L0 8 Z" fill="#e11d48"/>
+                      <polygon points="-6,2 0,4 -6,6" fill="#f59e0b"/>
                     </g>
-                    <!-- Rocket 2 -->
-                    <g transform="translate(45, 95)" class="anim-rocket-2">
-                      <path d="M0 0 L18 0 L24 5 L18 10 L0 10 Z" fill="#e11d48"/>
-                      <polygon points="-8,2 0,5 -8,8" fill="#f59e0b"/>
+                    <g transform="translate(35, 45)" class="anim-homing-rocket-2">
+                      <path d="M0 0 L14 0 L18 4 L14 8 L0 8 Z" fill="#e11d48"/>
+                      <polygon points="-6,2 0,4 -6,6" fill="#f59e0b"/>
                     </g>
-                    <!-- Rocket 3 -->
-                    <g transform="translate(75, 75)" class="anim-rocket-3">
-                      <path d="M0 0 L18 0 L24 5 L18 10 L0 10 Z" fill="#e11d48"/>
-                      <polygon points="-8,2 0,5 -8,8" fill="#f59e0b"/>
+                    <g transform="translate(35, 45)" class="anim-homing-rocket-3">
+                      <path d="M0 0 L14 0 L18 4 L14 8 L0 8 Z" fill="#e11d48"/>
+                      <polygon points="-6,2 0,4 -6,6" fill="#f59e0b"/>
                     </g>
-                    
-                    <text x="60" y="112" fill="#be123c" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">4x ROCKETS</text>
+
+                    <!-- Target Red Tank Exploding -->
+                    <g transform="translate(230, 45)">
+                      <circle cx="0" cy="0" r="14" fill="#e11d48"/>
+                      <!-- Explosion Sparks -->
+                      <polygon points="0,-14 6,-2 14,-6 6,4 12,14 0,6 -10,12 -4,2 -14,-4 -2,-6" fill="#f59e0b"/>
+                    </g>
                   </g>
 
-                  <!-- RIGHT SIDE: SHARE ➔ 5x CLUSTER BOMBS -->
-                  <g transform="translate(150, 15)">
-                    <!-- Share Badge -->
-                    <rect x="20" y="0" width="75" height="22" rx="11" fill="#059669"/>
-                    <text x="57" y="15" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800" text-anchor="middle">↗ SHARE</text>
+                  <!-- BOTTOM HALF: SHARE ➔ 5x CLUSTER BOMBS DETONATING ON ENEMY -->
+                  <g transform="translate(10, 90)">
+                    <rect x="0" y="0" width="70" height="20" rx="10" fill="#059669"/>
+                    <text x="35" y="14" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">↗ SHARE</text>
                     
-                    <!-- Animated Falling Bombs & Pulsing Shockwaves -->
-                    <!-- Bomb 1 -->
-                    <g transform="translate(35, 45)" class="anim-bomb-1">
-                      <circle cx="0" cy="0" r="7" fill="#059669"/>
-                      <circle cx="0" cy="0" r="3" fill="#34d399"/>
+                    <!-- Blue Mecha Throwing Bombs -->
+                    <circle cx="15" cy="45" r="14" fill="#0284c7"/>
+
+                    <!-- Falling Carpet Cluster Bombs -->
+                    <g transform="translate(60, 20)" class="anim-carpet-bomb-1">
+                      <circle cx="0" cy="0" r="6" fill="#059669"/>
+                      <circle cx="0" cy="0" r="2.5" fill="#34d399"/>
                     </g>
-                    <!-- Bomb 2 -->
-                    <g transform="translate(65, 38)" class="anim-bomb-2">
-                      <circle cx="0" cy="0" r="8" fill="#047857"/>
-                      <circle cx="0" cy="0" r="3.5" fill="#6ee7b7"/>
+                    <g transform="translate(110, 20)" class="anim-carpet-bomb-2">
+                      <circle cx="0" cy="0" r="7" fill="#047857"/>
+                      <circle cx="0" cy="0" r="3" fill="#6ee7b7"/>
                     </g>
-                    <!-- Bomb 3 -->
-                    <g transform="translate(95, 52)" class="anim-bomb-3">
+                    <g transform="translate(160, 20)" class="anim-carpet-bomb-3">
                       <circle cx="0" cy="0" r="6.5" fill="#059669"/>
                     </g>
 
-                    <!-- Expanding Shockwave Rings -->
-                    <ellipse cx="60" cy="85" rx="32" ry="10" fill="none" stroke="#059669" stroke-width="2" class="anim-shockwave"/>
-                    <circle cx="60" cy="85" r="6" fill="#f59e0b"/>
-
-                    <text x="60" y="112" fill="#047857" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">5x BOMBS</text>
+                    <!-- Detonation Blast Zones on Enemy Line -->
+                    <g transform="translate(230, 45)">
+                      <ellipse cx="0" cy="0" rx="25" ry="10" fill="none" stroke="#059669" stroke-width="2" class="anim-explosion-pulse"/>
+                      <circle cx="0" cy="0" r="8" fill="#f59e0b"/>
+                      <text x="0" y="-12" fill="#047857" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">5x BLAST</text>
+                    </g>
                   </g>
                 </svg>
               </div>
 
               <div class="step-badge emerald">
-                Follow = 4x Rockets • Share = 5x Bombs
+                Follow = 4x Missiles • Share = 5x Bombs
               </div>
             </div>
 
@@ -926,448 +862,351 @@
         </section>
 
         <!-- ==========================================================================
-             BOTTOM BANNER (1080 x 640px) — ACTIONS & 8 ANIMATED WEAPON ART CARDS
+             BOTTOM BANNER (1080 x 580px) — 8 PROMINENT WEAPON CARDS (LARGE 3D ICONS)
              ========================================================================== -->
         <section class="banner-bottom-wrapper" id="bottomBannerElement">
-          <div class="bottom-columns-grid">
+          
+          <div class="bottom-header-row">
+            <div class="bottom-header-title">TACTICAL WEAPONS & GIFTS ARMORY</div>
+            <span class="panel-headline-badge amber">8 Super Skills</span>
+          </div>
+
+          <div class="armory-cards-grid">
             
-            <!-- Left Panel: Real Community Actions & Level Roadmap -->
-            <div class="panel-card">
-              <div class="panel-headline">
-                <div class="panel-headline-title">COMMUNITY POWERS</div>
-                <span class="panel-headline-badge blue">Free Actions</span>
+            <!-- 1. Rose: Auto Sentry Turret (1 Coin) -->
+            <div class="armory-item border-rose">
+              <div class="armory-item-head">
+                <div class="armory-head-left">
+                  <!-- PROMINENT 3D TIKTOK ROSE BADGE -->
+                  <div class="gift-3d-avatar" style="background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%);">
+                    <svg viewBox="0 0 40 40">
+                      <!-- Petals layers -->
+                      <path d="M20 5 C13 5 9 10 10 15 C11 20 18 24 20 27 C22 24 29 20 30 15 C31 10 27 5 20 5 Z" fill="#e11d48"/>
+                      <path d="M20 8 C15 8 13 12 14 15 C15 18 18 21 20 23 C22 21 25 18 26 15 C27 12 25 8 20 8 Z" fill="#fb7185"/>
+                      <circle cx="20" cy="13" r="4" fill="#be123c"/>
+                      <circle cx="19" cy="12" r="1.5" fill="#ffffff" opacity="0.6"/>
+                      <!-- Green Stem & Leaf -->
+                      <path d="M20 27 L20 36" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
+                      <path d="M20 30 Q28 27 29 32 Q23 34 20 30 Z" fill="#22c55e"/>
+                    </svg>
+                  </div>
+                  <div class="gift-title-group">
+                    <span class="gift-item-name">Rose</span>
+                    <span class="gift-skill-tag" style="color:#e11d48;">Auto Turret</span>
+                  </div>
+                </div>
+                <span class="armory-price-tag">1 Coin</span>
               </div>
-
-              <div class="actions-list">
-                <!-- 1. Like / Tap -->
-                <div class="action-box">
-                  <div class="action-box-left">
-                    <div class="action-icon-circle" style="background: linear-gradient(135deg, #e0f2fe, #bae6fd);">
-                      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#0284c7"/></svg>
-                    </div>
-                    <div>
-                      <div class="action-title">Tap Screen / Like</div>
-                      <div class="action-desc">Shoot bullet • <b>100 Likes = Laser</b></div>
-                    </div>
-                  </div>
-                  <span class="kbd-chip" style="background:var(--blue-bg); color:var(--blue-primary); border-color:var(--blue-border);">Tap Fire</span>
-                </div>
-
-                <!-- 2. Move Control -->
-                <div class="action-box">
-                  <div class="action-box-left">
-                    <div class="action-icon-circle" style="background: linear-gradient(135deg, #f3e8ff, #ddd6fe);">
-                      <svg viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z" fill="#7c3aed"/></svg>
-                    </div>
-                    <div>
-                      <div class="action-title">Mecha Movement</div>
-                      <div class="action-desc">Comment: <span class="kbd-chip">up</span> <span class="kbd-chip">down</span> <span class="kbd-chip">left</span> <span class="kbd-chip">right</span></div>
-                    </div>
-                  </div>
-                  <span class="kbd-chip" style="background:var(--purple-bg); color:var(--purple-primary); border-color:var(--purple-border);">Chat Move</span>
-                </div>
-
-                <!-- 3. Team Shield Goal -->
-                <div class="action-box">
-                  <div class="action-box-left">
-                    <div class="action-icon-circle" style="background: linear-gradient(135deg, #e0f2fe, #bae6fd);">
-                      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" fill="#0284c7"/></svg>
-                    </div>
-                    <div>
-                      <div class="action-title">Team Shield Goal</div>
-                      <div class="action-desc">100 team msgs of <b>"shield"</b> = +1200 HP</div>
-                    </div>
-                  </div>
-                  <span class="kbd-chip" style="background:var(--blue-bg); color:var(--blue-primary); border-color:var(--blue-border);">100 Msgs</span>
-                </div>
-
-                <!-- 4. Follow Stream -->
-                <div class="action-box">
-                  <div class="action-box-left">
-                    <div class="action-icon-circle" style="background: linear-gradient(135deg, #ffe4e6, #fecdd3);">
-                      <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="#e11d48"/></svg>
-                    </div>
-                    <div>
-                      <div class="action-title">Follow Live Stream</div>
-                      <div class="action-desc">Instantly launches <b>4x Homing Rockets</b></div>
-                    </div>
-                  </div>
-                  <span class="kbd-chip" style="background:var(--red-bg); color:var(--red-primary); border-color:var(--red-border);">4x Rockets</span>
-                </div>
-
-                <!-- 5. Share Live -->
-                <div class="action-box">
-                  <div class="action-box-left">
-                    <div class="action-icon-circle" style="background: linear-gradient(135deg, #d1fae5, #a7f3d0);">
-                      <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z" fill="#059669"/></svg>
-                    </div>
-                    <div>
-                      <div class="action-title">Share Livestream</div>
-                      <div class="action-desc">Rains <b>Money Gun 5x Cluster Bombs</b></div>
-                    </div>
-                  </div>
-                  <span class="kbd-chip" style="background:var(--emerald-bg); color:var(--emerald-primary); border-color:var(--emerald-border);">5x Bombs</span>
-                </div>
+              <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);">
+                <svg viewBox="0 0 120 70">
+                  <ellipse cx="60" cy="54" rx="32" ry="9" fill="#fda4af" stroke="#e11d48" stroke-width="2"/>
+                  <circle cx="60" cy="38" r="16" fill="#e11d48"/>
+                  <circle cx="60" cy="38" r="7" fill="#ffe4e6"/>
+                  <!-- Recoiling Barrels -->
+                  <rect x="53" y="10" width="5" height="20" rx="2" fill="#be123c" class="anim-turret-recoil-1"/>
+                  <rect x="62" y="10" width="5" height="20" rx="2" fill="#be123c" class="anim-turret-recoil-2"/>
+                  <!-- Muzzle Flash -->
+                  <polygon points="55.5,2 58,-3 55.5,0 53,-3" fill="#f59e0b"/>
+                  <polygon points="64.5,2 67,-3 64.5,0 62,-3" fill="#f59e0b"/>
+                </svg>
+                <span class="stat-pill" style="color:#e11d48;">48 DMG</span>
               </div>
-
-              <!-- Level Roadmap (0 - 100) -->
-              <div class="progression-roadmap">
-                <div class="roadmap-title">
-                  <span>LEVEL PROGRESSION & UPGRADES</span>
-                  <span style="color:var(--amber-primary);">MAX LV.100</span>
-                </div>
-                <div class="roadmap-grid">
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.1</span> Rookie (Base)</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.15</span> Vanguard (+15% HP)</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.30</span> Warrior (+Speed)</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.45</span> Commander (+1 Drone)</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.60</span> Elite (+2 Drones)</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.75</span> Legendary (+3 Drones)</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.90</span> Mythic (+Crown Matrix)</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.100</span> Transcendent (Apex)</div>
-                </div>
-              </div>
+              <div class="armory-desc">6.5s rapid dual turret (48 DMG)</div>
             </div>
 
-            <!-- Right Panel: 8 Tactical Weapons with Authentic TikTok Gift Badges & Animated Artwork -->
-            <div class="panel-card">
-              <div class="panel-headline">
-                <div class="panel-headline-title">TACTICAL WEAPONS ARMORY</div>
-                <span class="panel-headline-badge amber">8 Super Skills</span>
+            <!-- 2. Team Bracelet: Crescent Blade Wave (10 Coins) -->
+            <div class="armory-item border-bracelet">
+              <div class="armory-item-head">
+                <div class="armory-head-left">
+                  <!-- PROMINENT 3D TIKTOK TEAM BRACELET BADGE -->
+                  <div class="gift-3d-avatar" style="background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);">
+                    <svg viewBox="0 0 40 40">
+                      <!-- Orange/Cyan Sport Wristband -->
+                      <ellipse cx="20" cy="20" rx="16" ry="10" fill="#f97316"/>
+                      <ellipse cx="20" cy="20" rx="11" ry="6.5" fill="#f8fafc"/>
+                      <ellipse cx="20" cy="20" rx="8" ry="4.5" fill="#0284c7"/>
+                      <!-- Cyan Team Stripes -->
+                      <path d="M14 11 Q20 14 26 11" stroke="#38bdf8" stroke-width="3" fill="none"/>
+                      <polygon points="20,16 23,21 17,21" fill="#ffffff"/>
+                    </svg>
+                  </div>
+                  <div class="gift-title-group">
+                    <span class="gift-item-name">Bracelet</span>
+                    <span class="gift-skill-tag" style="color:#0284c7;">Crescent Wave</span>
+                  </div>
+                </div>
+                <span class="armory-price-tag">10 Coins</span>
               </div>
-
-              <div class="armory-cards-grid">
-                
-                <!-- 1. Rose: Sentry Turret (1 Coin) -->
-                <div class="armory-item border-rose">
-                  <div class="armory-item-head">
-                    <div class="armory-item-name-group">
-                      <!-- Authentic TikTok Rose Badge Icon -->
-                      <div class="gift-thumb-icon" style="background: linear-gradient(135deg, #ffe4e6, #fecdd3);">
-                        <svg viewBox="0 0 32 32">
-                          <path d="M16 4 C11 4 8 8 9 12 C10 16 15 19 16 21 C17 19 22 16 23 12 C24 8 21 4 16 4 Z" fill="#e11d48"/>
-                          <path d="M16 6 C13 6 11 9 12 12 C13 14 15 16 16 17 C17 16 19 14 20 12 C21 9 19 6 16 6 Z" fill="#fb7185"/>
-                          <circle cx="16" cy="10" r="3" fill="#be123c"/>
-                          <!-- Green Leaf Stem -->
-                          <path d="M16 21 L16 28" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
-                          <path d="M16 24 Q21 22 22 25 Q18 26 16 24 Z" fill="#22c55e"/>
-                        </svg>
-                      </div>
-                      <span>Rose</span>
-                    </div>
-                    <span class="armory-price-tag">1 Coin</span>
-                  </div>
-                  <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);">
-                    <svg viewBox="0 0 100 60">
-                      <ellipse cx="50" cy="48" rx="28" ry="8" fill="#fda4af" stroke="#e11d48" stroke-width="2"/>
-                      <circle cx="50" cy="34" r="14" fill="#e11d48"/>
-                      <circle cx="50" cy="34" r="6" fill="#ffe4e6"/>
-                      <!-- Alternating Recoiling Turret Barrels -->
-                      <rect x="44" y="8" width="4" height="18" rx="2" fill="#be123c" class="anim-turret-left"/>
-                      <rect x="52" y="8" width="4" height="18" rx="2" fill="#be123c" class="anim-turret-right"/>
-                      <circle cx="46" cy="6" r="3" fill="#fb7185"/>
-                      <circle cx="54" cy="6" r="3" fill="#fb7185"/>
-                      <!-- Animated Muzzle fire flashes -->
-                      <polygon points="46,2 48,-2 46,0 44,-2" fill="#f59e0b" class="anim-muzzle-flash"/>
-                      <polygon points="54,2 56,-2 54,0 52,-2" fill="#f59e0b" class="anim-muzzle-flash" style="animation-delay: 0.15s;"/>
-                    </svg>
-                    <span class="stat-pill" style="color:#e11d48;">48 DMG</span>
-                  </div>
-                  <div>
-                    <div class="armory-skill-title" style="color:#e11d48;">Auto Turret</div>
-                    <div class="armory-desc">6.5s rapid dual turret (48 DMG)</div>
-                  </div>
-                </div>
-
-                <!-- 2. Team Bracelet: Crescent Blade Wave (10 Coins) -->
-                <div class="armory-item border-bracelet">
-                  <div class="armory-item-head">
-                    <div class="armory-item-name-group">
-                      <!-- Authentic TikTok Team Bracelet Badge Icon -->
-                      <div class="gift-thumb-icon" style="background: linear-gradient(135deg, #e0f2fe, #bae6fd);">
-                        <svg viewBox="0 0 32 32">
-                          <ellipse cx="16" cy="16" rx="13" ry="8" fill="#0284c7"/>
-                          <ellipse cx="16" cy="16" rx="9" ry="5" fill="#f8fafc"/>
-                          <ellipse cx="16" cy="16" rx="7" ry="3.5" fill="#0284c7"/>
-                          <path d="M12 9 Q16 11 20 9" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
-                          <polygon points="16,13 18,17 14,17" fill="#ffffff"/>
-                        </svg>
-                      </div>
-                      <span>Bracelet</span>
-                    </div>
-                    <span class="armory-price-tag">10 Coins</span>
-                  </div>
-                  <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);">
-                    <svg viewBox="0 0 100 60">
-                      <!-- Animated Gliding Crescent Blade Wave -->
-                      <g class="anim-crescent-sweep">
-                        <path d="M78 8 A34 34 0 0 0 78 52 A26 26 0 0 1 78 8 Z" fill="#0284c7"/>
-                        <path d="M62 14 A24 24 0 0 0 62 46 A18 18 0 0 1 62 14 Z" fill="#38bdf8"/>
-                        <line x1="16" y1="30" x2="68" y2="30" stroke="#0284c7" stroke-dasharray="4,4" stroke-width="2.5"/>
-                        <circle cx="82" cy="30" r="3" fill="#38bdf8"/>
-                      </g>
-                    </svg>
-                    <span class="stat-pill" style="color:#0284c7;">300px Wave</span>
-                  </div>
-                  <div>
-                    <div class="armory-skill-title" style="color:#0284c7;">Crescent Wave</div>
-                    <div class="armory-desc">300px sonic blade sweeps field</div>
-                  </div>
-                </div>
-
-                <!-- 3. Perfume: Flying Swarms (20 Coins) -->
-                <div class="armory-item border-perfume">
-                  <div class="armory-item-head">
-                    <div class="armory-item-name-group">
-                      <!-- Authentic TikTok Perfume Bottle Badge Icon -->
-                      <div class="gift-thumb-icon" style="background: linear-gradient(135deg, #ecfdf5, #a7f3d0);">
-                        <svg viewBox="0 0 32 32">
-                          <rect x="8" y="12" width="16" height="16" rx="4" fill="#059669"/>
-                          <rect x="11" y="15" width="10" height="10" rx="2" fill="#34d399"/>
-                          <rect x="13" y="7" width="6" height="5" rx="1" fill="#f59e0b"/>
-                          <circle cx="16" cy="5" r="2.5" fill="#d97706"/>
-                          <circle cx="7" cy="8" r="1.5" fill="#34d399" opacity="0.8"/>
-                          <circle cx="5" cy="5" r="1" fill="#34d399" opacity="0.6"/>
-                        </svg>
-                      </div>
-                      <span>Perfume</span>
-                    </div>
-                    <span class="armory-price-tag">20 Coins</span>
-                  </div>
-                  <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);">
-                    <svg viewBox="0 0 100 60">
-                      <!-- Fluttering Swarm of Drones -->
-                      <g fill="#059669" class="anim-drone-swarm">
-                        <polygon points="30,18 24,26 36,26"/>
-                        <circle cx="30" cy="28" r="3" fill="#10b981"/>
-                        <polygon points="70,16 64,24 76,24"/>
-                        <circle cx="70" cy="26" r="3" fill="#10b981"/>
-                        <polygon points="50,30 42,40 58,40"/>
-                        <circle cx="50" cy="43" r="4" fill="#10b981"/>
-                        <polygon points="20,40 16,46 24,46"/>
-                        <polygon points="82,38 78,44 86,44"/>
-                      </g>
-                    </svg>
-                    <span class="stat-pill" style="color:#059669;">16 Drones</span>
-                  </div>
-                  <div>
-                    <div class="armory-skill-title" style="color:#059669;">Swarm Drones</div>
-                    <div class="armory-desc">16 attack drones hunt for 30s</div>
-                  </div>
-                </div>
-
-                <!-- 4. Donut: Orbital Laser (30 Coins) -->
-                <div class="armory-item border-donut">
-                  <div class="armory-item-head">
-                    <div class="armory-item-name-group">
-                      <!-- Authentic TikTok Donut Badge Icon -->
-                      <div class="gift-thumb-icon" style="background: linear-gradient(135deg, #fff7ed, #fed7aa);">
-                        <svg viewBox="0 0 32 32">
-                          <circle cx="16" cy="16" r="13" fill="#d97706"/>
-                          <circle cx="16" cy="16" r="11" fill="#ec4899"/>
-                          <circle cx="16" cy="16" r="5" fill="#f8fafc"/>
-                          <circle cx="12" cy="10" r="1" fill="#facc15"/>
-                          <circle cx="20" cy="11" r="1" fill="#60a5fa"/>
-                          <circle cx="10" cy="17" r="1" fill="#ffffff"/>
-                          <circle cx="21" cy="18" r="1" fill="#34d399"/>
-                          <circle cx="15" cy="23" r="1" fill="#facc15"/>
-                        </svg>
-                      </div>
-                      <span>Donut</span>
-                    </div>
-                    <span class="armory-price-tag">30 Coins</span>
-                  </div>
-                  <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);">
-                    <svg viewBox="0 0 100 60">
-                      <!-- Pulsing Orbital Laser Ion Beam -->
-                      <rect x="42" y="0" width="16" height="60" fill="url(#laserGradBottom5)" class="anim-orbital-beam"/>
-                      <line x1="50" y1="0" x2="50" y2="60" stroke="#ffffff" stroke-width="4"/>
-                      <ellipse cx="50" cy="18" rx="22" ry="5" fill="none" stroke="#0284c7" stroke-width="2"/>
-                      <ellipse cx="50" cy="42" rx="26" ry="6" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
-                      <defs>
-                        <linearGradient id="laserGradBottom5" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stop-color="#0284c7" stop-opacity="0.2"/>
-                          <stop offset="50%" stop-color="#0284c7" stop-opacity="0.95"/>
-                          <stop offset="100%" stop-color="#0284c7" stop-opacity="0.2"/>
-                        </linearGradient>
-                      </defs>
-                    </svg>
-                    <span class="stat-pill" style="color:#0284c7;">650 DMG</span>
-                  </div>
-                  <div>
-                    <div class="armory-skill-title" style="color:#0284c7;">Orbital Laser</div>
-                    <div class="armory-desc">Satellite ion beam (650 DMG)</div>
-                  </div>
-                </div>
-
-                <!-- 5. Hand Heart: Clone Army (100 Coins) -->
-                <div class="armory-item purple border-handheart">
-                  <div class="armory-item-head">
-                    <div class="armory-item-name-group">
-                      <!-- Authentic TikTok Hand Heart Badge Icon -->
-                      <div class="gift-thumb-icon" style="background: linear-gradient(135deg, #f5f3ff, #ddd6fe);">
-                        <svg viewBox="0 0 32 32">
-                          <path d="M10 20 C8 15 10 10 14 12 C15 13 16 15 16 15 C16 15 17 13 18 12 C22 10 24 15 22 20 C20 23 16 26 16 26 C16 26 12 23 10 20 Z" fill="#ec4899"/>
-                          <circle cx="16" cy="17" r="3" fill="#ffffff"/>
-                          <path d="M7 23 Q11 25 14 22" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" fill="none"/>
-                          <path d="M25 23 Q21 25 18 22" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" fill="none"/>
-                        </svg>
-                      </div>
-                      <span>Hand Heart</span>
-                    </div>
-                    <span class="armory-price-tag">100 Coins</span>
-                  </div>
-                  <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #f5f3ff 0%, #ede9fe 100%);">
-                    <svg viewBox="0 0 100 60">
-                      <!-- Marching Animated Clone Soldiers -->
-                      <g fill="#7c3aed" class="anim-clones-march">
-                        <circle cx="28" cy="34" r="10" fill="#a78bfa"/>
-                        <rect x="25" y="20" width="6" height="8" rx="2" fill="#7c3aed"/>
-                        <circle cx="72" cy="34" r="10" fill="#a78bfa"/>
-                        <rect x="69" y="20" width="6" height="8" rx="2" fill="#7c3aed"/>
-                        <circle cx="50" cy="28" r="13" fill="#7c3aed"/>
-                        <circle cx="50" cy="28" r="6" fill="#ede9fe"/>
-                        <rect x="47" y="10" width="6" height="10" rx="2" fill="#5b21b6"/>
-                      </g>
-                    </svg>
-                    <span class="stat-pill" style="color:#7c3aed;">8 Troops</span>
-                  </div>
-                  <div>
-                    <div class="armory-skill-title">Clone Army</div>
-                    <div class="armory-desc">8 armored clone troops (60s)</div>
-                  </div>
-                </div>
-
-                <!-- 6. Sunglasses: Ground Slam (199 Coins) -->
-                <div class="armory-item purple border-sunglasses">
-                  <div class="armory-item-head">
-                    <div class="armory-item-name-group">
-                      <!-- Authentic TikTok Sunglasses Badge Icon -->
-                      <div class="gift-thumb-icon" style="background: linear-gradient(135deg, #faf5ff, #e9d5ff);">
-                        <svg viewBox="0 0 32 32">
-                          <rect x="5" y="12" width="22" height="4" rx="2" fill="#f59e0b"/>
-                          <path d="M6 14 Q6 23 13 23 Q15 23 15 14 Z" fill="#1e1b4b"/>
-                          <path d="M17 14 Q17 23 19 23 Q26 23 26 14 Z" fill="#1e1b4b"/>
-                          <line x1="8" y1="16" x2="11" y2="20" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
-                          <line x1="19" y1="16" x2="22" y2="20" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
-                        </svg>
-                      </div>
-                      <span>Sunglasses</span>
-                    </div>
-                    <span class="armory-price-tag">199 Coins</span>
-                  </div>
-                  <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%);">
-                    <svg viewBox="0 0 100 60">
-                      <!-- Animated Erupting Shockwave Spikes -->
-                      <ellipse cx="50" cy="46" rx="34" ry="9" fill="#e9d5ff"/>
-                      <g class="anim-slam-spike">
-                        <polygon points="50,14 44,46 56,46" fill="#7c3aed"/>
-                        <polygon points="32,24 28,46 38,46" fill="#a855f7"/>
-                        <polygon points="68,24 62,46 72,46" fill="#a855f7"/>
-                        <polygon points="18,34 16,46 24,46" fill="#c084fc"/>
-                        <polygon points="82,34 76,46 84,46" fill="#c084fc"/>
-                      </g>
-                    </svg>
-                    <span class="stat-pill" style="color:#7c3aed;">1.2s Stun</span>
-                  </div>
-                  <div>
-                    <div class="armory-skill-title">Ground Slam</div>
-                    <div class="armory-desc">Shockwave spike + 1.2s Stun</div>
-                  </div>
-                </div>
-
-                <!-- 7. Corgi: Flame Breath (299 Coins) -->
-                <div class="armory-item amber border-corgi">
-                  <div class="armory-item-head">
-                    <div class="armory-item-name-group">
-                      <!-- Authentic TikTok Corgi Face Badge Icon -->
-                      <div class="gift-thumb-icon" style="background: linear-gradient(135deg, #fffbeb, #fde68a);">
-                        <svg viewBox="0 0 32 32">
-                          <polygon points="8,14 4,4 12,9" fill="#d97706"/>
-                          <polygon points="24,14 28,4 20,9" fill="#d97706"/>
-                          <polygon points="8,12 6,6 11,9" fill="#fecdd3"/>
-                          <polygon points="24,12 26,6 21,9" fill="#fecdd3"/>
-                          <circle cx="16" cy="18" r="10" fill="#f59e0b"/>
-                          <ellipse cx="16" cy="20" rx="5.5" ry="5" fill="#ffffff"/>
-                          <circle cx="12" cy="16" r="1.5" fill="#1e293b"/>
-                          <circle cx="20" cy="16" r="1.5" fill="#1e293b"/>
-                          <polygon points="16,18 14.5,20 17.5,20" fill="#0f172a"/>
-                          <path d="M15 22 Q16 25 17 22 Z" fill="#ec4899"/>
-                        </svg>
-                      </div>
-                      <span>Corgi</span>
-                    </div>
-                    <span class="armory-price-tag">299 Coins</span>
-                  </div>
-                  <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);">
-                    <svg viewBox="0 0 100 60">
-                      <!-- Billowing Animated Fire Breath Cone -->
-                      <g class="anim-flame-wave">
-                        <path d="M15 30 Q45 10 90 18 Q65 34 90 48 Q45 52 15 30 Z" fill="url(#flameGradBottom6)"/>
-                        <circle cx="18" cy="30" r="6" fill="#d97706"/>
-                      </g>
-                      <defs>
-                        <linearGradient id="flameGradBottom6" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stop-color="#f59e0b"/>
-                          <stop offset="60%" stop-color="#ea580c"/>
-                          <stop offset="100%" stop-color="#dc2626" stop-opacity="0.85"/>
-                        </linearGradient>
-                      </defs>
-                    </svg>
-                    <span class="stat-pill" style="color:#d97706;">3.5s Burn</span>
-                  </div>
-                  <div>
-                    <div class="armory-skill-title">Flame Breath</div>
-                    <div class="armory-desc">540px fire cone + 3.5s puddle</div>
-                  </div>
-                </div>
-
-                <!-- 8. Follow Stream: Missile Barrage (Free) -->
-                <div class="armory-item red border-follow">
-                  <div class="armory-item-head">
-                    <div class="armory-item-name-group">
-                      <!-- Authentic TikTok Follow Plus Badge Icon -->
-                      <div class="gift-thumb-icon" style="background: linear-gradient(135deg, #00f2fe, #fe2c55);">
-                        <svg viewBox="0 0 32 32">
-                          <rect x="0" y="0" width="32" height="32" rx="6" fill="none"/>
-                          <path d="M16 8 L16 24 M8 16 L24 16" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
-                        </svg>
-                      </div>
-                      <span>Follow</span>
-                    </div>
-                    <span class="armory-price-tag free">Free Action</span>
-                  </div>
-                  <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);">
-                    <svg viewBox="0 0 100 60">
-                      <!-- 4 Soaring Rockets with Animated Flames -->
-                      <g fill="#e11d48">
-                        <g class="anim-rocket-1">
-                          <path d="M25 40 L35 12 L41 16 L31 43 Z"/>
-                          <circle cx="27" cy="42" r="3" fill="#f59e0b"/>
-                        </g>
-                        <g class="anim-rocket-2">
-                          <path d="M45 44 L55 8 L61 12 L51 46 Z"/>
-                          <circle cx="45" cy="49" r="4" fill="#f59e0b"/>
-                        </g>
-                        <g class="anim-rocket-3">
-                          <path d="M65 47 L75 14 L81 18 L71 49 Z"/>
-                          <circle cx="65" cy="51" r="4" fill="#f59e0b"/>
-                        </g>
-                        <g class="anim-rocket-1" style="animation-delay: 0.5s;">
-                          <path d="M80 43 L88 20 L93 23 L85 45 Z"/>
-                          <circle cx="80" cy="46" r="3" fill="#f59e0b"/>
-                        </g>
-                      </g>
-                    </svg>
-                    <span class="stat-pill" style="color:#e11d48;">4x Homing</span>
-                  </div>
-                  <div>
-                    <div class="armory-skill-title">4x Rockets</div>
-                    <div class="armory-desc">Homing missiles barrage (Free)</div>
-                  </div>
-                </div>
-
+              <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);">
+                <svg viewBox="0 0 120 70">
+                  <g class="anim-crescent-slash">
+                    <path d="M90 10 A40 40 0 0 0 90 60 A30 30 0 0 1 90 10 Z" fill="#0284c7"/>
+                    <path d="M72 17 A28 28 0 0 0 72 53 A20 20 0 0 1 72 17 Z" fill="#38bdf8"/>
+                    <line x1="20" y1="35" x2="80" y2="35" stroke="#0284c7" stroke-dasharray="4,4" stroke-width="3"/>
+                  </g>
+                </svg>
+                <span class="stat-pill" style="color:#0284c7;">300px Wave</span>
               </div>
+              <div class="armory-desc">300px sonic blade sweeps field</div>
+            </div>
+
+            <!-- 3. Perfume: Flying Swarms (20 Coins) -->
+            <div class="armory-item emerald border-perfume">
+              <div class="armory-item-head">
+                <div class="armory-head-left">
+                  <!-- PROMINENT 3D TIKTOK PERFUME BADGE -->
+                  <div class="gift-3d-avatar" style="background: linear-gradient(135deg, #ecfdf5 0%, #a7f3d0 100%);">
+                    <svg viewBox="0 0 40 40">
+                      <!-- Emerald Perfume Bottle -->
+                      <rect x="10" y="15" width="20" height="20" rx="5" fill="#059669"/>
+                      <rect x="14" y="19" width="12" height="12" rx="3" fill="#34d399"/>
+                      <!-- Gold Spray Pump & Cap -->
+                      <rect x="16" y="9" width="8" height="6" rx="1.5" fill="#f59e0b"/>
+                      <circle cx="20" cy="7" r="3" fill="#d97706"/>
+                      <!-- Fragrance Mist Particles -->
+                      <circle cx="8" cy="10" r="2" fill="#34d399"/>
+                      <circle cx="6" cy="6" r="1.5" fill="#10b981"/>
+                    </svg>
+                  </div>
+                  <div class="gift-title-group">
+                    <span class="gift-item-name">Perfume</span>
+                    <span class="gift-skill-tag" style="color:#059669;">Swarm Drones</span>
+                  </div>
+                </div>
+                <span class="armory-price-tag">20 Coins</span>
+              </div>
+              <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);">
+                <svg viewBox="0 0 120 70">
+                  <g fill="#059669" class="anim-swarm-flight">
+                    <polygon points="35,20 28,30 42,30"/>
+                    <circle cx="35" cy="32" r="3.5" fill="#10b981"/>
+                    <polygon points="85,18 78,28 92,28"/>
+                    <circle cx="85" cy="30" r="3.5" fill="#10b981"/>
+                    <polygon points="60,34 50,47 70,47"/>
+                    <circle cx="60" cy="50" r="4.5" fill="#10b981"/>
+                    <polygon points="22,46 17,54 27,54"/>
+                    <polygon points="98,44 93,52 103,52"/>
+                  </g>
+                </svg>
+                <span class="stat-pill" style="color:#059669;">16 Drones</span>
+              </div>
+              <div class="armory-desc">16 attack drones hunt for 30s</div>
+            </div>
+
+            <!-- 4. Donut: Orbital Laser (30 Coins) -->
+            <div class="armory-item border-donut">
+              <div class="armory-item-head">
+                <div class="armory-head-left">
+                  <!-- PROMINENT 3D TIKTOK DONUT BADGE -->
+                  <div class="gift-3d-avatar" style="background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);">
+                    <svg viewBox="0 0 40 40">
+                      <!-- Baked Doughnut -->
+                      <circle cx="20" cy="20" r="16" fill="#d97706"/>
+                      <circle cx="20" cy="20" r="13.5" fill="#ec4899"/>
+                      <circle cx="20" cy="20" r="6" fill="#f8fafc"/>
+                      <!-- Sprinkles -->
+                      <circle cx="15" cy="13" r="1.3" fill="#facc15"/>
+                      <circle cx="25" cy="14" r="1.3" fill="#60a5fa"/>
+                      <circle cx="13" cy="21" r="1.3" fill="#ffffff"/>
+                      <circle cx="26" cy="22" r="1.3" fill="#34d399"/>
+                      <circle cx="19" cy="28" r="1.3" fill="#facc15"/>
+                    </svg>
+                  </div>
+                  <div class="gift-title-group">
+                    <span class="gift-item-name">Donut</span>
+                    <span class="gift-skill-tag" style="color:#0284c7;">Orbital Laser</span>
+                  </div>
+                </div>
+                <span class="armory-price-tag">30 Coins</span>
+              </div>
+              <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);">
+                <svg viewBox="0 0 120 70">
+                  <rect x="51" y="0" width="18" height="70" fill="url(#laserGrad7)" class="anim-ion-laser"/>
+                  <line x1="60" y1="0" x2="60" y2="70" stroke="#ffffff" stroke-width="4.5"/>
+                  <ellipse cx="60" cy="20" rx="26" ry="6" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+                  <ellipse cx="60" cy="50" rx="30" ry="7" fill="none" stroke="#38bdf8" stroke-width="3"/>
+                  <defs>
+                    <linearGradient id="laserGrad7" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.2"/>
+                      <stop offset="50%" stop-color="#0284c7" stop-opacity="0.95"/>
+                      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.2"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <span class="stat-pill" style="color:#0284c7;">650 DMG</span>
+              </div>
+              <div class="armory-desc">Satellite ion beam (650 DMG)</div>
+            </div>
+
+            <!-- 5. Hand Heart: Clone Army (100 Coins) -->
+            <div class="armory-item purple border-handheart">
+              <div class="armory-item-head">
+                <div class="armory-head-left">
+                  <!-- PROMINENT 3D TIKTOK HAND HEART BADGE -->
+                  <div class="gift-3d-avatar" style="background: linear-gradient(135deg, #f5f3ff 0%, #ddd6fe 100%);">
+                    <svg viewBox="0 0 40 40">
+                      <!-- Two 3D Hands creating Heart -->
+                      <path d="M12 25 C10 19 12 13 17 15 C18.5 16 20 19 20 19 C20 19 21.5 16 23 15 C28 13 30 19 28 25 C25 29 20 33 20 33 C20 33 15 29 12 25 Z" fill="#ec4899"/>
+                      <circle cx="20" cy="22" r="4" fill="#ffffff" opacity="0.8"/>
+                      <path d="M9 29 Q14 31 18 27" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                      <path d="M31 29 Q26 31 22 27" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                    </svg>
+                  </div>
+                  <div class="gift-title-group">
+                    <span class="gift-item-name">Hand Heart</span>
+                    <span class="gift-skill-tag" style="color:#7c3aed;">Clone Army</span>
+                  </div>
+                </div>
+                <span class="armory-price-tag">100 Coins</span>
+              </div>
+              <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #f5f3ff 0%, #ede9fe 100%);">
+                <svg viewBox="0 0 120 70">
+                  <g fill="#7c3aed" class="anim-clone-march">
+                    <circle cx="34" cy="40" r="12" fill="#a78bfa"/>
+                    <rect x="30" y="24" width="8" height="10" rx="2" fill="#7c3aed"/>
+                    <circle cx="86" cy="40" r="12" fill="#a78bfa"/>
+                    <rect x="82" y="24" width="8" height="10" rx="2" fill="#7c3aed"/>
+                    <circle cx="60" cy="32" r="15" fill="#7c3aed"/>
+                    <circle cx="60" cy="32" r="7" fill="#ede9fe"/>
+                    <rect x="56" y="12" width="8" height="12" rx="2" fill="#5b21b6"/>
+                  </g>
+                </svg>
+                <span class="stat-pill" style="color:#7c3aed;">8 Troops</span>
+              </div>
+              <div class="armory-desc">8 armored clone troops (60s)</div>
+            </div>
+
+            <!-- 6. Sunglasses: Ground Slam (199 Coins) -->
+            <div class="armory-item purple border-sunglasses">
+              <div class="armory-item-head">
+                <div class="armory-head-left">
+                  <!-- PROMINENT 3D TIKTOK SUNGLASSES BADGE -->
+                  <div class="gift-3d-avatar" style="background: linear-gradient(135deg, #faf5ff 0%, #e9d5ff 100%);">
+                    <svg viewBox="0 0 40 40">
+                      <!-- Gold Metal Frame & Bridge -->
+                      <rect x="6" y="15" width="28" height="5" rx="2.5" fill="#f59e0b"/>
+                      <!-- Dark Tinted Lenses -->
+                      <path d="M7 17 Q7 28 16 28 Q18 28 18 17 Z" fill="#1e1b4b"/>
+                      <path d="M22 17 Q22 28 24 28 Q33 28 33 17 Z" fill="#1e1b4b"/>
+                      <!-- Glint Reflections -->
+                      <line x1="9" y1="19" x2="13" y2="24" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                      <line x1="25" y1="19" x2="29" y2="24" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <div class="gift-title-group">
+                    <span class="gift-item-name">Sunglasses</span>
+                    <span class="gift-skill-tag" style="color:#7c3aed;">Ground Slam</span>
+                  </div>
+                </div>
+                <span class="armory-price-tag">199 Coins</span>
+              </div>
+              <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%);">
+                <svg viewBox="0 0 120 70">
+                  <ellipse cx="60" cy="54" rx="40" ry="10" fill="#e9d5ff"/>
+                  <g class="anim-ground-spike">
+                    <polygon points="60,16 53,54 67,54" fill="#7c3aed"/>
+                    <polygon points="38,28 33,54 45,54" fill="#a855f7"/>
+                    <polygon points="82,28 75,54 87,54" fill="#a855f7"/>
+                    <polygon points="21,40 18,54 28,54" fill="#c084fc"/>
+                    <polygon points="99,40 92,54 102,54" fill="#c084fc"/>
+                  </g>
+                </svg>
+                <span class="stat-pill" style="color:#7c3aed;">1.2s Stun</span>
+              </div>
+              <div class="armory-desc">Shockwave spike + 1.2s Stun</div>
+            </div>
+
+            <!-- 7. Corgi: Flame Breath (299 Coins) -->
+            <div class="armory-item amber border-corgi">
+              <div class="armory-item-head">
+                <div class="armory-head-left">
+                  <!-- PROMINENT 3D TIKTOK CORGI BADGE -->
+                  <div class="gift-3d-avatar" style="background: linear-gradient(135deg, #fffbeb 0%, #fde68a 100%);">
+                    <svg viewBox="0 0 40 40">
+                      <!-- Big Orange Ears with Pink Insets -->
+                      <polygon points="10,18 5,5 15,11" fill="#d97706"/>
+                      <polygon points="30,18 35,5 25,11" fill="#d97706"/>
+                      <polygon points="10,15 7,7 13,11" fill="#fecdd3"/>
+                      <polygon points="30,15 33,7 27,11" fill="#fecdd3"/>
+                      <!-- Round Face Head -->
+                      <circle cx="20" cy="23" r="13" fill="#f59e0b"/>
+                      <ellipse cx="20" cy="25" rx="7" ry="6.5" fill="#ffffff"/>
+                      <!-- Eyes & Nose -->
+                      <circle cx="15" cy="20" r="2" fill="#1e293b"/>
+                      <circle cx="25" cy="20" r="2" fill="#1e293b"/>
+                      <polygon points="20,23 18,25 22,25" fill="#0f172a"/>
+                      <!-- Cute Pink Tongue -->
+                      <path d="M19 27 Q20 31 21 27 Z" fill="#ec4899"/>
+                    </svg>
+                  </div>
+                  <div class="gift-title-group">
+                    <span class="gift-item-name">Corgi</span>
+                    <span class="gift-skill-tag" style="color:#d97706;">Flame Breath</span>
+                  </div>
+                </div>
+                <span class="armory-price-tag">299 Coins</span>
+              </div>
+              <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);">
+                <svg viewBox="0 0 120 70">
+                  <g class="anim-flame-cone">
+                    <path d="M18 35 Q55 12 110 20 Q80 39 110 56 Q55 60 18 35 Z" fill="url(#flameGradBottom8)"/>
+                    <circle cx="22" cy="35" r="7" fill="#d97706"/>
+                  </g>
+                  <defs>
+                    <linearGradient id="flameGradBottom8" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#f59e0b"/>
+                      <stop offset="60%" stop-color="#ea580c"/>
+                      <stop offset="100%" stop-color="#dc2626" stop-opacity="0.9"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <span class="stat-pill" style="color:#d97706;">3.5s Burn</span>
+              </div>
+              <div class="armory-desc">540px fire cone + 3.5s puddle</div>
+            </div>
+
+            <!-- 8. Follow Stream: 4x Homing Rockets (Free) -->
+            <div class="armory-item red border-follow">
+              <div class="armory-item-head">
+                <div class="armory-head-left">
+                  <!-- PROMINENT 3D TIKTOK FOLLOW BADGE -->
+                  <div class="gift-3d-avatar" style="background: linear-gradient(135deg, #00f2fe 0%, #fe2c55 100%);">
+                    <svg viewBox="0 0 40 40">
+                      <!-- TikTok Follow Plus Sign -->
+                      <path d="M20 10 L20 30 M10 20 L30 20" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <div class="gift-title-group">
+                    <span class="gift-item-name">Follow</span>
+                    <span class="gift-skill-tag" style="color:#e11d48;">4x Rockets</span>
+                  </div>
+                </div>
+                <span class="armory-price-tag free">Free Action</span>
+              </div>
+              <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);">
+                <svg viewBox="0 0 120 70">
+                  <g fill="#e11d48">
+                    <g class="anim-homing-rocket-1">
+                      <path d="M30 46 L42 14 L49 18 L37 50 Z"/>
+                      <circle cx="32" cy="48" r="3.5" fill="#f59e0b"/>
+                    </g>
+                    <g class="anim-homing-rocket-2">
+                      <path d="M54 50 L66 10 L73 14 L61 52 Z"/>
+                      <circle cx="54" cy="55" r="4.5" fill="#f59e0b"/>
+                    </g>
+                    <g class="anim-homing-rocket-3">
+                      <path d="M78 54 L90 16 L97 20 L85 56 Z"/>
+                      <circle cx="78" cy="58" r="4.5" fill="#f59e0b"/>
+                    </g>
+                    <g class="anim-homing-rocket-1" style="animation-delay: 0.5s;">
+                      <path d="M96 49 L105 23 L111 26 L102 52 Z"/>
+                      <circle cx="96" cy="52" r="3.5" fill="#f59e0b"/>
+                    </g>
+                  </g>
+                </svg>
+                <span class="stat-pill" style="color:#e11d48;">4x Homing</span>
+              </div>
+              <div class="armory-desc">Homing missiles barrage (Free)</div>
             </div>
 
           </div>
@@ -1381,16 +1220,17 @@
       <div style="background:#fff; border:1px solid var(--border-card); border-radius:var(--radius-lg); padding:18px; box-shadow:var(--shadow-sm);">
         <h3 style="font-size:0.95rem; font-weight:800; margin-bottom:8px;">OBS Live Stream Integration</h3>
         <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.45; margin-bottom:12px;">
-          You can use this overlay in two high-performance ways in OBS / TikTok Live Studio:
+          Optimized for TikTok Live vertical 9:16 layout (1080×1920):
         </p>
         <div style="display:flex; flex-direction:column; gap:8px; font-size:0.78rem;">
           <div style="background:var(--blue-bg); border:1px solid var(--blue-border); padding:8px 10px; border-radius:8px;">
             <b>Option A: Direct OBS Browser Source</b><br/>
-            Add Browser Source in OBS with URL <code>banners.html?layer=top</code> or <code>?layer=bottom</code> for 60FPS infinite silky motion!
+            Top Banner: <code>banners.html?layer=top</code> (1080×480)<br/>
+            Bottom Armory: <code>banners.html?layer=bottom</code> (1080×580)
           </div>
           <div style="background:var(--emerald-bg); border:1px solid var(--emerald-border); padding:8px 10px; border-radius:8px;">
             <b>Option B: Seamless Looping Video (WebM)</b><br/>
-            Click <b>"🎬 Video Top Loop"</b> or <b>"🎬 Video Bottom Loop"</b> above to export high-bitrate looping video clips!
+            Export 4s 60fps looping video clips using the toolbar buttons.
           </div>
         </div>
       </div>
@@ -1458,18 +1298,14 @@
       showToast('Recording 4s 60fps looping video...');
 
       try {
-        // Create an offscreen recording canvas matching the element's actual layout dimensions
-        const rect = el.getBoundingClientRect();
         const width = 1080;
-        const height = elementId === 'topBannerElement' ? 420 : 640;
+        const height = elementId === 'topBannerElement' ? 480 : 580;
 
-        // Render frames into canvas using html2canvas stream or canvas capture
         const captureCanvas = document.createElement('canvas');
         captureCanvas.width = width;
         captureCanvas.height = height;
         const ctx = captureCanvas.getContext('2d');
 
-        // Stream from Canvas
         const stream = captureCanvas.captureStream(60);
         let mimeType = 'video/webm;codecs=vp9';
         if (!MediaRecorder.isTypeSupported(mimeType)) {
@@ -1478,7 +1314,7 @@
 
         const recorder = new MediaRecorder(stream, {
           mimeType: mimeType,
-          videoBitsPerSecond: 10000000 // 10 Mbps crystal clear
+          videoBitsPerSecond: 10000000
         });
 
         const chunks = [];
@@ -1501,7 +1337,6 @@
 
         recorder.start();
 
-        // Sample frames continuously during duration
         const startTime = performance.now();
         const fps = 30;
         const interval = 1000 / fps;

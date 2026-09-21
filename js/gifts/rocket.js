@@ -107,14 +107,15 @@ class Rocket {
       ctx.stroke();
 
       // 4 góc ngoặc ngắm bắn
-      [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach(ang => {
+      for (let i = 0; i < 4; i++) {
+        const ang = i * (Math.PI * 0.5);
         const bx = tx + Math.cos(ang) * (tr + pulse);
         const by = ty + Math.sin(ang) * (tr + pulse);
         ctx.fillStyle = "#f43f5e";
         ctx.beginPath();
         ctx.arc(bx, by, 2.5, 0, Math.PI * 2);
         ctx.fill();
-      });
+      }
       ctx.restore();
     }
 
@@ -126,11 +127,7 @@ class Rocket {
 
     // Lửa phản lực phụt ra phía sau (Animated Jet Flame)
     const flameLen = 12 + Math.random() * 7;
-    const grad = ctx.createLinearGradient(0, 0, -flameLen, 0);
-    grad.addColorStop(0, "#fbbf24");
-    grad.addColorStop(0.5, "#f43f5e");
-    grad.addColorStop(1, "rgba(244, 63, 94, 0)");
-    ctx.fillStyle = grad;
+    ctx.fillStyle = "#fbbf24";
     ctx.beginPath();
     ctx.moveTo(-7, -3);
     ctx.lineTo(-7 - flameLen, 0);

@@ -309,12 +309,11 @@ class FlyingCreature {
 
     // Thanh máu mini khi bị trúng đạn (Micro HP bar)
     if (this.hp < this.maxHp) {
-      ctx.restore(); // Về hệ tọa độ world để thanh máu luôn nằm ngang không bị xoay
-      ctx.save();
+      ctx.rotate(-this.angle);
       const barW = 12;
       const barH = 2.2;
-      const barX = this.x - barW / 2;
-      const barY = this.y - 12;
+      const barX = -barW / 2;
+      const barY = -12;
       const hpPct = Math.max(0, this.hp / this.maxHp);
 
       ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
@@ -323,8 +322,6 @@ class FlyingCreature {
       ctx.fillRect(barX, barY, barW, barH);
       ctx.fillStyle = "#22c55e";
       ctx.fillRect(barX, barY, barW * hpPct, barH);
-      ctx.restore();
-      return;
     }
 
     ctx.restore();
@@ -384,12 +381,12 @@ class FlyingSwarm {
 
         const dx = e.x - x;
         const dy = e.y - y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
+        const distSq = dx * dx + dy * dy;
 
         // Điểm ưu tiên: Đứng phía trước hướng tiến công + khoảng cách gần + máu thấp dễ nuốt chửng
         const forwardBonus = (dx * forwardDir > 0) ? 300 : 0;
         const hpBonus = (1 - (e.hp / (e.maxHp || 1000))) * 200;
-        const score = forwardBonus + hpBonus - dist;
+        const score = forwardBonus + hpBonus - (distSq * 0.001);
 
         if (score > bestScore) {
           bestScore = score;
@@ -404,7 +401,7 @@ class FlyingSwarm {
     // 2. Khi hết sạch kẻ địch: Bầy dơi tự động đi vét tài nguyên (các khối Diep.io) giữa map
     if (shapes && shapes.length > 0) {
       let closestShape = null;
-      let closestDist = Infinity;
+      let closestDistSq = Infinity;
 
       for (let i = 0; i < shapes.length; i++) {
         const s = shapes[i];
@@ -412,14 +409,14 @@ class FlyingSwarm {
 
         const dx = s.x - x;
         const dy = s.y - y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
+        const distSq = dx * dx + dy * dy;
 
         // Khối Alpha / Pentagon hoặc khối gần nhất
         const priorityBonus = s.isAlpha ? 150 : (s.sides === 5 ? 80 : 0);
-        const effectiveDist = dist - priorityBonus;
+        const effectiveDistSq = distSq - priorityBonus * priorityBonus;
 
-        if (effectiveDist < closestDist) {
-          closestDist = effectiveDist;
+        if (effectiveDistSq < closestDistSq) {
+          closestDistSq = effectiveDistSq;
           closestShape = s;
         }
       }

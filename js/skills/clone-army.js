@@ -232,14 +232,16 @@ class CloneMinion {
 
     // Quét mục tiêu gần nhất
     let nearestTarget = null;
-    let nearestDist = 650;
+    let nearestDistSq = 650 * 650;
     if (enemies && enemies.length > 0) {
       for (let i = 0; i < enemies.length; i++) {
         const e = enemies[i];
         if (!e.isAlive) continue;
-        const dist = Math.hypot(e.x - this.x, e.y - this.y);
-        if (dist < nearestDist) {
-          nearestDist = dist;
+        const dx = e.x - this.x;
+        const dy = e.y - this.y;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < nearestDistSq) {
+          nearestDistSq = distSq;
           nearestTarget = e;
         }
       }
@@ -248,13 +250,16 @@ class CloneMinion {
       for (let i = 0; i < shapes.length; i++) {
         const s = shapes[i];
         if (!s.isAlive) continue;
-        const dist = Math.hypot(s.x - this.x, s.y - this.y);
-        if (dist < nearestDist) {
-          nearestDist = dist;
+        const dx = s.x - this.x;
+        const dy = s.y - this.y;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < nearestDistSq) {
+          nearestDistSq = distSq;
           nearestTarget = s;
         }
       }
     }
+    const nearestDist = nearestTarget ? Math.sqrt(nearestDistSq) : 9999;
 
     // Giai đoạn 4: Di chuyển, dàn đội hình & bay cơ động Lissajous quanh địch
     const forwardDir = this.team === "LEFT" ? 1 : -1;

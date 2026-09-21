@@ -82,7 +82,8 @@ class Bullet {
         const swarm = enemySwarms[sIdx];
         if (!swarm || !swarm.isAlive || !swarm.creatures) continue;
         const creatures = swarm.creatures;
-        for (let cIdx = 0; cIdx < creatures.length; cIdx++) {
+        const cLen = creatures.length;
+        for (let cIdx = 0; cIdx < cLen; cIdx++) {
           const c = creatures[cIdx];
           if (!c || !c.isAlive) continue;
           const maxR = c.radius + br;

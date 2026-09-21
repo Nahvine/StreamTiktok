@@ -131,13 +131,14 @@ class LaserBeam {
     ctx.fillStyle = this.hologramCyan;
     ctx.globalAlpha = alpha * 0.9;
     const notchDist = ringRadius + pulse + 4;
-    [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5].forEach(ang => {
+    for (let i = 0; i < 4; i++) {
+      const ang = i * (Math.PI * 0.5);
       const nx = Math.cos(ang) * notchDist;
       const ny = Math.sin(ang) * notchDist;
       ctx.beginPath();
       ctx.arc(nx, ny, 2.5, 0, Math.PI * 2);
       ctx.fill();
-    });
+    }
 
     ctx.restore();
 

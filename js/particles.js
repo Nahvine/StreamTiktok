@@ -512,15 +512,8 @@ class FloatingHeart {
     ctx.bezierCurveTo(s * 14, s * 3.5, s * 6.5, -s * 5, 0, s * 4);
     ctx.closePath();
 
-    // 3. Gradient 3D đổ bóng sang trọng
-    if (ctx.createLinearGradient) {
-      const grad = ctx.createLinearGradient(-s * 8, -s * 5, s * 8, s * 14);
-      grad.addColorStop(0, this.color2);
-      grad.addColorStop(1, this.color1);
-      ctx.fillStyle = grad;
-    } else {
-      ctx.fillStyle = this.color1;
-    }
+    // 3. Đổ màu chuẩn TikTok Live
+    ctx.fillStyle = this.color1;
     ctx.fill();
 
     // 4. Viền sắc nét tinh tế

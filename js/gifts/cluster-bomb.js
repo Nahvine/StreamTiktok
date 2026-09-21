@@ -49,30 +49,39 @@ class ClusterBomb {
     }
 
     const radius = 160;
-    const applySplash = (targetList) => {
-      if (!targetList || targetList.length === 0) return;
-      for (let i = 0; i < targetList.length; i++) {
+    const radiusSq = radius * radius;
+    const dmg = this.damage;
+    const owner = this.owner;
+    const tx = this.targetX;
+    const ty = this.targetY;
+
+    // Helper vòng lặp 0 allocation
+    const applySplashToGroup = (targetList) => {
+      if (!targetList) return;
+      const len = targetList.length;
+      for (let i = 0; i < len; i++) {
         const e = targetList[i];
         if (!e || !e.isAlive) continue;
-        const bxd = e.x - this.targetX;
-        const byd = e.y - this.targetY;
+        const bxd = e.x - tx;
+        const byd = e.y - ty;
         const distSq = bxd * bxd + byd * byd;
-        if (distSq <= radius * radius) {
+        if (distSq <= radiusSq) {
           const dist = Math.sqrt(distSq);
           const falloff = 1 - (dist / radius) * 0.35;
-          e.takeDamage(this.damage * falloff, this.owner);
+          e.takeDamage(dmg * falloff, owner);
         }
       }
     };
 
-    applySplash(enemies);
-    applySplash(enemyClones);
+    applySplashToGroup(enemies);
+    applySplashToGroup(enemyClones);
     if (enemySwarms && enemySwarms.length > 0) {
-      enemySwarms.forEach(s => {
+      for (let i = 0; i < enemySwarms.length; i++) {
+        const s = enemySwarms[i];
         if (s && s.isAlive && s.creatures) {
-          applySplash(s.creatures);
+          applySplashToGroup(s.creatures);
         }
-      });
+      }
     }
   }
 

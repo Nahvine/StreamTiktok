@@ -881,28 +881,58 @@ class TikTokWarfareGame {
     this.statsDirty = true;
   }
 
-  // Thuật toán tìm tâm điểm ổ địch đông đúc nhất trên chiến trường (Density Clustering Centroid)
+  // Thuật toán tìm tâm điểm ổ địch đông đúc nhất trên chiến trường (Density Clustering Centroid - 0 Allocation & O(N) Squared Distance)
   findDensestEnemyCluster(enemyTeam, radius = 160) {
-    const enemyHeroes = this.units.filter(u => u.team === enemyTeam && u.isAlive);
-    const enemyClones = (enemyTeam === "LEFT" ? this.leftClones : this.rightClones).filter(c => c.isAlive && c.isSpawned);
-    const rawSwarms = enemyTeam === "LEFT" ? this.leftSwarms : this.rightSwarms;
-    const enemyCreatures = [];
-    rawSwarms.forEach(s => {
-      if (s && s.isAlive && s.creatures) {
-        s.creatures.forEach(cr => {
-          if (cr && cr.isAlive) enemyCreatures.push(cr);
-        });
+    if (!this._clusterTargetBuffer) {
+      this._clusterTargetBuffer = [];
+    }
+    const allTargets = this._clusterTargetBuffer;
+    let targetCount = 0;
+
+    // 1. Gom các mục tiêu vào buffer tĩnh (tránh tạo array/object rác gây GC drop FPS)
+    const enemyHeroes = enemyTeam === "LEFT" ? this.leftUnits : this.rightUnits;
+    for (let i = 0; i < enemyHeroes.length; i++) {
+      const u = enemyHeroes[i];
+      if (u && u.isAlive) {
+        if (!allTargets[targetCount]) allTargets[targetCount] = { x: 0, y: 0, weight: 0 };
+        allTargets[targetCount].x = u.x;
+        allTargets[targetCount].y = u.y;
+        allTargets[targetCount].weight = u.isTitanBoss ? 4.0 : 2.5;
+        targetCount++;
       }
-    });
+    }
 
-    // Gom toàn bộ thực thể địch cùng trọng số ưu tiên
-    const allTargets = [];
-    enemyHeroes.forEach(u => allTargets.push({ x: u.x, y: u.y, weight: u.isTitanBoss ? 4.0 : 2.5 }));
-    enemyClones.forEach(c => allTargets.push({ x: c.x, y: c.y, weight: 1.2 }));
-    enemyCreatures.forEach(cr => allTargets.push({ x: cr.x, y: cr.y, weight: 0.8 }));
+    const enemyClones = enemyTeam === "LEFT" ? this.leftClones : this.rightClones;
+    for (let i = 0; i < enemyClones.length; i++) {
+      const c = enemyClones[i];
+      if (c && c.isAlive && c.isSpawned) {
+        if (!allTargets[targetCount]) allTargets[targetCount] = { x: 0, y: 0, weight: 0 };
+        allTargets[targetCount].x = c.x;
+        allTargets[targetCount].y = c.y;
+        allTargets[targetCount].weight = 1.2;
+        targetCount++;
+      }
+    }
 
-    // Nếu không có bất kỳ địch nào trên sân, ném vào trung tâm hàng ngũ đối phương
-    if (allTargets.length === 0) {
+    const rawSwarms = enemyTeam === "LEFT" ? this.leftSwarms : this.rightSwarms;
+    for (let i = 0; i < rawSwarms.length; i++) {
+      const s = rawSwarms[i];
+      if (s && s.isAlive && s.creatures) {
+        for (let j = 0; j < s.creatures.length; j++) {
+          const cr = s.creatures[j];
+          if (cr && cr.isAlive) {
+            if (!allTargets[targetCount]) allTargets[targetCount] = { x: 0, y: 0, weight: 0 };
+            allTargets[targetCount].x = cr.x;
+            allTargets[targetCount].y = cr.y;
+            allTargets[targetCount].weight = 0.8;
+            targetCount++;
+          }
+        }
+      }
+    }
+
+    // Nếu không có mục tiêu nào
+    if (targetCount === 0) {
       return {
         x: enemyTeam === "LEFT" ? this.width * 0.25 : this.width * 0.75,
         y: this.height * 0.5,
@@ -911,15 +941,19 @@ class TikTokWarfareGame {
     }
 
     // Nếu chỉ có 1 mục tiêu duy nhất
-    if (allTargets.length === 1) {
+    if (targetCount === 1) {
       return { x: allTargets[0].x, y: allTargets[0].y, targetCount: 1 };
     }
 
-    // Quét tìm điểm có mật độ địch dày đặc nhất (Density Peak & Weighted Centroid)
+    // 2. Quét tìm điểm có mật độ địch dày đặc nhất (Density Peak & Weighted Centroid)
+    // Tối ưu: Dùng radiusSq để loại bỏ hoàn toàn hàm Math.sqrt() trong vòng lặp kép
+    const radiusSq = radius * radius;
     let bestScore = -1;
-    let bestCentroid = { x: allTargets[0].x, y: allTargets[0].y, targetCount: 1 };
+    let bestX = allTargets[0].x;
+    let bestY = allTargets[0].y;
+    let bestInCount = 1;
 
-    for (let i = 0; i < allTargets.length; i++) {
+    for (let i = 0; i < targetCount; i++) {
       const center = allTargets[i];
       let clusterScore = 0;
       let sumWeight = 0;
@@ -927,15 +961,14 @@ class TikTokWarfareGame {
       let sumWeightedY = 0;
       let inRangeCount = 0;
 
-      for (let j = 0; j < allTargets.length; j++) {
+      for (let j = 0; j < targetCount; j++) {
         const other = allTargets[j];
         const dx = other.x - center.x;
         const dy = other.y - center.y;
         const distSq = dx * dx + dy * dy;
 
-        if (distSq <= radius * radius) {
-          const dist = Math.sqrt(distSq);
-          const proximityFactor = 1 - (dist / radius) * 0.5; // Càng gần tâm điểm càng tính điểm cao
+        if (distSq <= radiusSq) {
+          const proximityFactor = 1 - (distSq / radiusSq) * 0.5; // Không cần Math.sqrt()
           const score = other.weight * proximityFactor;
           clusterScore += score;
           sumWeight += other.weight;
@@ -947,15 +980,17 @@ class TikTokWarfareGame {
 
       if (clusterScore > bestScore && sumWeight > 0) {
         bestScore = clusterScore;
-        bestCentroid = {
-          x: sumWeightedX / sumWeight,
-          y: sumWeightedY / sumWeight,
-          targetCount: inRangeCount
-        };
+        bestX = sumWeightedX / sumWeight;
+        bestY = sumWeightedY / sumWeight;
+        bestInCount = inRangeCount;
       }
     }
 
-    return bestCentroid;
+    return {
+      x: bestX,
+      y: bestY,
+      targetCount: bestInCount
+    };
   }
 
   // Quà tặng Tier 3 / Share Live: Money Gun Cluster Bombs (Tự động ném trúng ổ địch đông nhất)

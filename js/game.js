@@ -490,31 +490,84 @@ class TikTokWarfareGame {
     const user = data.user;
     if (!user || !user.id) return;
 
-    // Lấy hoặc tự động sinh tướng cho người xem (có giới hạn số lượng tối đa trên sân để đảm bảo 60 FPS mượt mà)
-    let unit = this.userUnits.get(user.id);
+    // 1. Tìm chính xác tướng của người chơi theo userId HOẶC theo username
+    let unit = this.units.find(u => u.isAlive && (u.userId === user.id || u.name === user.name));
+    if (!unit) {
+      unit = this.userUnits.get(user.id);
+    }
+
+    // 2. Tự động sinh tướng cho người xem chính chủ nếu chưa có
     if (!unit || !unit.isAlive) {
       const maxUnits = 36;
       if (this.units.length < maxUnits) {
         unit = this.smartSpawn(user.name, user.avatar);
+        unit.userId = user.id;
         this.userUnits.set(user.id, unit);
-      } else {
-        // Khi phòng live quá đông (như live @tz.official_ có hàng nghìn người),
-        // gắn hành động của người xem vào một tướng đồng minh ngẫu nhiên trên sân để không làm tụt FPS
-        const livingUnits = this.units.filter(u => u.isAlive);
-        unit = livingUnits[Math.floor(Math.random() * livingUnits.length)];
       }
     }
 
     if (data.type === "comment") {
-      this.handleUserComment(unit, data.text);
+      // Chỉ hiển thị bong bóng chat trên đầu tướng NẾU tướng đó đúng là của người comment
+      if (unit && unit.isAlive && (unit.name === user.name || unit.userId === user.id)) {
+        this.handleUserComment(unit, data.text);
+      } else {
+        // Nếu người xem chưa có tướng trong game (khán giả ngoài sân), hiển thị chat toàn màn hình với ĐÚNG TÊN người comment
+        const commentTeam = "ALL";
+        this.pushNotification(`💬 [${user.name}]: ${data.text}`, "#38bdf8");
+        if (window.fxManager && window.fxManager.spawnText) {
+          const spawnX = Math.random() * (this.width - 240) + 120;
+          const spawnY = Math.random() * 60 + 120;
+          window.fxManager.spawnText(spawnX, spawnY, `💬 ${user.name}: ${data.text}`, "#38bdf8", 14, false);
+        }
+      }
     } else if (data.type === "like") {
-      this.triggerUnitLikesBatch(unit, data.count || 1);
+      // Theo dõi khoảng cách giữa các batch like của người chơi trên Client
+      if (!this._userLikeBatchTimers) this._userLikeBatchTimers = new Map();
+      const now = Date.now();
+      const lastBatchTime = this._userLikeBatchTimers.get(user.id || user.name) || 0;
+      const deltaMs = lastBatchTime > 0 ? (now - lastBatchTime) : 0;
+      this._userLikeBatchTimers.set(user.id || user.name, now);
+
+      const isVinh = user.name.toLowerCase().includes("vinh") || user.id.toLowerCase().includes("vinh");
+      if (isVinh) {
+        console.log(`%c🎯 [LIKE BATCH MEASUREMENT - ${user.name}] Count: ${data.count || 1} | Δt: ${deltaMs}ms (${(deltaMs/1000).toFixed(2)}s) | Rate: ${deltaMs > 0 ? ((data.count || 1) / (deltaMs / 1000)).toFixed(1) : data.count} taps/s`, "background: #065f46; color: #34d399; font-weight: bold; padding: 3px 6px; border-radius: 4px;");
+        if (window.fxManager && window.fxManager.spawnText && unit) {
+          window.fxManager.spawnText(unit.x, unit.y - unit.radius - 35, `⚡ BATCH: +${data.count || 1} (${deltaMs}ms)`, "#34d399", 13, true);
+        }
+      }
+
+      // Nếu phòng live đông và khán giả chưa có tướng riêng, hỗ trợ bắn qua tướng đồng minh ngẫu nhiên
+      let shooterUnit = unit;
+      if (!shooterUnit || !shooterUnit.isAlive) {
+        const livingUnits = this.units.filter(u => u.isAlive);
+        if (livingUnits.length > 0) {
+          shooterUnit = livingUnits[Math.floor(Math.random() * livingUnits.length)];
+        }
+      }
+      if (shooterUnit) {
+        this.triggerUnitLikesBatch(shooterUnit, data.count || 1);
+      }
     } else if (data.type === "gift") {
-      this.handleUserGift(unit, data);
+      let donorUnit = unit;
+      if (!donorUnit || !donorUnit.isAlive) {
+        const livingUnits = this.units.filter(u => u.isAlive);
+        if (livingUnits.length > 0) {
+          donorUnit = livingUnits[Math.floor(Math.random() * livingUnits.length)];
+        }
+      }
+      if (donorUnit) {
+        this.handleUserGift(donorUnit, data);
+      }
     } else if (data.type === "share") {
-      this.triggerTeamShare(unit.team, unit);
+      if (unit && unit.isAlive) {
+        this.triggerTeamShare(unit.team, unit);
+      } else {
+        this.triggerTeamShare(Math.random() < 0.5 ? "LEFT" : "RIGHT");
+      }
     } else if (data.type === "follow") {
-      this.triggerRocketBarrageFromUnit(unit, "Follow Stream");
+      if (unit && unit.isAlive) {
+        this.triggerRocketBarrageFromUnit(unit, "Follow Stream");
+      }
     }
   }
 

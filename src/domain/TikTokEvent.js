@@ -25,8 +25,8 @@ class UserDTO {
       });
     }
 
-    const userId = user.displayId || user.id || `${defaultPrefix}_${Math.random().toString(36).substring(2, 8)}`;
-    const userName = user.nickname || user.displayId || 'Viewer';
+    const userId = user.userId || user.uniqueId || user.secUid || user.id || user.displayId || `${defaultPrefix}_${Math.random().toString(36).substring(2, 8)}`;
+    const userName = user.nickname || user.uniqueId || user.displayId || user.name || 'Viewer';
     const avatar = UserDTO.extractAvatar(user);
 
     return new UserDTO({
@@ -39,6 +39,7 @@ class UserDTO {
   static extractAvatar(user) {
     if (!user) return null;
     return (
+      user.profilePictureUrl ||
       user.avatarThumb?.urlList?.[0] ||
       user.avatarMedium?.urlList?.[0] ||
       user.avatarLarge?.urlList?.[0] ||

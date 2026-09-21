@@ -326,18 +326,16 @@
     .armory-item.border-corgi { border-color: #fde68a; }
     .armory-item.border-follow { border-color: #fecdd3; }
 
-    /* Large Gift Head: Prominent 50px Icon + Name & Price */
+    /* PROMINENT TIKTOK GIFT HERO ICON (60px) ANCHORED TOP-LEFT */
     .armory-item-head {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;
+      display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
     }
-    .armory-head-left { display: flex; align-items: center; gap: 8px; }
 
-    /* PROMINENT TIKTOK GIFT ICON (48px) */
     .gift-3d-avatar {
-      width: 48px; height: 48px; border-radius: 12px;
+      width: 60px; height: 60px; border-radius: 14px;
       display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-      overflow: hidden; border: 1px solid rgba(0,0,0,0.08);
+      flex-shrink: 0; box-shadow: 0 4px 14px rgba(0,0,0,0.09);
+      overflow: hidden; border: 1.5px solid rgba(0,0,0,0.06);
       background: #ffffff;
       padding: 3px;
     }
@@ -346,9 +344,15 @@
       filter: drop-shadow(0 2px 5px rgba(0,0,0,0.12));
     }
 
-    .gift-title-group { display: flex; flex-direction: column; }
-    .gift-item-name { font-size: 0.86rem; font-weight: 900; color: var(--text-main); line-height: 1.1; }
-    .gift-skill-tag { font-size: 0.68rem; font-weight: 700; color: var(--blue-primary); }
+    .gift-info-col {
+      display: flex; flex-direction: column; justify-content: center;
+      flex: 1; min-width: 0; gap: 2px;
+    }
+    .gift-top-row {
+      display: flex; justify-content: space-between; align-items: center; width: 100%;
+    }
+    .gift-item-name { font-size: 0.94rem; font-weight: 900; color: var(--text-main); line-height: 1.1; }
+    .gift-skill-tag { font-size: 0.72rem; font-weight: 800; color: var(--blue-primary); }
     .armory-item.purple .gift-skill-tag { color: var(--purple-primary); }
     .armory-item.amber .gift-skill-tag { color: var(--amber-primary); }
     .armory-item.red .gift-skill-tag { color: var(--red-primary); }
@@ -357,7 +361,8 @@
     .armory-price-tag {
       font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800;
       background: var(--amber-bg); color: var(--amber-primary);
-      padding: 3px 8px; border-radius: var(--radius-full); border: 1px solid var(--amber-border);
+      padding: 2px 7px; border-radius: var(--radius-full); border: 1px solid var(--amber-border);
+      white-space: nowrap;
     }
     .armory-price-tag.free {
       background: var(--emerald-bg); color: var(--emerald-primary); border-color: var(--emerald-border);
@@ -365,7 +370,7 @@
 
     /* Weapon Illustration Visual Box */
     .weapon-illustration-box {
-      width: 100%; height: 110px; border-radius: 8px;
+      width: 100%; height: 100px; border-radius: 8px;
       background: #f8fafc; border: 1px solid #e2e8f0;
       display: flex; align-items: center; justify-content: center;
       margin-bottom: 4px; overflow: hidden; position: relative;
@@ -391,56 +396,56 @@
     }
 
     /* Top Step 1: Phone Tap + Hearts Out of Phone + Cannon Fire on Red Tank */
-    .anim-phone-tap { animation: fingerTapPhone 1.2s infinite ease-in-out; transform-origin: 38px 75px; }
+    .anim-phone-tap { animation: fingerTapPhone 1.2s infinite ease-in-out; transform-origin: 27px 48px; }
     @keyframes fingerTapPhone {
       0%, 100% { transform: translate(0, 0) scale(1); }
       35% { transform: translate(2px, 3px) scale(0.92); }
       55% { transform: translate(0, 0) scale(1); }
     }
 
-    .anim-phone-ripple { animation: phoneRippleSpread 1.2s infinite ease-out; transform-origin: 38px 75px; }
+    .anim-phone-ripple { animation: phoneRippleSpread 1.2s infinite ease-out; transform-origin: 27px 48px; }
     @keyframes phoneRippleSpread {
       0% { r: 3px; opacity: 0.9; }
-      100% { r: 20px; opacity: 0; }
+      100% { r: 22px; opacity: 0; }
     }
 
     /* 3D Red Hearts floating UPWARD out of the phone screen */
-    .anim-phone-heart-1 { animation: heartFromScreen1 1.6s infinite ease-out; }
-    .anim-phone-heart-2 { animation: heartFromScreen2 1.6s infinite ease-out 0.5s; }
-    .anim-phone-heart-3 { animation: heartFromScreen3 1.6s infinite ease-out 1.0s; }
-    @keyframes heartFromScreen1 {
-      0% { transform: translate(38px, 70px) scale(0.3); opacity: 0; }
+    .anim-phone-heart-1 { animation: heartRise1 1.6s infinite ease-out; }
+    .anim-phone-heart-2 { animation: heartRise2 1.6s infinite ease-out 0.5s; }
+    .anim-phone-heart-3 { animation: heartRise3 1.6s infinite ease-out 1.0s; }
+    @keyframes heartRise1 {
+      0% { transform: translate(27px, 45px) scale(0.3); opacity: 0; }
       20% { opacity: 1; }
-      100% { transform: translate(38px, 12px) scale(1.1); opacity: 0; }
+      100% { transform: translate(27px, -15px) scale(1.1); opacity: 0; }
     }
-    @keyframes heartFromScreen2 {
-      0% { transform: translate(46px, 75px) scale(0.3); opacity: 0; }
+    @keyframes heartRise2 {
+      0% { transform: translate(27px, 45px) scale(0.3); opacity: 0; }
       20% { opacity: 1; }
-      100% { transform: translate(52px, 18px) scale(0.95); opacity: 0; }
+      100% { transform: translate(42px, -10px) scale(0.95); opacity: 0; }
     }
-    @keyframes heartFromScreen3 {
-      0% { transform: translate(28px, 75px) scale(0.3); opacity: 0; }
+    @keyframes heartRise3 {
+      0% { transform: translate(27px, 45px) scale(0.3); opacity: 0; }
       20% { opacity: 1; }
-      100% { transform: translate(22px, 20px) scale(1); opacity: 0; }
+      100% { transform: translate(12px, -12px) scale(1); opacity: 0; }
     }
 
     .anim-cannon-recoil { animation: tankRecoil 0.5s infinite ease-out; }
     @keyframes tankRecoil {
       0%, 100% { transform: translate(0, 0); }
-      15% { transform: translate(-4px, 0); }
+      15% { transform: translate(-5px, 0); }
     }
 
     .anim-bullet-fly { animation: bulletFlight 0.5s infinite linear; }
     @keyframes bulletFlight {
       0% { transform: translateX(0); opacity: 1; }
-      100% { transform: translateX(85px); opacity: 0; }
+      100% { transform: translateX(86px); opacity: 0; }
     }
 
     .anim-enemy-hit { animation: enemyShake 0.5s infinite ease-in-out; }
     @keyframes enemyShake {
       0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(3px, -2px); }
-      60% { transform: translate(-2px, 2px); }
+      20% { transform: translate(4px, -2px); }
+      60% { transform: translate(-3px, 2px); }
     }
 
     .anim-damage-popup { animation: dmgFloat 0.5s infinite ease-out; }
@@ -489,55 +494,55 @@
     .anim-homing-rocket-3 { animation: homingRocket3 2s infinite ease-in 0.5s; }
     @keyframes homingRocket1 {
       0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
-      20% { opacity: 1; }
-      80% { transform: translate(120px, -15px) rotate(-15deg); opacity: 1; }
+      15% { opacity: 1; }
+      70% { transform: translate(110px, -18px) rotate(-15deg); opacity: 1; }
       100% { transform: translate(185px, 0px) rotate(5deg); opacity: 0; }
     }
     @keyframes homingRocket2 {
       0% { transform: translate(0, 0) rotate(-10deg); opacity: 0; }
-      20% { opacity: 1; }
-      80% { transform: translate(110px, 15px) rotate(15deg); opacity: 1; }
+      15% { opacity: 1; }
+      70% { transform: translate(110px, 16px) rotate(15deg); opacity: 1; }
       100% { transform: translate(185px, 0px) rotate(-5deg); opacity: 0; }
     }
     @keyframes homingRocket3 {
       0% { transform: translate(0, 0); opacity: 0; }
-      20% { opacity: 1; }
+      15% { opacity: 1; }
       100% { transform: translate(185px, 0px); opacity: 0; }
     }
 
-    .anim-rocket-exp { animation: rocketExpPulse 2s infinite ease-out 0.8s; transform-origin: 245px 44px; }
+    .anim-rocket-exp { animation: rocketExpPulse 2s infinite ease-out 0.8s; transform-origin: 0 0; }
     @keyframes rocketExpPulse {
       0% { transform: scale(0.2); opacity: 0; }
-      30% { transform: scale(1.3); opacity: 1; }
-      100% { transform: scale(1.6); opacity: 0; }
+      30% { transform: scale(1.4); opacity: 1; }
+      100% { transform: scale(1.8); opacity: 0; }
     }
 
     .anim-carpet-bomb-1 { animation: carpetBomb1 2.2s infinite ease-in; }
     .anim-carpet-bomb-2 { animation: carpetBomb2 2.2s infinite ease-in 0.3s; }
     .anim-carpet-bomb-3 { animation: carpetBomb3 2.2s infinite ease-in 0.6s; }
     @keyframes carpetBomb1 {
-      0% { transform: translate(0, -25px); opacity: 0; }
+      0% { transform: translate(0, 0); opacity: 0; }
       20% { opacity: 1; }
-      100% { transform: translate(80px, 12px); opacity: 0; }
+      100% { transform: translate(75px, 24px); opacity: 0; }
     }
     @keyframes carpetBomb2 {
-      0% { transform: translate(0, -25px); opacity: 0; }
+      0% { transform: translate(0, 0); opacity: 0; }
       20% { opacity: 1; }
-      100% { transform: translate(130px, 12px); opacity: 0; }
+      100% { transform: translate(120px, 24px); opacity: 0; }
     }
     @keyframes carpetBomb3 {
-      0% { transform: translate(0, -25px); opacity: 0; }
+      0% { transform: translate(0, 0); opacity: 0; }
       20% { opacity: 1; }
-      100% { transform: translate(175px, 12px); opacity: 0; }
+      100% { transform: translate(165px, 24px); opacity: 0; }
     }
 
-    .anim-carpet-exp-1 { animation: carpetExp 2.2s infinite ease-out 0.7s; transform-origin: 125px 125px; }
-    .anim-carpet-exp-2 { animation: carpetExp 2.2s infinite ease-out 1.0s; transform-origin: 175px 125px; }
-    .anim-carpet-exp-3 { animation: carpetExp 2.2s infinite ease-out 1.3s; transform-origin: 230px 125px; }
+    .anim-carpet-exp-1 { animation: carpetExp 2.2s infinite ease-out 0.7s; transform-origin: 0 0; }
+    .anim-carpet-exp-2 { animation: carpetExp 2.2s infinite ease-out 1.0s; transform-origin: 0 0; }
+    .anim-carpet-exp-3 { animation: carpetExp 2.2s infinite ease-out 1.3s; transform-origin: 0 0; }
     @keyframes carpetExp {
       0% { transform: scale(0.2); opacity: 0; }
-      40% { transform: scale(1.2); opacity: 1; }
-      100% { transform: scale(1.8); opacity: 0; }
+      40% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(1.9); opacity: 0; }
     }
 
     /* Bottom 8 Tactical Weapons Micro-Animations */
@@ -705,55 +710,61 @@
 
                     <!-- Rising 3D Red Hearts Floating FROM Phone Screen UP into the air -->
                     <g class="anim-phone-heart-1">
-                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e11d48" transform="scale(0.6) translate(-12,-12)"/>
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e11d48" transform="scale(0.55) translate(-12,-12)"/>
                     </g>
                     <g class="anim-phone-heart-2">
-                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#fb7185" transform="scale(0.5) translate(-12,-12)"/>
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#fb7185" transform="scale(0.48) translate(-12,-12)"/>
                     </g>
                     <g class="anim-phone-heart-3">
-                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#f43f5e" transform="scale(0.55) translate(-12,-12)"/>
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#f43f5e" transform="scale(0.5) translate(-12,-12)"/>
                     </g>
                   </g>
 
                   <!-- 2. Blue Hero Cannon Tank Firing (Center-Left Zone) -->
-                  <g transform="translate(100, 56)" class="anim-cannon-recoil">
-                    <!-- Tracks -->
-                    <rect x="0" y="32" width="36" height="8" rx="3" fill="#1e293b"/>
-                    <!-- Hull -->
-                    <rect x="4" y="16" width="30" height="18" rx="4" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
-                    <circle cx="18" cy="22" r="7" fill="#ffffff"/>
-                    <circle cx="18" cy="22" r="3" fill="#0284c7"/>
-                    <!-- Turret Barrel -->
-                    <rect x="26" y="18" width="18" height="8" rx="2" fill="#0369a1"/>
-                    <!-- Muzzle Flash -->
-                    <polygon points="46,22 54,16 50,22 58,22 50,24 54,28" fill="#38bdf8"/>
+                  <g transform="translate(95, 56)">
+                    <g class="anim-cannon-recoil">
+                      <!-- Tracks -->
+                      <rect x="0" y="32" width="36" height="8" rx="3" fill="#1e293b"/>
+                      <!-- Hull -->
+                      <rect x="4" y="16" width="30" height="18" rx="4" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+                      <circle cx="18" cy="22" r="7" fill="#ffffff"/>
+                      <circle cx="18" cy="22" r="3" fill="#0284c7"/>
+                      <!-- Turret Barrel -->
+                      <rect x="26" y="18" width="18" height="8" rx="2" fill="#0369a1"/>
+                      <!-- Muzzle Flash -->
+                      <polygon points="46,22 54,16 50,22 58,22 50,24 54,28" fill="#38bdf8"/>
+                    </g>
                   </g>
 
                   <!-- Clean Laser Bullet Flight Lane (Center Gap) -->
-                  <g transform="translate(152, 74)" class="anim-bullet-fly">
-                    <line x1="0" y1="4" x2="30" y2="4" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
-                    <line x1="12" y1="4" x2="35" y2="4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
-                    <circle cx="36" cy="4" r="3" fill="#ffffff"/>
+                  <g transform="translate(150, 74)">
+                    <g class="anim-bullet-fly">
+                      <line x1="0" y1="4" x2="30" y2="4" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
+                      <line x1="12" y1="4" x2="35" y2="4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                      <circle cx="36" cy="4" r="3" fill="#ffffff"/>
+                    </g>
                   </g>
 
                   <!-- 3. Red Enemy Tank Stationed at Right Base taking hits (Right Zone) -->
-                  <g transform="translate(242, 56)" class="anim-enemy-hit">
-                    <!-- Tracks -->
-                    <rect x="0" y="32" width="36" height="8" rx="3" fill="#1e293b"/>
-                    <!-- Hull -->
-                    <rect x="2" y="16" width="30" height="18" rx="4" fill="#e11d48" stroke="#be123c" stroke-width="1.5"/>
-                    <circle cx="16" cy="22" r="7" fill="#ffe4e6"/>
-                    <circle cx="16" cy="22" r="3" fill="#e11d48"/>
-                    <!-- Enemy Barrel pointing left -->
-                    <rect x="-8" y="18" width="12" height="8" rx="2" fill="#be123c"/>
-                    <!-- Hit Impact Sparks -->
-                    <polygon points="-6,22 -12,14 -7,21 -16,22 -7,25 -12,30" fill="#facc15"/>
-                  </g>
+                  <g transform="translate(242, 56)">
+                    <g class="anim-enemy-hit">
+                      <!-- Tracks -->
+                      <rect x="0" y="32" width="36" height="8" rx="3" fill="#1e293b"/>
+                      <!-- Hull -->
+                      <rect x="2" y="16" width="30" height="18" rx="4" fill="#e11d48" stroke="#be123c" stroke-width="1.5"/>
+                      <circle cx="16" cy="22" r="7" fill="#ffe4e6"/>
+                      <circle cx="16" cy="22" r="3" fill="#e11d48"/>
+                      <!-- Enemy Barrel pointing left -->
+                      <rect x="-8" y="18" width="12" height="8" rx="2" fill="#be123c"/>
+                      <!-- Hit Impact Sparks -->
+                      <polygon points="-6,22 -12,14 -7,21 -16,22 -7,25 -12,30" fill="#facc15"/>
+                    </g>
 
-                  <!-- Floating Damage Number on Enemy -->
-                  <g transform="translate(258, 42)" class="anim-damage-popup">
-                    <rect x="-18" y="-12" width="36" height="15" rx="4" fill="#e11d48"/>
-                    <text x="0" y="-1" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="900" text-anchor="middle">-130</text>
+                    <!-- Floating Damage Number on Enemy -->
+                    <g class="anim-damage-popup">
+                      <rect x="-2" y="-14" width="36" height="15" rx="4" fill="#e11d48"/>
+                      <text x="16" y="-3" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="900" text-anchor="middle">-130</text>
+                    </g>
                   </g>
                 </svg>
               </div>
@@ -815,15 +826,19 @@
                     </g>
 
                     <!-- Chat Bubble 1: "up" -->
-                    <g transform="translate(10, 2)" class="anim-chat-up">
-                      <rect x="0" y="0" width="56" height="20" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
-                      <text x="28" y="14" fill="#7c3aed" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">💬 "up"</text>
+                    <g transform="translate(10, 2)">
+                      <g class="anim-chat-up">
+                        <rect x="0" y="0" width="56" height="20" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+                        <text x="28" y="14" fill="#7c3aed" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">💬 "up"</text>
+                      </g>
                     </g>
 
                     <!-- Chat Bubble 2: "right" -->
-                    <g transform="translate(90, 2)" class="anim-chat-right">
-                      <rect x="0" y="0" width="66" height="20" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
-                      <text x="33" y="14" fill="#7c3aed" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">💬 "right"</text>
+                    <g transform="translate(90, 2)">
+                      <g class="anim-chat-right">
+                        <rect x="0" y="0" width="66" height="20" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+                        <text x="33" y="14" fill="#7c3aed" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">💬 "right"</text>
+                      </g>
                     </g>
                   </g>
                 </svg>
@@ -859,18 +874,20 @@
                     <circle cx="16" cy="44" r="13" fill="#0284c7"/>
                     <rect x="24" y="40" width="10" height="8" rx="2" fill="#0369a1"/>
 
-                    <!-- 3 Animated Homing Missiles with distinct flight paths -->
-                    <g transform="translate(36, 44)" class="anim-homing-rocket-1">
-                      <path d="M0 0 L15 0 L19 4 L15 8 L0 8 Z" fill="#e11d48"/>
-                      <polygon points="-6,2 0,4 -6,6" fill="#f59e0b"/>
-                    </g>
-                    <g transform="translate(36, 44)" class="anim-homing-rocket-2">
-                      <path d="M0 0 L15 0 L19 4 L15 8 L0 8 Z" fill="#e11d48"/>
-                      <polygon points="-6,2 0,4 -6,6" fill="#f59e0b"/>
-                    </g>
-                    <g transform="translate(36, 44)" class="anim-homing-rocket-3">
-                      <path d="M0 0 L15 0 L19 4 L15 8 L0 8 Z" fill="#e11d48"/>
-                      <polygon points="-6,2 0,4 -6,6" fill="#f59e0b"/>
+                    <!-- 3 Animated Homing Missiles from launcher origin (36, 44) -->
+                    <g transform="translate(36, 44)">
+                      <g class="anim-homing-rocket-1">
+                        <path d="M0 0 L15 0 L19 4 L15 8 L0 8 Z" fill="#e11d48"/>
+                        <polygon points="-6,2 0,4 -6,6" fill="#f59e0b"/>
+                      </g>
+                      <g class="anim-homing-rocket-2">
+                        <path d="M0 0 L15 0 L19 4 L15 8 L0 8 Z" fill="#e11d48"/>
+                        <polygon points="-6,2 0,4 -6,6" fill="#f59e0b"/>
+                      </g>
+                      <g class="anim-homing-rocket-3">
+                        <path d="M0 0 L15 0 L19 4 L15 8 L0 8 Z" fill="#e11d48"/>
+                        <polygon points="-6,2 0,4 -6,6" fill="#f59e0b"/>
+                      </g>
                     </g>
 
                     <!-- Enemy Fort Target taking Rocket Hit -->
@@ -878,7 +895,10 @@
                       <circle cx="0" cy="0" r="14" fill="#e11d48"/>
                       <rect x="-6" y="-6" width="12" height="12" fill="#ffffff" opacity="0.4"/>
                       <!-- Rocket Explosion Wave -->
-                      <circle cx="0" cy="0" r="18" fill="#f59e0b" class="anim-rocket-exp"/>
+                      <g class="anim-rocket-exp">
+                        <circle cx="0" cy="0" r="16" fill="#f59e0b"/>
+                        <polygon points="0,-16 5,-3 16,-7 7,4 14,16 0,7 -11,14 -5,3 -16,-4 -3,-7" fill="#ef4444"/>
+                      </g>
                       <text x="0" y="-18" fill="#e11d48" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="800" text-anchor="middle">4x HIT 💥</text>
                     </g>
                   </g>
@@ -893,31 +913,33 @@
                     <polygon points="16,35 28,44 16,53" fill="#0369a1"/>
 
                     <!-- Falling Carpet Cluster Bombs dropping along path -->
-                    <g transform="translate(45, 30)" class="anim-carpet-bomb-1">
-                      <circle cx="0" cy="0" r="6" fill="#059669"/>
-                      <circle cx="0" cy="0" r="2.5" fill="#34d399"/>
-                    </g>
-                    <g transform="translate(45, 30)" class="anim-carpet-bomb-2">
-                      <circle cx="0" cy="0" r="6.5" fill="#047857"/>
-                      <circle cx="0" cy="0" r="2.5" fill="#6ee7b7"/>
-                    </g>
-                    <g transform="translate(45, 30)" class="anim-carpet-bomb-3">
-                      <circle cx="0" cy="0" r="6" fill="#059669"/>
-                      <circle cx="0" cy="0" r="2.5" fill="#34d399"/>
+                    <g transform="translate(36, 20)">
+                      <g class="anim-carpet-bomb-1">
+                        <circle cx="0" cy="0" r="6" fill="#059669"/>
+                        <circle cx="0" cy="0" r="2.5" fill="#34d399"/>
+                      </g>
+                      <g class="anim-carpet-bomb-2">
+                        <circle cx="0" cy="0" r="6.5" fill="#047857"/>
+                        <circle cx="0" cy="0" r="2.5" fill="#6ee7b7"/>
+                      </g>
+                      <g class="anim-carpet-bomb-3">
+                        <circle cx="0" cy="0" r="6" fill="#059669"/>
+                        <circle cx="0" cy="0" r="2.5" fill="#34d399"/>
+                      </g>
                     </g>
 
                     <!-- Expanding Carpet Shockwave Detonations across Enemy Line -->
-                    <g transform="translate(125, 44)" class="anim-carpet-exp-1">
-                      <ellipse cx="0" cy="0" rx="14" ry="7" fill="none" stroke="#059669" stroke-width="2"/>
+                    <g transform="translate(110, 44)">
+                      <ellipse class="anim-carpet-exp-1" cx="0" cy="0" rx="14" ry="7" fill="none" stroke="#059669" stroke-width="2.5"/>
                     </g>
-                    <g transform="translate(175, 44)" class="anim-carpet-exp-2">
-                      <ellipse cx="0" cy="0" rx="16" ry="8" fill="none" stroke="#059669" stroke-width="2"/>
+                    <g transform="translate(160, 44)">
+                      <ellipse class="anim-carpet-exp-2" cx="0" cy="0" rx="16" ry="8" fill="none" stroke="#059669" stroke-width="2.5"/>
                     </g>
-                    <g transform="translate(230, 44)">
-                      <circle cx="0" cy="0" r="14" fill="#059669"/>
-                      <g class="anim-carpet-exp-3">
-                        <ellipse cx="0" cy="0" rx="20" ry="9" fill="none" stroke="#10b981" stroke-width="2"/>
-                      </g>
+                    <g transform="translate(210, 44)">
+                      <ellipse class="anim-carpet-exp-3" cx="0" cy="0" rx="18" ry="9" fill="none" stroke="#10b981" stroke-width="2.5"/>
+                    </g>
+                    <g transform="translate(245, 44)">
+                      <circle cx="0" cy="0" r="13" fill="#059669"/>
                       <text x="0" y="-18" fill="#047857" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="800" text-anchor="middle">5x BLAST 💣</text>
                     </g>
                   </g>
@@ -964,17 +986,17 @@
             <!-- 1. Rose: Auto Sentry Turret (1 Coin) -->
             <div class="armory-item border-rose">
               <div class="armory-item-head">
-                <div class="armory-head-left">
-                  <!-- OFFICIAL TIKTOK ROSE GIFT (1 COIN) -->
-                  <div class="gift-3d-avatar">
-                    <img src="assets/gifts/rose.png" alt="TikTok Rose" class="gift-real-img" />
-                  </div>
-                  <div class="gift-title-group">
-                    <span class="gift-item-name">Rose</span>
-                    <span class="gift-skill-tag" style="color:#e11d48;">Auto Turret</span>
-                  </div>
+                <!-- OFFICIAL TIKTOK ROSE GIFT (60px) -->
+                <div class="gift-3d-avatar">
+                  <img src="assets/gifts/rose.png" alt="TikTok Rose" class="gift-real-img" />
                 </div>
-                <span class="armory-price-tag">1 Coin</span>
+                <div class="gift-info-col">
+                  <div class="gift-top-row">
+                    <span class="gift-item-name">Rose</span>
+                    <span class="armory-price-tag">1 Coin</span>
+                  </div>
+                  <span class="gift-skill-tag" style="color:#e11d48;">Auto Turret</span>
+                </div>
               </div>
               <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);">
                 <svg viewBox="0 0 120 70">
@@ -996,17 +1018,17 @@
             <!-- 2. Team Bracelet: Crescent Blade Wave (10 Coins) -->
             <div class="armory-item border-bracelet">
               <div class="armory-item-head">
-                <div class="armory-head-left">
-                  <!-- OFFICIAL TIKTOK TEAM BRACELET GIFT (10 COINS) -->
-                  <div class="gift-3d-avatar">
-                    <img src="assets/gifts/bracelet.png" alt="TikTok Team Bracelet" class="gift-real-img" />
-                  </div>
-                  <div class="gift-title-group">
-                    <span class="gift-item-name">Bracelet</span>
-                    <span class="gift-skill-tag" style="color:#0284c7;">Crescent Wave</span>
-                  </div>
+                <!-- OFFICIAL TIKTOK TEAM BRACELET GIFT (60px) -->
+                <div class="gift-3d-avatar">
+                  <img src="assets/gifts/bracelet.png" alt="TikTok Team Bracelet" class="gift-real-img" />
                 </div>
-                <span class="armory-price-tag">10 Coins</span>
+                <div class="gift-info-col">
+                  <div class="gift-top-row">
+                    <span class="gift-item-name">Bracelet</span>
+                    <span class="armory-price-tag">10 Coins</span>
+                  </div>
+                  <span class="gift-skill-tag" style="color:#0284c7;">Crescent Wave</span>
+                </div>
               </div>
               <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);">
                 <svg viewBox="0 0 120 70">
@@ -1024,17 +1046,17 @@
             <!-- 3. Perfume: Flying Swarms (20 Coins) -->
             <div class="armory-item emerald border-perfume">
               <div class="armory-item-head">
-                <div class="armory-head-left">
-                  <!-- OFFICIAL TIKTOK PERFUME GIFT (20 COINS) -->
-                  <div class="gift-3d-avatar">
-                    <img src="assets/gifts/perfume.png" alt="TikTok Perfume" class="gift-real-img" />
-                  </div>
-                  <div class="gift-title-group">
-                    <span class="gift-item-name">Perfume</span>
-                    <span class="gift-skill-tag" style="color:#059669;">Swarm Drones</span>
-                  </div>
+                <!-- OFFICIAL TIKTOK PERFUME GIFT (60px) -->
+                <div class="gift-3d-avatar">
+                  <img src="assets/gifts/perfume.png" alt="TikTok Perfume" class="gift-real-img" />
                 </div>
-                <span class="armory-price-tag">20 Coins</span>
+                <div class="gift-info-col">
+                  <div class="gift-top-row">
+                    <span class="gift-item-name">Perfume</span>
+                    <span class="armory-price-tag">20 Coins</span>
+                  </div>
+                  <span class="gift-skill-tag" style="color:#059669;">Swarm Drones</span>
+                </div>
               </div>
               <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);">
                 <svg viewBox="0 0 120 70">
@@ -1057,17 +1079,17 @@
             <!-- 4. Donut: Orbital Laser (30 Coins) -->
             <div class="armory-item border-donut">
               <div class="armory-item-head">
-                <div class="armory-head-left">
-                  <!-- OFFICIAL TIKTOK DOUGHNUT GIFT (30 COINS) -->
-                  <div class="gift-3d-avatar">
-                    <img src="assets/gifts/donut.png" alt="TikTok Donut" class="gift-real-img" />
-                  </div>
-                  <div class="gift-title-group">
-                    <span class="gift-item-name">Donut</span>
-                    <span class="gift-skill-tag" style="color:#0284c7;">Orbital Laser</span>
-                  </div>
+                <!-- OFFICIAL TIKTOK DOUGHNUT GIFT (60px) -->
+                <div class="gift-3d-avatar">
+                  <img src="assets/gifts/donut.png" alt="TikTok Donut" class="gift-real-img" />
                 </div>
-                <span class="armory-price-tag">30 Coins</span>
+                <div class="gift-info-col">
+                  <div class="gift-top-row">
+                    <span class="gift-item-name">Donut</span>
+                    <span class="armory-price-tag">30 Coins</span>
+                  </div>
+                  <span class="gift-skill-tag" style="color:#0284c7;">Orbital Laser</span>
+                </div>
               </div>
               <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);">
                 <svg viewBox="0 0 120 70">
@@ -1091,17 +1113,17 @@
             <!-- 5. Hand Heart: Clone Army (100 Coins) -->
             <div class="armory-item purple border-handheart">
               <div class="armory-item-head">
-                <div class="armory-head-left">
-                  <!-- OFFICIAL TIKTOK HAND HEART GIFT (100 COINS) -->
-                  <div class="gift-3d-avatar">
-                    <img src="assets/gifts/handheart.png" alt="TikTok Hand Heart" class="gift-real-img" />
-                  </div>
-                  <div class="gift-title-group">
-                    <span class="gift-item-name">Hand Heart</span>
-                    <span class="gift-skill-tag" style="color:#7c3aed;">Clone Army</span>
-                  </div>
+                <!-- OFFICIAL TIKTOK HAND HEART GIFT (60px) -->
+                <div class="gift-3d-avatar">
+                  <img src="assets/gifts/handheart.png" alt="TikTok Hand Heart" class="gift-real-img" />
                 </div>
-                <span class="armory-price-tag">100 Coins</span>
+                <div class="gift-info-col">
+                  <div class="gift-top-row">
+                    <span class="gift-item-name">Hand Heart</span>
+                    <span class="armory-price-tag">100 Coins</span>
+                  </div>
+                  <span class="gift-skill-tag" style="color:#7c3aed;">Clone Army</span>
+                </div>
               </div>
               <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #f5f3ff 0%, #ede9fe 100%);">
                 <svg viewBox="0 0 120 70">
@@ -1123,17 +1145,17 @@
             <!-- 6. Sunglasses: Ground Slam (199 Coins) -->
             <div class="armory-item purple border-sunglasses">
               <div class="armory-item-head">
-                <div class="armory-head-left">
-                  <!-- OFFICIAL TIKTOK SUNGLASSES GIFT (199 COINS) -->
-                  <div class="gift-3d-avatar">
-                    <img src="assets/gifts/sunglasses.png" alt="TikTok Sunglasses" class="gift-real-img" />
-                  </div>
-                  <div class="gift-title-group">
-                    <span class="gift-item-name">Sunglasses</span>
-                    <span class="gift-skill-tag" style="color:#7c3aed;">Ground Slam</span>
-                  </div>
+                <!-- OFFICIAL TIKTOK SUNGLASSES GIFT (60px) -->
+                <div class="gift-3d-avatar">
+                  <img src="assets/gifts/sunglasses.png" alt="TikTok Sunglasses" class="gift-real-img" />
                 </div>
-                <span class="armory-price-tag">199 Coins</span>
+                <div class="gift-info-col">
+                  <div class="gift-top-row">
+                    <span class="gift-item-name">Sunglasses</span>
+                    <span class="armory-price-tag">199 Coins</span>
+                  </div>
+                  <span class="gift-skill-tag" style="color:#7c3aed;">Ground Slam</span>
+                </div>
               </div>
               <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%);">
                 <svg viewBox="0 0 120 70">
@@ -1154,17 +1176,17 @@
             <!-- 7. Corgi: Flame Breath (299 Coins) -->
             <div class="armory-item amber border-corgi">
               <div class="armory-item-head">
-                <div class="armory-head-left">
-                  <!-- OFFICIAL TIKTOK CORGI GIFT (299 COINS) -->
-                  <div class="gift-3d-avatar">
-                    <img src="assets/gifts/corgi.png" alt="TikTok Corgi" class="gift-real-img" />
-                  </div>
-                  <div class="gift-title-group">
-                    <span class="gift-item-name">Corgi</span>
-                    <span class="gift-skill-tag" style="color:#d97706;">Flame Breath</span>
-                  </div>
+                <!-- OFFICIAL TIKTOK CORGI GIFT (60px) -->
+                <div class="gift-3d-avatar">
+                  <img src="assets/gifts/corgi.png" alt="TikTok Corgi" class="gift-real-img" />
                 </div>
-                <span class="armory-price-tag">299 Coins</span>
+                <div class="gift-info-col">
+                  <div class="gift-top-row">
+                    <span class="gift-item-name">Corgi</span>
+                    <span class="armory-price-tag">299 Coins</span>
+                  </div>
+                  <span class="gift-skill-tag" style="color:#d97706;">Flame Breath</span>
+                </div>
               </div>
               <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);">
                 <svg viewBox="0 0 120 70">
@@ -1188,20 +1210,20 @@
             <!-- 8. Follow Stream: 4x Homing Rockets (Free) -->
             <div class="armory-item red border-follow">
               <div class="armory-item-head">
-                <div class="armory-head-left">
-                  <!-- TIKTOK FOLLOW BADGE -->
-                  <div class="gift-3d-avatar" style="background: linear-gradient(135deg, #00f2fe 0%, #fe2c55 100%);">
-                    <svg viewBox="0 0 40 40">
-                      <!-- TikTok Follow Plus Sign -->
-                      <path d="M20 10 L20 30 M10 20 L30 20" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-                    </svg>
-                  </div>
-                  <div class="gift-title-group">
-                    <span class="gift-item-name">Follow</span>
-                    <span class="gift-skill-tag" style="color:#e11d48;">4x Rockets</span>
-                  </div>
+                <!-- TIKTOK FOLLOW BADGE (60px) -->
+                <div class="gift-3d-avatar" style="background: linear-gradient(135deg, #00f2fe 0%, #fe2c55 100%);">
+                  <svg viewBox="0 0 40 40">
+                    <!-- TikTok Follow Plus Sign -->
+                    <path d="M20 10 L20 30 M10 20 L30 20" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+                  </svg>
                 </div>
-                <span class="armory-price-tag free">Free Action</span>
+                <div class="gift-info-col">
+                  <div class="gift-top-row">
+                    <span class="gift-item-name">Follow</span>
+                    <span class="armory-price-tag free">Free</span>
+                  </div>
+                  <span class="gift-skill-tag" style="color:#e11d48;">4x Rockets</span>
+                </div>
               </div>
               <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);">
                 <svg viewBox="0 0 120 70">

@@ -131,6 +131,13 @@ class TikTokConnector {
       this.onBroadcast(TikTokEventFactory.createShareEvent(userDTO));
     });
 
+    conn.on('follow', (data) => {
+      if (this.currentConnection !== conn) return;
+      const userDTO = UserDTO.fromTikTokUser(data.user, 'follower');
+      console.log(`[Follow] @${userDTO.id} (${userDTO.name}) followed the live stream`);
+      this.onBroadcast(TikTokEventFactory.createFollowEvent(userDTO));
+    });
+
     conn.on('disconnected', () => {
       if (this.currentConnection !== conn) return;
       this.isConnected = false;

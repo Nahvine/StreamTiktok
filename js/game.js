@@ -513,6 +513,8 @@ class TikTokWarfareGame {
       this.handleUserGift(unit, data);
     } else if (data.type === "share") {
       this.triggerTeamShare(unit.team, unit);
+    } else if (data.type === "follow") {
+      this.triggerRocketBarrageFromUnit(unit, "Follow Stream");
     }
   }
 

@@ -70,18 +70,17 @@ Khi tướng đạt **Cấp 3 trở lên**, khán giả bình luận số hoặc
 
 Khán giả gửi quà tặng TikTok để tung các kỹ năng xoay chuyển cục diện:
 
-| Quà Tặng | Phân Hạng | Tác Dụng Chiến Lược |
+| Quà Tặng / Tương Tác | Chi Phí / Điều Kiện | Tác Dụng Chiến Lược |
 | :--- | :---: | :--- |
-| 🌹 **Rose (Hoa Hồng - 1 Xu)** | **Tier D** | **Tháp Pháo Phòng Thủ (Rose Turret)**: Triệu hồi tháp 2 nòng tự động khóa bắn mục tiêu trong 6.5s (48 DMG/viên). |
-| 🛰️ **Donut (30 Xu / 100 Likes)** | **Tier D** | **Donut Orbital Pulse**: Cột laser vệ tinh quét thẳng, nén áp suất ánh sáng gây 650 Flat DMG. |
-| 🧴 **Perfume (Nước Hoa - 20 Xu)** | **Tier C** | **Bầy Bay Quấy Rối (Flying Swarm)**: Thả đàn dơi/ong 16 con lượn sóng bu cắn rỉa và dọn dẹp quái vật. |
-| 🫶 **Hand Heart (100 Xu)** | **Tier B** | **Quân Đoàn Tinh Nhuệ (Clone Army)**: Triệu hồi 8 lính phân thân với 3 binh chủng (Chỉ huy cờ hiệu, Tay giáo, Thiết giáp) lao vào giáp lá cà. |
-| 🕶️ **Sunglasses (199 Xu)** | **Tier B** | **Sóng Xung Kích Đập Đất (Ground Slam)**: Nhún nhảy lên cao tụ khí rồi nện sập đất chớp bụi vương miện 14 gai, hất tung và gây choáng kẻ địch. |
-| 🐶 **Corgi (299 Xu)** | **Tier B** | **Phun Lửa + Vũng Cháy (Flame Breath)**: Khè luồng lửa hình nón 540px gây choáng nhẹ, để lại các vũng cháy thiêu đốt DoT tồn tại 3.5 giây trên sân. |
-| 🚀 **Rose Missile Barrage** | **Tier A** | **Mưa Tên Lửa Tầm Nhiệt**: Phóng loạt 4 tên lửa tầm nhiệt bám đuổi mục tiêu và phát nổ diện rộng. |
-| 💣 **Money Gun (Share Live)** | **Tier A+** | **Bom Chùm Trải Thảm (Cluster Bomb)**: Rải 5 quả bom nổ liên hoàn tạo vùng hủy diệt. |
-| 📿 **Team Bracelet (Vòng Tay)** | **Tier S** | **Crescent Blade Wave**: Chém ra nhát kiếm khí trăng khuyết sải cánh 300px quét sạch toàn bộ chiến tuyến. |
-| 👑 **TikTok Universe** | **Tier S+** | **Siêu Nuke Tận Thế (Mega Nuke)**: Quả cầu nhiệt hạch hủy diệt toàn bộ lực lượng đối phương. |
+| 🌹 **Rose (Hoa Hồng)** | **1 Xu** | **Tháp Pháo Phòng Thủ (Rose Turret)**: Triệu hồi tháp 2 nòng tự động khóa bắn mục tiêu trong 6.5s (48 DMG/viên). |
+| 📿 **Team Bracelet (Vòng Tay)** | **10 Xu** | **Crescent Blade Wave**: Chém ra nhát kiếm khí trăng khuyết sải cánh 300px quét sạch toàn bộ chiến tuyến. |
+| 🧴 **Perfume (Nước Hoa)** | **20 Xu** | **Bầy Bay Quấy Rối (Flying Swarm)**: Thả đàn 16 phi cơ/dơi bu cắn rỉa và dọn dẹp đối thủ trong 30s. |
+| 🛰️ **Donut (Bánh Rán)** | **30 Xu / 100 Likes** | **Donut Orbital Laser**: Cột laser vệ tinh quét thẳng, nén áp suất ánh sáng gây 650 Flat DMG. |
+| 🫶 **Hand Heart (Tim Tay)** | **100 Xu** | **Quân Đoàn Tinh Nhuệ (Clone Army)**: Triệu hồi 8 lính phân thân thiết giáp lao vào giáp lá cà trong 60s. |
+| 🕶️ **Sunglasses (Kính Râm)** | **199 Xu** | **Sóng Xung Kích Đập Đất (Ground Slam)**: Nhún tụ khí nện sập đất chớp bụi vương miện 14 gai, hất tung & gây choáng 1.2s. |
+| 🐶 **Corgi (Chó Corgi)** | **299 Xu** | **Phun Lửa + Vũng Cháy (Flame Breath)**: Khè luồng lửa hình nón 540px, để lại vũng cháy thiêu đốt DoT tồn tại 3.5s. |
+| 🚀 **Follow Stream** | **Miễn phí (Follow)** | **Mưa Tên Lửa Tầm Nhiệt (4x Rockets)**: Phóng loạt 4 tên lửa tầm nhiệt bám đuổi mục tiêu càn quét địch. |
+| 💣 **Share Live** | **Miễn phí (Share)** | **Bom Chùm Rải Thảm (Money Gun)**: Rải 5 quả bom nổ liên hoàn tạo vùng hủy diệt. |
 
 ---
 

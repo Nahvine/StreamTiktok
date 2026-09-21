@@ -128,15 +128,7 @@
       display: flex; flex-direction: column; background: var(--bg-canvas);
     }
 
-    /* ==========================================================================
-       SECTION 1: TOP BANNER (1080 x 420px) — 3 ACTION PREVIEWS
-       ========================================================================== */
-    .banner-top-wrapper {
-      width: 1080px; height: 420px; position: relative;
-      background: var(--bg-canvas); border-bottom: 2px solid var(--border-card);
-      display: flex; flex-direction: column; padding: 20px 36px; flex-shrink: 0;
-    }
-
+    /* Grid Texture */
     .banner-top-wrapper::before, .gameplay-stage-area::before, .banner-bottom-wrapper::before {
       content: ''; position: absolute; inset: 0;
       background-image: 
@@ -145,10 +137,20 @@
       background-size: 32px 32px; pointer-events: none;
     }
 
+    /* ==========================================================================
+       SECTION 1: TOP BANNER (1080 x 420px) — 3 ACTION PREVIEW CARDS
+       ========================================================================== */
+    .banner-top-wrapper {
+      width: 1080px; height: 420px; position: relative;
+      background: var(--bg-canvas); border-bottom: 2px solid var(--border-card);
+      display: flex; flex-direction: column; padding: 18px 32px; flex-shrink: 0;
+      justify-content: space-between;
+    }
+
     /* Header Row */
     .top-match-header {
       display: flex; justify-content: space-between; align-items: center;
-      position: relative; z-index: 2; margin-bottom: 14px;
+      position: relative; z-index: 2;
     }
 
     .faction-pill {
@@ -173,62 +175,61 @@
 
     .brand-title-box {
       background: #ffffff; border: 1px solid var(--border-card);
-      border-radius: var(--radius-md); padding: 8px 30px; text-align: center;
+      border-radius: var(--radius-md); padding: 6px 28px; text-align: center;
       box-shadow: var(--shadow-sm);
     }
-    .brand-mode-pill { font-size: 0.68rem; font-weight: 800; color: var(--amber-primary); text-transform: uppercase; letter-spacing: 0.6px; }
-    .brand-title { font-size: 1.65rem; font-weight: 900; color: var(--text-main); text-transform: uppercase; line-height: 1.1; }
-    .brand-subtitle { font-size: 0.74rem; font-weight: 700; color: var(--blue-primary); text-transform: uppercase; }
+    .brand-mode-pill { font-size: 0.65rem; font-weight: 800; color: var(--amber-primary); text-transform: uppercase; letter-spacing: 0.6px; }
+    .brand-title { font-size: 1.55rem; font-weight: 900; color: var(--text-main); text-transform: uppercase; line-height: 1.1; }
+    .brand-subtitle { font-size: 0.72rem; font-weight: 700; color: var(--blue-primary); text-transform: uppercase; }
 
     /* 3 Action Cards with Visual Illustrations */
     .steps-container {
       display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 14px; position: relative; z-index: 2; flex: 1;
+      gap: 14px; position: relative; z-index: 2; height: 275px;
     }
 
     .step-card {
       background: #ffffff; border: 1px solid var(--border-card);
       border-radius: var(--radius-lg); padding: 12px 14px;
       display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-sm); position: relative;
     }
-    .step-card.border-blue { border-top: 3.5px solid var(--blue-primary); }
-    .step-card.border-purple { border-top: 3.5px solid var(--purple-primary); }
-    .step-card.border-emerald { border-top: 3.5px solid var(--emerald-primary); }
+    .step-card.border-blue { border-top: 4px solid var(--blue-primary); }
+    .step-card.border-purple { border-top: 4px solid var(--purple-primary); }
+    .step-card.border-emerald { border-top: 4px solid var(--emerald-primary); }
 
-    .step-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .step-header { display: flex; align-items: center; gap: 8px; }
     .step-digit-badge {
       width: 26px; height: 26px; border-radius: var(--radius-sm);
       display: flex; align-items: center; justify-content: center;
-      font-family: var(--font-mono); font-size: 0.76rem; font-weight: 800;
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800;
     }
     .border-blue .step-digit-badge { background: var(--blue-bg); color: var(--blue-primary); }
     .border-purple .step-digit-badge { background: var(--purple-bg); color: var(--purple-primary); }
     .border-emerald .step-digit-badge { background: var(--emerald-bg); color: var(--emerald-primary); }
 
-    .step-title-block h4 { font-size: 0.85rem; font-weight: 800; color: var(--text-main); line-height: 1.2; }
-    .step-title-block span { font-size: 0.66rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .step-title-block h4 { font-size: 0.88rem; font-weight: 800; color: var(--text-main); line-height: 1.2; text-transform: uppercase; }
+    .step-title-block span { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
 
     /* Step Visual Art Box */
     .step-visual-art {
-      width: 100%; height: 64px; border-radius: var(--radius-sm);
+      width: 100%; height: 145px; border-radius: var(--radius-md);
       background: var(--card-sub); border: 1px solid var(--border-card);
       display: flex; align-items: center; justify-content: center;
-      margin: 4px 0 6px 0; overflow: hidden;
+      overflow: hidden; position: relative;
     }
     .step-visual-art svg { width: 100%; height: 100%; }
 
-    .step-body p { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.3; margin-bottom: 4px; }
     .step-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 7px; border-radius: var(--radius-full);
-      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: var(--radius-full);
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+      width: 100%; justify-content: center; text-align: center;
     }
     .step-badge.blue { background: var(--blue-bg); color: var(--blue-primary); border: 1px solid var(--blue-border); }
     .step-badge.purple { background: var(--purple-bg); color: var(--purple-primary); border: 1px solid var(--purple-border); }
     .step-badge.emerald { background: var(--emerald-bg); color: var(--emerald-primary); border: 1px solid var(--emerald-border); }
 
-    /* Vector SVG Icons */
     .svg-icon {
       width: 16px; height: 16px; display: inline-block; vertical-align: middle;
     }
@@ -260,46 +261,52 @@
     .banner-bottom-wrapper {
       width: 1080px; height: 640px; position: relative;
       background: var(--bg-canvas); display: flex; flex-direction: column;
-      padding: 18px 36px 22px 36px; flex-shrink: 0;
+      padding: 16px 32px; flex-shrink: 0;
     }
 
     .bottom-columns-grid {
-      display: grid; grid-template-columns: 380px 1fr;
-      gap: 16px; position: relative; z-index: 2; flex: 1;
+      display: grid; grid-template-columns: 370px 1fr;
+      gap: 16px; position: relative; z-index: 2; flex: 1; height: 100%;
     }
 
     .panel-card {
       background: var(--card-bg); border: 1px solid var(--border-card);
-      border-radius: var(--radius-lg); padding: 14px 16px;
-      display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow-sm);
+      border-radius: var(--radius-lg); padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 7px; box-shadow: var(--shadow-sm);
     }
 
     .panel-headline {
       display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.06); padding-bottom: 6px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06); padding-bottom: 5px;
     }
-    .panel-headline-title { font-size: 0.9rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.4px; }
+    .panel-headline-title { font-size: 0.86rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.4px; }
     .panel-headline-badge {
-      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700;
+      font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700;
       padding: 2px 8px; border-radius: var(--radius-full); text-transform: uppercase;
     }
     .panel-headline-badge.blue { background: var(--blue-bg); color: var(--blue-primary); border: 1px solid var(--blue-border); }
     .panel-headline-badge.amber { background: var(--amber-bg); color: var(--amber-primary); border: 1px solid var(--amber-border); }
 
     /* Left Action Boxes */
-    .actions-list { display: flex; flex-direction: column; gap: 6px; }
+    .actions-list { display: flex; flex-direction: column; gap: 5px; }
     .action-box {
       background: #ffffff; border: 1px solid var(--border-card);
-      border-radius: var(--radius-md); padding: 7px 10px;
+      border-radius: var(--radius-md); padding: 6px 10px;
       display: flex; align-items: center; justify-content: space-between;
       box-shadow: var(--shadow-sm);
     }
-    .action-title { font-size: 0.78rem; font-weight: 800; color: var(--text-main); }
-    .action-desc { font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; margin-top: 1px; }
+    .action-box-left { display: flex; align-items: center; gap: 8px; }
+    .action-icon-circle {
+      width: 26px; height: 26px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .action-title { font-size: 0.78rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+    .action-desc { font-size: 0.68rem; color: var(--text-secondary); font-weight: 600; margin-top: 1px; }
     .action-desc b { color: var(--blue-primary); }
 
     .kbd-chip {
-      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700;
       background: #f1f5f9; color: var(--text-main); padding: 2px 6px;
       border-radius: 4px; border: 1px solid #cbd5e1;
     }
@@ -308,46 +315,49 @@
     .progression-roadmap {
       background: #ffffff; border: 1px solid var(--border-card);
       border-radius: var(--radius-md); padding: 8px 10px;
-      display: flex; flex-direction: column; gap: 5px; box-shadow: var(--shadow-sm);
-      margin-top: 2px;
+      display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow-sm);
+      margin-top: 1px;
     }
-    .roadmap-title { font-size: 0.74rem; font-weight: 800; color: var(--text-main); display: flex; justify-content: space-between; text-transform: uppercase; }
+    .roadmap-title { font-size: 0.72rem; font-weight: 800; color: var(--text-main); display: flex; justify-content: space-between; text-transform: uppercase; }
     .roadmap-grid {
       display: grid; grid-template-columns: 1fr 1fr;
-      gap: 4px 8px; font-size: 0.66rem; color: var(--text-secondary); font-weight: 600;
+      gap: 3px 6px; font-size: 0.65rem; color: var(--text-secondary); font-weight: 600;
     }
-    .roadmap-item { display: flex; align-items: center; gap: 5px; }
+    .roadmap-item { display: flex; align-items: center; gap: 4px; }
     .roadmap-lvl {
       font-family: var(--font-mono); font-weight: 800; color: var(--blue-primary);
-      background: var(--blue-bg); padding: 1px 4px; border-radius: 4px; font-size: 0.64rem;
+      background: var(--blue-bg); padding: 1px 4px; border-radius: 4px; font-size: 0.62rem;
     }
 
     /* 8 Tactical Armory Cards with Visual Artwork */
     .armory-cards-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr);
-      gap: 8px; flex: 1;
+      gap: 8px; flex: 1; height: 100%;
     }
 
     .armory-item {
       background: #ffffff; border: 1px solid var(--border-card);
-      border-radius: var(--radius-md); padding: 7px;
+      border-radius: var(--radius-md); padding: 6px 7px;
       display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: var(--shadow-sm); text-align: left;
+      box-shadow: var(--shadow-sm); text-align: left; position: relative;
     }
 
     .armory-item-head {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;
     }
-    .armory-item-name-group { display: flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 800; color: var(--text-main); }
+    .armory-item-name-group { display: flex; align-items: center; gap: 4px; font-size: 0.76rem; font-weight: 800; color: var(--text-main); }
     .armory-price-tag {
-      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 800;
+      font-family: var(--font-mono); font-size: 0.65rem; font-weight: 800;
       background: var(--amber-bg); color: var(--amber-primary);
       padding: 1px 6px; border-radius: var(--radius-full); border: 1px solid var(--amber-border);
+    }
+    .armory-price-tag.free {
+      background: var(--emerald-bg); color: var(--emerald-primary); border-color: var(--emerald-border);
     }
 
     /* Weapon Illustration Visual Box */
     .weapon-illustration-box {
-      width: 100%; height: 60px; border-radius: 6px;
+      width: 100%; height: 74px; border-radius: 6px;
       background: #f8fafc; border: 1px solid #e2e8f0;
       display: flex; align-items: center; justify-content: center;
       margin-bottom: 3px; overflow: hidden; position: relative;
@@ -358,6 +368,7 @@
     .armory-item.purple .armory-skill-title { color: var(--purple-primary); }
     .armory-item.amber .armory-skill-title { color: var(--amber-primary); }
     .armory-item.red .armory-skill-title { color: var(--red-primary); }
+    .armory-item.emerald .armory-skill-title { color: var(--emerald-primary); }
 
     .armory-desc { font-size: 0.62rem; color: var(--text-muted); font-weight: 500; line-height: 1.15; margin-top: 1px; }
 
@@ -384,7 +395,7 @@
       </div>
       <div class="studio-brand-text">
         <h1>TikTok Live Warfare — Banners & Rules Studio</h1>
-        <p>WinUI 3 Light Mode • Clean Vector Icons & Action Preview Artwork</p>
+        <p>WinUI 3 Light Mode • Ultra-Minimal Text & Direct Visual Artwork</p>
       </div>
     </div>
 
@@ -402,7 +413,9 @@
     <div class="phone-viewport-container" id="fullPreviewContainer">
       <div class="canvas-scaler" id="fullStreamOverlay">
         
-        <!-- TOP BANNER (1080 x 420px) -->
+        <!-- ==========================================================================
+             TOP BANNER (1080 x 420px) — 3 ACTION PREVIEW CARDS
+             ========================================================================== -->
         <section class="banner-top-wrapper" id="topBannerElement">
           
           <!-- Header Faction & Brand Row -->
@@ -418,7 +431,7 @@
             <div class="brand-title-box">
               <div class="brand-mode-pill">2-TEAM FACTION BATTLE</div>
               <h2 class="brand-title">TIKTOK LIVE WARFARE</h2>
-              <div class="brand-subtitle">Real-Time Interactive Showdown</div>
+              <div class="brand-subtitle">Interactive Real-Time Showdown</div>
             </div>
 
             <div class="faction-pill red">
@@ -432,115 +445,209 @@
 
           <!-- 3 Steps Grid with Action Illustrations -->
           <div class="steps-container">
-            <!-- Step 1: Tap to Spawn & Shoot -->
+            
+            <!-- Step 1: Tap to Shoot Bullet & Like Combo Laser -->
             <div class="step-card border-blue">
               <div class="step-header">
                 <div class="step-digit-badge">01</div>
                 <div class="step-title-block">
-                  <h4>TAP SCREEN TO ATTACK</h4>
-                  <span>Instant Spawn & Fire</span>
+                  <h4>TAP SCREEN</h4>
+                  <span>Instant Fire</span>
                 </div>
               </div>
-              <!-- Visual Art: Mecha Cannon Firing Laser with Heart Indicator -->
+              
+              <!-- Visual Art: Finger Tap Ripple + Cannon Blasting Lasers & Hearts -->
               <div class="step-visual-art" style="background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);">
-                <svg viewBox="0 0 140 60">
-                  <!-- Mecha Unit -->
-                  <circle cx="35" cy="30" r="14" fill="#0284c7"/>
-                  <circle cx="35" cy="30" r="7" fill="#ffffff"/>
-                  <rect x="44" y="27" width="16" height="6" rx="2" fill="#0369a1"/>
-                  <!-- Bullet Laser Pulse -->
-                  <line x1="68" y1="30" x2="88" y2="30" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
-                  <line x1="98" y1="30" x2="114" y2="30" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
-                  <!-- Modern Heart Vector Tag -->
-                  <g transform="translate(112, 16)">
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e11d48" transform="scale(0.8)"/>
+                <svg viewBox="0 0 280 140">
+                  <!-- Touch Phone Mockup & Ripples -->
+                  <g transform="translate(15, 20)">
+                    <rect x="0" y="0" width="55" height="95" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+                    <rect x="5" y="8" width="45" height="75" rx="6" fill="#e0f2fe"/>
+                    <!-- Screen Touch Ripple Rings -->
+                    <circle cx="28" cy="45" r="8" fill="none" stroke="#0284c7" stroke-width="2" opacity="0.9"/>
+                    <circle cx="28" cy="45" r="16" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.6"/>
+                    <circle cx="28" cy="45" r="24" fill="none" stroke="#7dd3fc" stroke-width="1" opacity="0.3"/>
+                    <!-- Finger Touching Icon -->
+                    <path d="M28 45 L36 68 L30 72 L24 55 Z" fill="#0284c7" opacity="0.85"/>
+                    <circle cx="28" cy="45" r="4" fill="#0284c7"/>
+                  </g>
+
+                  <!-- Firing Cannon Mecha -->
+                  <g transform="translate(100, 48)">
+                    <!-- Tank Chassis -->
+                    <circle cx="25" cy="25" r="22" fill="#0284c7" stroke="#0369a1" stroke-width="2.5"/>
+                    <circle cx="25" cy="25" r="10" fill="#ffffff"/>
+                    <!-- Turret Barrel -->
+                    <rect x="38" y="20" width="22" height="10" rx="3" fill="#0369a1"/>
+                    <!-- Muzzle Flash Burst -->
+                    <polygon points="62,25 72,16 68,25 78,25 68,28 72,36" fill="#38bdf8"/>
+                  </g>
+
+                  <!-- High Velocity Bullets with Speed Trails -->
+                  <g transform="translate(180, 52)">
+                    <line x1="0" y1="21" x2="30" y2="21" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
+                    <line x1="12" y1="21" x2="36" y2="21" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Floating Heart from Likes -->
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e11d48" transform="translate(45, -18) scale(0.9)"/>
+                  </g>
+
+                  <!-- Laser Combo Callout Badge -->
+                  <g transform="translate(185, 95)">
+                    <rect x="0" y="0" width="85" height="20" rx="10" fill="#0284c7"/>
+                    <text x="42" y="14" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">100x = LASER</text>
                   </g>
                 </svg>
               </div>
-              <div class="step-body">
-                <p>Tap your screen to deploy your Mecha and fire bullets!</p>
-                <div class="step-badge blue">
-                  <svg class="svg-icon" viewBox="0 0 24 24" fill="#e11d48"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                  1 Tap = 1 Bullet • 100 Taps = Laser
-                </div>
+
+              <div class="step-badge blue">
+                1 Tap = 1 Bullet • 100 Likes = Laser
               </div>
             </div>
 
-            <!-- Step 2: Comment to Control -->
+            <!-- Step 2: Comment to Steer & Move Mecha -->
             <div class="step-card border-purple">
               <div class="step-header">
                 <div class="step-digit-badge">02</div>
                 <div class="step-title-block">
-                  <h4>COMMENT TO CONTROL</h4>
-                  <span>Direction & Shield</span>
+                  <h4>COMMENT TO MOVE</h4>
+                  <span>Steer & Dash</span>
                 </div>
               </div>
-              <!-- Visual Art: D-Pad Direction Arrows & Shield Aura -->
-              <div class="step-visual-art" style="background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%);">
-                <svg viewBox="0 0 140 60">
-                  <!-- D-Pad Direction Indicator -->
-                  <rect x="25" y="10" width="18" height="14" rx="3" fill="#7c3aed"/>
-                  <text x="34" y="20" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle">UP</text>
-                  
-                  <rect x="8" y="26" width="18" height="14" rx="3" fill="#7c3aed"/>
-                  <text x="17" y="36" fill="#fff" font-size="7" font-weight="bold" text-anchor="middle">LEFT</text>
-                  
-                  <rect x="42" y="26" width="18" height="14" rx="3" fill="#7c3aed"/>
-                  <text x="51" y="36" fill="#fff" font-size="7" font-weight="bold" text-anchor="middle">RGHT</text>
-                  
-                  <rect x="25" y="42" width="18" height="14" rx="3" fill="#7c3aed"/>
-                  <text x="34" y="52" fill="#fff" font-size="7" font-weight="bold" text-anchor="middle">DWN</text>
 
-                  <!-- Aegis Shield Icon Vector -->
-                  <g transform="translate(90, 12)">
-                    <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" fill="#0284c7" stroke="#38bdf8" stroke-width="2" transform="scale(1.4)"/>
-                    <text x="16" y="22" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle">+1200</text>
+              <!-- Visual Art: Sleek 4-Way D-Pad + Mecha Dashing with Direction Arrows -->
+              <div class="step-visual-art" style="background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%);">
+                <svg viewBox="0 0 280 140">
+                  <!-- Circular Sleek D-Pad Controller -->
+                  <g transform="translate(25, 20)">
+                    <circle cx="48" cy="48" r="46" fill="#ffffff" stroke="#c084fc" stroke-width="2"/>
+                    <circle cx="48" cy="48" r="14" fill="#f3e8ff"/>
+                    
+                    <!-- UP Button -->
+                    <rect x="36" y="8" width="24" height="22" rx="5" fill="#7c3aed"/>
+                    <path d="M48 13 L42 22 L54 22 Z" fill="#ffffff"/>
+                    
+                    <!-- DOWN Button -->
+                    <rect x="36" y="66" width="24" height="22" rx="5" fill="#7c3aed"/>
+                    <path d="M48 83 L42 74 L54 74 Z" fill="#ffffff"/>
+
+                    <!-- LEFT Button -->
+                    <rect x="8" y="36" width="22" height="24" rx="5" fill="#7c3aed"/>
+                    <path d="M13 48 L22 42 L22 54 Z" fill="#ffffff"/>
+
+                    <!-- RIGHT Button -->
+                    <rect x="66" y="36" width="22" height="24" rx="5" fill="#7c3aed"/>
+                    <path d="M83 48 L74 42 L74 54 Z" fill="#ffffff"/>
+                  </g>
+
+                  <!-- Dynamic Trajectory & Mecha Tank Moving -->
+                  <g transform="translate(145, 25)">
+                    <!-- Motion / Dash Trail Lines -->
+                    <path d="M10 80 Q 40 80 55 45" fill="none" stroke="#c084fc" stroke-width="3" stroke-dasharray="4,4"/>
+                    <path d="M20 90 Q 50 90 65 55" fill="none" stroke="#e9d5ff" stroke-width="2" stroke-dasharray="3,3"/>
+                    
+                    <!-- Mecha Tank -->
+                    <g transform="translate(50, 20)">
+                      <circle cx="24" cy="24" r="20" fill="#7c3aed" stroke="#5b21b6" stroke-width="2.5"/>
+                      <circle cx="24" cy="24" r="9" fill="#ffffff"/>
+                      <rect x="36" y="19" width="18" height="10" rx="3" fill="#5b21b6"/>
+                    </g>
+
+                    <!-- Chat Bubble "up" / "right" -->
+                    <g transform="translate(0, 0)">
+                      <rect x="0" y="0" width="70" height="24" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+                      <polygon points="20,24 26,30 28,24" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+                      <polygon points="19,23 27,29 27,23" fill="#ffffff"/>
+                      <text x="35" y="16" fill="#7c3aed" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800" text-anchor="middle">💬 "up"</text>
+                    </g>
                   </g>
                 </svg>
               </div>
-              <div class="step-body">
-                <p>Comment <span class="kbd-chip">up</span> <span class="kbd-chip">down</span> <span class="kbd-chip">left</span> <span class="kbd-chip">right</span> to move.</p>
-                <div class="step-badge purple">Type "shield" (100 msgs = Team Shield)</div>
+
+              <div class="step-badge purple">
+                Comment: up / down / left / right
               </div>
             </div>
 
-            <!-- Step 3: Share Live Stream -->
+            <!-- Step 3: Follow & Share Live Stream (Free Super Artillery) -->
             <div class="step-card border-emerald">
               <div class="step-header">
                 <div class="step-digit-badge">03</div>
                 <div class="step-title-block">
-                  <h4>SHARE LIVE STREAM</h4>
-                  <span>Cluster Bomb Strike</span>
+                  <h4>FOLLOW & SHARE</h4>
+                  <span>Free Super Strikes</span>
                 </div>
               </div>
-              <!-- Visual Art: Money Gun Cluster Bomb Salvo -->
+
+              <!-- Visual Art: Split View Follow Rockets + Share Cluster Bombs -->
               <div class="step-visual-art" style="background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);">
-                <svg viewBox="0 0 140 60">
-                  <!-- 5 Cluster Bombs in flight -->
-                  <g fill="#059669">
-                    <circle cx="25" cy="22" r="7"/>
-                    <circle cx="50" cy="14" r="8"/>
-                    <circle cx="75" cy="26" r="7"/>
-                    <circle cx="100" cy="16" r="8"/>
-                    <circle cx="120" cy="28" r="6"/>
+                <svg viewBox="0 0 280 140">
+                  <!-- Divider Line -->
+                  <line x1="140" y1="12" x2="140" y2="128" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+                  <!-- LEFT SIDE: FOLLOW ➔ 4x HOMING ROCKETS -->
+                  <g transform="translate(10, 15)">
+                    <!-- Follow Badge -->
+                    <rect x="5" y="0" width="80" height="22" rx="11" fill="#e11d48"/>
+                    <text x="45" y="15" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800" text-anchor="middle">➕ FOLLOW</text>
+                    
+                    <!-- 4 Ascending Rockets with Exhaust Plumes -->
+                    <!-- Rocket 1 -->
+                    <g transform="translate(15, 80) rotate(-40)">
+                      <path d="M0 0 L18 0 L24 5 L18 10 L0 10 Z" fill="#e11d48"/>
+                      <polygon points="-8,2 0,5 -8,8" fill="#f59e0b"/>
+                    </g>
+                    <!-- Rocket 2 -->
+                    <g transform="translate(45, 95) rotate(-55)">
+                      <path d="M0 0 L18 0 L24 5 L18 10 L0 10 Z" fill="#e11d48"/>
+                      <polygon points="-8,2 0,5 -8,8" fill="#f59e0b"/>
+                    </g>
+                    <!-- Rocket 3 -->
+                    <g transform="translate(75, 75) rotate(-35)">
+                      <path d="M0 0 L18 0 L24 5 L18 10 L0 10 Z" fill="#e11d48"/>
+                      <polygon points="-8,2 0,5 -8,8" fill="#f59e0b"/>
+                    </g>
+                    
+                    <text x="60" y="112" fill="#be123c" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">4x ROCKETS</text>
                   </g>
-                  <!-- Bomb Fuses and Blasts -->
-                  <circle cx="50" cy="14" r="3" fill="#fbbf24"/>
-                  <circle cx="100" cy="16" r="3" fill="#fbbf24"/>
-                  <path d="M40 48 Q70 38 100 48" stroke="#059669" stroke-width="2" stroke-dasharray="3,3" fill="none"/>
-                  <text x="70" y="52" fill="#047857" font-size="9" font-weight="bold" text-anchor="middle">5x BOMB SALVO</text>
+
+                  <!-- RIGHT SIDE: SHARE ➔ 5x CLUSTER BOMBS -->
+                  <g transform="translate(150, 15)">
+                    <!-- Share Badge -->
+                    <rect x="20" y="0" width="75" height="22" rx="11" fill="#059669"/>
+                    <text x="57" y="15" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800" text-anchor="middle">↗ SHARE</text>
+                    
+                    <!-- Falling Bombs & Explosions -->
+                    <!-- Bomb 1 -->
+                    <circle cx="35" cy="45" r="7" fill="#059669"/>
+                    <circle cx="35" cy="45" r="3" fill="#34d399"/>
+                    <!-- Bomb 2 -->
+                    <circle cx="65" cy="38" r="8" fill="#047857"/>
+                    <circle cx="65" cy="38" r="3.5" fill="#6ee7b7"/>
+                    <!-- Bomb 3 -->
+                    <circle cx="95" cy="52" r="6.5" fill="#059669"/>
+
+                    <!-- Shockwave Rings -->
+                    <ellipse cx="60" cy="85" rx="32" ry="10" fill="none" stroke="#059669" stroke-width="2" opacity="0.8"/>
+                    <ellipse cx="60" cy="85" rx="46" ry="14" fill="none" stroke="#34d399" stroke-width="1.2" opacity="0.5"/>
+                    <circle cx="60" cy="85" r="6" fill="#f59e0b"/>
+
+                    <text x="60" y="112" fill="#047857" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="800" text-anchor="middle">5x BOMBS</text>
+                  </g>
                 </svg>
               </div>
-              <div class="step-body">
-                <p>Share stream to carpet bomb enemy lane with Money Gun!</p>
-                <div class="step-badge emerald">1 Share = 5 Cluster Bombs Strike</div>
+
+              <div class="step-badge emerald">
+                Follow = 4x Rockets • Share = 5x Bombs
               </div>
             </div>
+
           </div>
 
         </section>
 
-        <!-- MIDDLE GAMEPLAY CANVAS AREA (1080 x 860px) -->
+        <!-- ==========================================================================
+             MIDDLE GAMEPLAY CANVAS AREA (1080 x 860px)
+             ========================================================================== -->
         <section class="gameplay-stage-area">
           <div class="gameplay-placeholder-box">
             <div class="brand-mode-pill" style="margin-bottom: 4px;">LIVE GAMEPLAY VIEWPORT (1080 × 860)</div>
@@ -554,70 +661,106 @@
           </div>
         </section>
 
-        <!-- BOTTOM BANNER (1080 x 640px) -->
+        <!-- ==========================================================================
+             BOTTOM BANNER (1080 x 640px) — ACTIONS & 8 WEAPON ART CARDS
+             ========================================================================== -->
         <section class="banner-bottom-wrapper" id="bottomBannerElement">
           <div class="bottom-columns-grid">
             
             <!-- Left Panel: Real Community Actions & Level Roadmap -->
             <div class="panel-card">
               <div class="panel-headline">
-                <div class="panel-headline-title">VIEWER ACTIONS & CONTROLS</div>
-                <span class="panel-headline-badge blue">Realtime</span>
+                <div class="panel-headline-title">COMMUNITY POWERS</div>
+                <span class="panel-headline-badge blue">Free Actions</span>
               </div>
 
               <div class="actions-list">
-                <!-- 1. Move Control -->
+                <!-- 1. Like / Tap -->
                 <div class="action-box">
-                  <div>
-                    <div class="action-title">Mecha Movement</div>
-                    <div class="action-desc">Comment: <span class="kbd-chip">up</span> <span class="kbd-chip">down</span> <span class="kbd-chip">left</span> <span class="kbd-chip">right</span></div>
+                  <div class="action-box-left">
+                    <div class="action-icon-circle" style="background:var(--blue-bg); color:var(--blue-primary);">
+                      <svg class="svg-icon" viewBox="0 0 24 24" fill="#0284c7"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </div>
+                    <div>
+                      <div class="action-title">Tap Screen / Like</div>
+                      <div class="action-desc">Shoot bullet • <b>100 Likes = Laser</b></div>
+                    </div>
+                  </div>
+                  <span class="kbd-chip" style="background:var(--blue-bg); color:var(--blue-primary); border-color:var(--blue-border);">Tap Fire</span>
+                </div>
+
+                <!-- 2. Move Control -->
+                <div class="action-box">
+                  <div class="action-box-left">
+                    <div class="action-icon-circle" style="background:var(--purple-bg); color:var(--purple-primary);">
+                      <svg class="svg-icon" viewBox="0 0 24 24" fill="#7c3aed"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+                    </div>
+                    <div>
+                      <div class="action-title">Mecha Movement</div>
+                      <div class="action-desc">Comment: <span class="kbd-chip">up</span> <span class="kbd-chip">down</span> <span class="kbd-chip">left</span> <span class="kbd-chip">right</span></div>
+                    </div>
                   </div>
                   <span class="kbd-chip" style="background:var(--purple-bg); color:var(--purple-primary); border-color:var(--purple-border);">Chat Move</span>
                 </div>
 
-                <!-- 2. Team Shield Goal -->
+                <!-- 3. Team Shield Goal -->
                 <div class="action-box">
-                  <div>
-                    <div class="action-title">Team Aegis Shield</div>
-                    <div class="action-desc">100 team comments of <b>"shield"</b> = +1200 HP & Heal</div>
+                  <div class="action-box-left">
+                    <div class="action-icon-circle" style="background:var(--blue-bg); color:var(--blue-primary);">
+                      <svg class="svg-icon" viewBox="0 0 24 24" fill="#0284c7"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+                    </div>
+                    <div>
+                      <div class="action-title">Team Shield Goal</div>
+                      <div class="action-desc">100 team msgs of <b>"shield"</b> = +1200 HP</div>
+                    </div>
                   </div>
                   <span class="kbd-chip" style="background:var(--blue-bg); color:var(--blue-primary); border-color:var(--blue-border);">100 Msgs</span>
                 </div>
 
-                <!-- 3. Share Live -->
+                <!-- 4. Follow Stream -->
                 <div class="action-box">
-                  <div>
-                    <div class="action-title">Share Live Strike</div>
-                    <div class="action-desc">Share stream triggers <b>Money Gun Cluster Bomb</b></div>
+                  <div class="action-box-left">
+                    <div class="action-icon-circle" style="background:var(--red-bg); color:var(--red-primary);">
+                      <svg class="svg-icon" viewBox="0 0 24 24" fill="#e11d48"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    </div>
+                    <div>
+                      <div class="action-title">Follow Live Stream</div>
+                      <div class="action-desc">Instantly launches <b>4x Homing Rockets</b></div>
+                    </div>
                   </div>
-                  <span class="kbd-chip" style="background:var(--emerald-bg); color:var(--emerald-primary); border-color:var(--emerald-border);">5x Bombs</span>
+                  <span class="kbd-chip" style="background:var(--red-bg); color:var(--red-primary); border-color:var(--red-border);">4x Rockets</span>
                 </div>
 
-                <!-- 4. 100 Likes Combo -->
+                <!-- 5. Share Live -->
                 <div class="action-box">
-                  <div>
-                    <div class="action-title">100 Likes Combo</div>
-                    <div class="action-desc">Reach 100 likes to fire <b>Orbital Laser (650 DMG)</b></div>
+                  <div class="action-box-left">
+                    <div class="action-icon-circle" style="background:var(--emerald-bg); color:var(--emerald-primary);">
+                      <svg class="svg-icon" viewBox="0 0 24 24" fill="#059669"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/></svg>
+                    </div>
+                    <div>
+                      <div class="action-title">Share Livestream</div>
+                      <div class="action-desc">Rains <b>Money Gun 5x Cluster Bombs</b></div>
+                    </div>
                   </div>
-                  <span class="kbd-chip" style="background:var(--amber-bg); color:var(--amber-primary); border-color:var(--amber-border);">100 Likes</span>
+                  <span class="kbd-chip" style="background:var(--emerald-bg); color:var(--emerald-primary); border-color:var(--emerald-border);">5x Bombs</span>
                 </div>
               </div>
 
               <!-- Level Roadmap (0 - 100) -->
               <div class="progression-roadmap">
                 <div class="roadmap-title">
-                  <span>LEVEL PROGRESSION & STATS</span>
+                  <span>LEVEL PROGRESSION & UPGRADES</span>
                   <span style="color:var(--amber-primary);">MAX LV.100</span>
                 </div>
                 <div class="roadmap-grid">
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.1</span> Base Cannon (+0%)</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.15</span> +Side Armor (+15% HP)</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.30</span> +Dual Thrusters (+Speed)</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.45</span> +1 Orbiting Drone Bit</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.60</span> +2 Symmetrical Drones</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.75</span> +3 Triangle Drones</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.90</span> +Laser Matrix & Crown</div>
-                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.100</span> +Astral Aura & 4 Drones</div>
+                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.1</span> Rookie (Base)</div>
+                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.15</span> Vanguard (+15% HP)</div>
+                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.30</span> Warrior (+Speed)</div>
+                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.45</span> Commander (+1 Drone)</div>
+                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.60</span> Elite (+2 Drones)</div>
+                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.75</span> Legendary (+3 Drones)</div>
+                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.90</span> Mythic (+Crown Matrix)</div>
+                  <div class="roadmap-item"><span class="roadmap-lvl">Lv.100</span> Transcendent (Apex)</div>
                 </div>
               </div>
             </div>
@@ -625,7 +768,7 @@
             <!-- Right Panel: 8 Tactical Weapons with Rich Visual Artwork -->
             <div class="panel-card">
               <div class="panel-headline">
-                <div class="panel-headline-title">TACTICAL GIFT WEAPONS</div>
+                <div class="panel-headline-title">TACTICAL WEAPONS ARMORY</div>
                 <span class="panel-headline-badge amber">8 Super Skills</span>
               </div>
 
@@ -653,42 +796,34 @@
                   </div>
                   <div>
                     <div class="armory-skill-title" style="color:#e11d48;">Auto Turret</div>
-                    <div class="armory-desc">6.5s dual turret fires 48 DMG/shot</div>
+                    <div class="armory-desc">6.5s rapid dual turret (48 DMG)</div>
                   </div>
                 </div>
 
-                <!-- 2. Donut: Orbital Laser -->
-                <div class="armory-item">
+                <!-- 2. Team Bracelet: Crescent Blade Wave -->
+                <div class="armory-item red">
                   <div class="armory-item-head">
                     <div class="armory-item-name-group">
-                      <svg class="svg-icon" viewBox="0 0 24 24" fill="#0284c7"><circle cx="12" cy="12" r="10" stroke="#0284c7" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="4" fill="#0284c7"/></svg>
-                      <span>Donut</span>
+                      <svg class="svg-icon" viewBox="0 0 24 24" fill="#0284c7"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                      <span>Bracelet</span>
                     </div>
-                    <span class="armory-price-tag">30 Coins</span>
+                    <span class="armory-price-tag">10 Coins</span>
                   </div>
                   <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);">
                     <svg viewBox="0 0 100 60">
-                      <rect x="42" y="0" width="16" height="60" fill="url(#laserGradTop)" opacity="0.85"/>
-                      <line x1="50" y1="0" x2="50" y2="60" stroke="#ffffff" stroke-width="4"/>
-                      <ellipse cx="50" cy="18" rx="22" ry="5" fill="none" stroke="#0284c7" stroke-width="2"/>
-                      <ellipse cx="50" cy="42" rx="26" ry="6" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
-                      <defs>
-                        <linearGradient id="laserGradTop" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stop-color="#0284c7" stop-opacity="0.2"/>
-                          <stop offset="50%" stop-color="#0284c7" stop-opacity="0.9"/>
-                          <stop offset="100%" stop-color="#0284c7" stop-opacity="0.2"/>
-                        </linearGradient>
-                      </defs>
+                      <path d="M78 8 A34 34 0 0 0 78 52 A26 26 0 0 1 78 8 Z" fill="#0284c7"/>
+                      <path d="M62 14 A24 24 0 0 0 62 46 A18 18 0 0 1 62 14 Z" fill="#38bdf8"/>
+                      <line x1="16" y1="30" x2="68" y2="30" stroke="#0284c7" stroke-dasharray="4,4" stroke-width="2.5"/>
                     </svg>
                   </div>
                   <div>
-                    <div class="armory-skill-title" style="color:#0284c7;">Orbital Laser</div>
-                    <div class="armory-desc">Satellite beam sweeps 650 DMG</div>
+                    <div class="armory-skill-title" style="color:#0284c7;">Crescent Wave</div>
+                    <div class="armory-desc">300px sonic blade sweeps field</div>
                   </div>
                 </div>
 
                 <!-- 3. Perfume: Flying Swarms -->
-                <div class="armory-item">
+                <div class="armory-item emerald">
                   <div class="armory-item-head">
                     <div class="armory-item-name-group">
                       <svg class="svg-icon" viewBox="0 0 24 24" fill="#059669"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
@@ -716,7 +851,37 @@
                   </div>
                 </div>
 
-                <!-- 4. Hand Heart: Clone Army -->
+                <!-- 4. Donut: Orbital Laser -->
+                <div class="armory-item">
+                  <div class="armory-item-head">
+                    <div class="armory-item-name-group">
+                      <svg class="svg-icon" viewBox="0 0 24 24" fill="#0284c7"><circle cx="12" cy="12" r="10" stroke="#0284c7" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="4" fill="#0284c7"/></svg>
+                      <span>Donut</span>
+                    </div>
+                    <span class="armory-price-tag">30 Coins</span>
+                  </div>
+                  <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);">
+                    <svg viewBox="0 0 100 60">
+                      <rect x="42" y="0" width="16" height="60" fill="url(#laserGradBottom)" opacity="0.85"/>
+                      <line x1="50" y1="0" x2="50" y2="60" stroke="#ffffff" stroke-width="4"/>
+                      <ellipse cx="50" cy="18" rx="22" ry="5" fill="none" stroke="#0284c7" stroke-width="2"/>
+                      <ellipse cx="50" cy="42" rx="26" ry="6" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+                      <defs>
+                        <linearGradient id="laserGradBottom" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#0284c7" stop-opacity="0.2"/>
+                          <stop offset="50%" stop-color="#0284c7" stop-opacity="0.9"/>
+                          <stop offset="100%" stop-color="#0284c7" stop-opacity="0.2"/>
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="armory-skill-title" style="color:#0284c7;">Orbital Laser</div>
+                    <div class="armory-desc">Satellite ion beam (650 DMG)</div>
+                  </div>
+                </div>
+
+                <!-- 5. Hand Heart: Clone Army -->
                 <div class="armory-item purple">
                   <div class="armory-item-head">
                     <div class="armory-item-name-group">
@@ -740,11 +905,11 @@
                   </div>
                   <div>
                     <div class="armory-skill-title">Clone Army</div>
-                    <div class="armory-desc">8 armored clone soldiers (60s)</div>
+                    <div class="armory-desc">8 armored clone troops (60s)</div>
                   </div>
                 </div>
 
-                <!-- 5. Sunglasses: Ground Slam -->
+                <!-- 6. Sunglasses: Ground Slam -->
                 <div class="armory-item purple">
                   <div class="armory-item-head">
                     <div class="armory-item-name-group">
@@ -765,11 +930,11 @@
                   </div>
                   <div>
                     <div class="armory-skill-title">Ground Slam</div>
-                    <div class="armory-desc">14 stun spikes + 1200ms Stun</div>
+                    <div class="armory-desc">Shockwave spike + 1.2s Stun</div>
                   </div>
                 </div>
 
-                <!-- 6. Corgi: Flame Breath -->
+                <!-- 7. Corgi: Flame Breath -->
                 <div class="armory-item amber">
                   <div class="armory-item-head">
                     <div class="armory-item-name-group">
@@ -780,10 +945,10 @@
                   </div>
                   <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);">
                     <svg viewBox="0 0 100 60">
-                      <path d="M15 30 Q45 10 90 18 Q65 34 90 48 Q45 52 15 30 Z" fill="url(#flameGradBottom)"/>
+                      <path d="M15 30 Q45 10 90 18 Q65 34 90 48 Q45 52 15 30 Z" fill="url(#flameGradBottom2)"/>
                       <circle cx="18" cy="30" r="6" fill="#d97706"/>
                       <defs>
-                        <linearGradient id="flameGradBottom" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <linearGradient id="flameGradBottom2" x1="0%" y1="0%" x2="100%" y2="0%">
                           <stop offset="0%" stop-color="#f59e0b"/>
                           <stop offset="60%" stop-color="#ea580c"/>
                           <stop offset="100%" stop-color="#dc2626" stop-opacity="0.8"/>
@@ -793,48 +958,26 @@
                   </div>
                   <div>
                     <div class="armory-skill-title">Flame Breath</div>
-                    <div class="armory-desc">540px fire cone + burning DoT</div>
+                    <div class="armory-desc">540px fire cone + 3.5s puddle</div>
                   </div>
                 </div>
 
-                <!-- 7. Team Bracelet: Crescent Blade -->
+                <!-- 8. Follow Stream: Missile Barrage -->
                 <div class="armory-item red">
                   <div class="armory-item-head">
                     <div class="armory-item-name-group">
-                      <svg class="svg-icon" viewBox="0 0 24 24" fill="#e11d48"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-                      <span>Bracelet</span>
+                      <svg class="svg-icon" viewBox="0 0 24 24" fill="#e11d48"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                      <span>Follow</span>
                     </div>
-                    <span class="armory-price-tag">Custom</span>
+                    <span class="armory-price-tag free">Free Action</span>
                   </div>
                   <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);">
                     <svg viewBox="0 0 100 60">
-                      <path d="M75 10 A32 32 0 0 0 75 50 A24 24 0 0 1 75 10 Z" fill="#e11d48"/>
-                      <path d="M60 16 A22 22 0 0 0 60 44 A16 16 0 0 1 60 16 Z" fill="#fb7185"/>
-                      <line x1="20" y1="30" x2="68" y2="30" stroke="#e11d48" stroke-dasharray="4,4" stroke-width="2"/>
-                    </svg>
-                  </div>
-                  <div>
-                    <div class="armory-skill-title">Crescent Wave</div>
-                    <div class="armory-desc">300px sonic blade sweeps field</div>
-                  </div>
-                </div>
-
-                <!-- 8. Rocket: Missile Barrage -->
-                <div class="armory-item red">
-                  <div class="armory-item-head">
-                    <div class="armory-item-name-group">
-                      <svg class="svg-icon" viewBox="0 0 24 24" fill="#e11d48"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
-                      <span>Rocket</span>
-                    </div>
-                    <span class="armory-price-tag">Tier S</span>
-                  </div>
-                  <div class="weapon-illustration-box" style="background: linear-gradient(180deg, #fff1f2 0%, #fecdd3 100%);">
-                    <svg viewBox="0 0 100 60">
                       <g fill="#e11d48">
-                        <path d="M25 40 L35 22 L40 25 L30 42 Z"/>
-                        <path d="M42 46 L52 14 L58 18 L48 48 Z"/>
-                        <path d="M62 48 L72 16 L78 20 L68 50 Z"/>
-                        <path d="M78 44 L86 28 L90 30 L82 46 Z"/>
+                        <path d="M25 40 L35 12 L41 16 L31 43 Z"/>
+                        <path d="M45 44 L55 8 L61 12 L51 46 Z"/>
+                        <path d="M65 47 L75 14 L81 18 L71 49 Z"/>
+                        <path d="M80 43 L88 20 L93 23 L85 45 Z"/>
                         <circle cx="27" cy="42" r="3" fill="#f59e0b"/>
                         <circle cx="45" cy="49" r="4" fill="#f59e0b"/>
                         <circle cx="65" cy="51" r="4" fill="#f59e0b"/>
@@ -843,8 +986,8 @@
                     </svg>
                   </div>
                   <div>
-                    <div class="armory-skill-title">Missile Barrage</div>
-                    <div class="armory-desc">4 homing missiles (1200 DMG)</div>
+                    <div class="armory-skill-title">4x Rockets</div>
+                    <div class="armory-desc">Homing missiles barrage (Free)</div>
                   </div>
                 </div>
 
@@ -862,13 +1005,15 @@
       <div style="background:#fff; border:1px solid var(--border-card); border-radius:var(--radius-lg); padding:18px; box-shadow:var(--shadow-sm);">
         <h3 style="font-size:0.95rem; font-weight:800; margin-bottom:8px;">Live Stream Overlay Specs</h3>
         <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.45; margin-bottom:12px;">
-          Clean 9:16 layout without clutter. Top: 1080×420, Middle Game: 1080×860, Bottom: 1080×640.
+          Clean 9:16 layout. Top: 1080×420, Middle Game: 1080×860, Bottom: 1080×640.
         </p>
         <div style="display:flex; flex-direction:column; gap:6px; font-size:0.78rem;">
           <div>• <b>Move:</b> Comment <code>up</code> / <code>down</code> / <code>left</code> / <code>right</code></div>
           <div>• <b>Team Shield:</b> Comment <code>shield</code> (100 team msgs)</div>
+          <div>• <b>Follow:</b> 4x Homing Rockets salvo</div>
           <div>• <b>Share Live:</b> Money Gun 5x Cluster Bombs strike</div>
           <div>• <b>100 Likes:</b> Free Donut Orbital Laser</div>
+          <div>• <b>Team Bracelet (10 Coins):</b> 300px Crescent Blade Wave</div>
         </div>
       </div>
     </aside>

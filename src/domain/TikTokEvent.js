@@ -117,6 +117,17 @@ class TikTokEventFactory {
       }
     };
   }
+
+  static createFollowEvent(userDTO) {
+    return {
+      type: 'follow',
+      user: {
+        id: userDTO.id,
+        name: userDTO.name,
+        avatar: userDTO.avatar
+      }
+    };
+  }
 }
 
 module.exports = {

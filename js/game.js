@@ -20,12 +20,24 @@ class TikTokWarfareGame {
     this.lasers = [];
     this.bombs = [];
     this.nukes = [];
+    this.turrets = []; // Tháp pháo tự hành triển khai (Tier C / Rose)
+    this.crescentWaves = []; // Kiếm khí lưỡi liềm (Team Bracelet)
+    this.swarms = []; // Bầy bay quấy rối & nuốt chửng (Tier B / Finger Heart)
+    this.cloneArmies = []; // Quân đoàn nhân bản Clone (Tier B / Divine Fingers)
+    this.groundSlams = []; // Sóng xung kích đập đất (Tier B / Sunglasses 199 Xu)
+    this.flameBreaths = []; // Phun lửa + vũng cháy (Tier B / Corgi 299 Xu)
     this.shapes = []; // Hình khối farm điểm Diep.io (Yellow Squares, Triangles, Pentagons, Alpha)
     this.shapeIdCounter = 1;
 
     // Bộ nhớ tái sử dụng scratch arrays tránh garbage collection ở 120 FPS
     this.leftUnits = [];
     this.rightUnits = [];
+    this.leftSwarms = [];
+    this.rightSwarms = [];
+    this.leftClones = [];
+    this.rightClones = [];
+    this.sortedUnits = [];
+    this.zSortFrame = 0;
     this.statsDirty = true;
     this.leaderboardDirty = true;
     this.lastDomFlush = 0;
@@ -34,13 +46,18 @@ class TikTokWarfareGame {
     this.userUnits = new Map();
 
     // Bảng vinh danh trực tiếp (Live Leaderboard)
-    this.topLikers = new Map(); // name -> count
+    this.topLikers = new Map(); // global: name -> count
+    this.topLikersTeam1 = new Map(); // Blue team: name -> count
+    this.topLikersTeam2 = new Map(); // Red team: name -> count
     this.topKillers = new Map(); // name -> count
 
     this.scores = {
       team1: { kills: 0, likes: 0, comments: 0, shares: 0, gifts: 0 },
       team2: { kills: 0, likes: 0, comments: 0, shares: 0, gifts: 0 }
     };
+
+    // Đếm chính xác số lần bình luận "shield" theo từng phe (100 lần = Kích hoạt Khiên)
+    this.teamShieldProgress = { LEFT: 0, RIGHT: 0 };
 
     this.unitIdCounter = 1;
     this.isPaused = false;
@@ -61,10 +78,22 @@ class TikTokWarfareGame {
     this.wsConnected = false;
     this.tiktokUser = null;
 
+    // Chế độ chơi: "endless" (Vô tận) hoặc "timed" (Đấu 30 phút)
+    this.gameMode = "endless";
+    this.matchDurationMs = 30 * 60 * 1000; // 30 phút mặc định (1,800,000 ms)
+    this.matchTimeRemaining = this.matchDurationMs;
+    this.isMatchFinished = false;
+    this.restartCountdown = 0;
+
+    // Chế độ Clean Stream Mode (Shift + L)
+    this.cleanStreamMode = false;
+
     this.setupCanvas();
     this.setupEventListeners();
     this.setupWebSocket();
+    this.setupLiveRoomSwitcher();
     this.setupInitialUnits();
+    this.updateMatchHud();
 
     requestAnimationFrame((t) => this.loop(t));
   }
@@ -74,17 +103,26 @@ class TikTokWarfareGame {
     this.bgCtx = this.bgCanvas.getContext("2d");
 
     const resize = () => {
-      this.width = window.innerWidth;
-      this.height = window.innerHeight;
-      this.canvas.width = Math.round(this.width * this.dpr);
-      this.canvas.height = Math.round(this.height * this.dpr);
-      this.canvas.style.width = `${this.width}px`;
-      this.canvas.style.height = `${this.height}px`;
-      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      this.screenWidth = window.innerWidth;
+      this.screenHeight = window.innerHeight;
+      this.mapScale = (this.config && this.config.mapScale) || 1.6;
 
-      // Pre-render nền tĩnh và lưới đấu lên offscreen canvas (Tiết kiệm hàng trăm path draw mỗi frame)
-      this.bgCanvas.width = this.canvas.width;
-      this.bgCanvas.height = this.canvas.height;
+      // Kích thước chiến trường mở rộng 1.6x rộng rãi
+      this.width = Math.round(this.screenWidth * this.mapScale);
+      this.height = Math.round(this.screenHeight * this.mapScale);
+
+      // Độ phân giải hiển thị trên màn hình
+      this.canvas.width = Math.round(this.screenWidth * this.dpr);
+      this.canvas.height = Math.round(this.screenHeight * this.dpr);
+      this.canvas.style.width = `${this.screenWidth}px`;
+      this.canvas.style.height = `${this.screenHeight}px`;
+
+      // Tỷ lệ thu phóng thế giới để vừa vặn khung nhìn
+      this.viewScale = 1 / this.mapScale;
+
+      // Pre-render nền tĩnh và lưới đấu lên offscreen canvas
+      this.bgCanvas.width = Math.round(this.width * this.dpr);
+      this.bgCanvas.height = Math.round(this.height * this.dpr);
       this.bgCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       this.renderStaticBackground();
     };
@@ -92,7 +130,7 @@ class TikTokWarfareGame {
     resize();
   }
 
-  // Vẽ sẵn nền sàn đấu 1 lần duy nhất, tránh tính toán lại radial gradient 120 lần/giây
+  // Pre-render sàn đấu: Phong cách Clean Grid kinh điển (Nền sáng ngọc trai, đường lưới 54px căn chuẩn tâm đối xứng)
   renderStaticBackground() {
     const ctx = this.bgCtx;
     ctx.save();
@@ -101,42 +139,66 @@ class TikTokWarfareGame {
 
     ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
     ctx.lineWidth = 1;
-    const gridSize = 48;
+    const gridSize = 54;
+    const midX = this.width * 0.5;
+    const midY = this.height * 0.5;
 
     ctx.beginPath();
-    for (let x = 0; x <= this.width; x += gridSize) {
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, this.height);
+    // Đường lưới dọc căn chuẩn tâm ra 2 phía (trùng khớp hoàn hảo với vạch chia sân)
+    for (let x = midX; x <= this.width + gridSize; x += gridSize) {
+      ctx.moveTo(Math.round(x) + 0.5, 0);
+      ctx.lineTo(Math.round(x) + 0.5, this.height);
     }
-    for (let y = 0; y <= this.height; y += gridSize) {
-      ctx.moveTo(0, y);
-      ctx.lineTo(this.width, y);
+    for (let x = midX - gridSize; x >= -gridSize; x -= gridSize) {
+      ctx.moveTo(Math.round(x) + 0.5, 0);
+      ctx.lineTo(Math.round(x) + 0.5, this.height);
+    }
+    // Đường lưới ngang căn chuẩn tâm
+    for (let y = midY; y <= this.height + gridSize; y += gridSize) {
+      ctx.moveTo(0, Math.round(y) + 0.5);
+      ctx.lineTo(this.width, Math.round(y) + 0.5);
+    }
+    for (let y = midY - gridSize; y >= -gridSize; y -= gridSize) {
+      ctx.moveTo(0, Math.round(y) + 0.5);
+      ctx.lineTo(this.width, Math.round(y) + 0.5);
     }
     ctx.stroke();
 
-    // Vùng lãnh thổ phe dạng gradient
-    const leftGrad = ctx.createRadialGradient(0, this.height / 2, 0, 0, this.height / 2, this.width * 0.5);
+    // Vùng lãnh thổ phe dạng gradient dịu mắt
+    const leftGrad = ctx.createRadialGradient(0, this.height * 0.5, 0, 0, this.height * 0.5, this.width * 0.5);
     leftGrad.addColorStop(0, "rgba(2, 132, 199, 0.08)");
     leftGrad.addColorStop(1, "rgba(248, 250, 252, 0)");
     ctx.fillStyle = leftGrad;
-    ctx.fillRect(0, 0, this.width / 2, this.height);
+    ctx.fillRect(0, 0, this.width * 0.5, this.height);
 
-    const rightGrad = ctx.createRadialGradient(this.width, this.height / 2, 0, this.width, this.height / 2, this.width * 0.5);
+    const rightGrad = ctx.createRadialGradient(this.width, this.height * 0.5, 0, this.width, this.height * 0.5, this.width * 0.5);
     rightGrad.addColorStop(0, "rgba(225, 29, 72, 0.08)");
     rightGrad.addColorStop(1, "rgba(248, 250, 252, 0)");
     ctx.fillStyle = rightGrad;
-    ctx.fillRect(this.width / 2, 0, this.width / 2, this.height);
+    ctx.fillRect(this.width * 0.5, 0, this.width * 0.5, this.height);
 
     ctx.restore();
   }
 
+  // Khởi tạo ban đầu trống không (Zero Units, Zero Shapes) theo đúng yêu cầu
   setupInitialUnits() {
+    this.units = [];
     this.shapes = [];
-    for (let i = 0; i < 4; i++) {
-      this.spawnUnit("LEFT", window.avatarManager.getRandomName());
-      this.spawnUnit("RIGHT", window.avatarManager.getRandomName());
-    }
-    this.initShapes();
+    this.bullets = [];
+    this.rockets = [];
+    this.lasers = [];
+    this.bombs = [];
+    this.nukes = [];
+    this.turrets = [];
+    this.crescentWaves = [];
+    this.userUnits.clear();
+    this.topLikers.clear();
+    this.topLikersTeam1.clear();
+    this.topLikersTeam2.clear();
+    this.topKillers.clear();
+    this.activeTitanBoss = null;
+    this.statsDirty = true;
+    this.leaderboardDirty = true;
   }
 
   // Khởi tạo các hình khối Diep.io ban đầu ở khu vực trung lập
@@ -170,7 +232,7 @@ class TikTokWarfareGame {
   }
 
   spawnRandomShape() {
-    if (this.shapes.length >= 18) return;
+    if (this.units.length === 0 || this.shapes.length >= 24) return;
     const roll = Math.random();
     let type = "square";
     if (roll < 0.5) type = "square";
@@ -191,18 +253,17 @@ class TikTokWarfareGame {
     allies.forEach(u => {
       u.applyShield(2200, 8000);
       u.heal(1800);
-      u.gainXp(600);
     });
-    const teamName = team === "LEFT" ? "PHE LAM" : "PHE ĐỎ";
+    const teamName = team === "LEFT" ? this.config.team1.name : this.config.team2.name;
     const teamColor = team === "LEFT" ? "#0284c7" : "#e11d48";
-    this.triggerMegaBanner(`👑 ${killer.name} (${teamName}) DIỆT ĐẠI TRÙM NGŨ GIÁC! TOÀN ĐỘI NHẬN SIÊU BUFF!`);
-    this.pushNotification(`${teamName} tiêu diệt Ngũ Giác Vương! Nhận Khiên Hào Quang + Hồi Máu!`, teamColor);
+    this.triggerMegaBanner(`👑 ${killer.name} (${teamName}) DEFEATED ALPHA PENTAGON! TEAM RECEIVED MEGA BUFF!`);
+    this.pushNotification(`${teamName} defeated Alpha Pentagon! Received Aegis Shield + Heal!`, teamColor);
     window.soundEngine.playMegaNuke();
 
     // Hồi sinh Đại Trùm sau 30 giây
     setTimeout(() => {
       this.shapes.push(new PolygonShape(this.shapeIdCounter++, "alpha", this.width * 0.5, this.height * 0.5));
-      this.pushNotification(`⚡ Đại Trùm Ngũ Giác Vương đã xuất hiện trở lại ở trung tâm!`, "#a855f7");
+      this.pushNotification(`👑 Alpha Pentagon has respawned in the center!`, "#a855f7");
     }, 30000);
   }
 
@@ -245,15 +306,171 @@ class TikTokWarfareGame {
     connect();
   }
 
-  updateConnectionStatusBadge(connected, username = null) {
+  updateConnectionStatusBadge(connected, username = null, error = null) {
     const badge = document.getElementById("connectionStatusBadge");
+    const userLabel = document.getElementById("liveUsernameLabel");
+    const statusLabel = document.getElementById("liveStatusLabel");
+    const quickInput = document.getElementById("quickTiktokInput");
+    const quickStatus = document.getElementById("quickSwitchStatus");
     if (!badge) return;
+
     if (connected) {
       badge.className = "conn-badge online";
-      badge.innerHTML = `<span class="dot"></span> ${username ? `@${username}` : "TikTok Live Sẵn Sàng"}`;
+      badge.title = `Connected to @${username || "TikTok Live"}. Click to switch live room.`;
+      if (statusLabel) statusLabel.innerText = "Live:";
+      if (userLabel) userLabel.innerText = username ? `@${username}` : "TikTok Live";
+      if (quickInput && username) quickInput.value = username;
+      if (quickStatus) {
+        quickStatus.className = "popover-status success";
+        quickStatus.innerText = `● Connected: @${username || ""}`;
+      }
     } else {
       badge.className = "conn-badge offline";
-      badge.innerHTML = `<span class="dot"></span> Chờ Bridge (node bridge.js)`;
+      badge.title = error ? `Error: ${error}. Click to switch live room.` : "Not connected to live stream. Click to connect.";
+      if (statusLabel) statusLabel.innerText = "Waiting:";
+      if (userLabel) userLabel.innerText = username ? `@${username}` : "node bridge.js";
+      if (quickStatus) {
+        quickStatus.className = error ? "popover-status error" : "popover-status info";
+        quickStatus.innerText = error ? `Error: ${error}` : "Not connected to live stream";
+      }
+    }
+  }
+
+  setupLiveRoomSwitcher() {
+    const badge = document.getElementById("connectionStatusBadge");
+    const popover = document.getElementById("liveSwitchPopover");
+    const closeBtn = document.getElementById("closeLiveSwitchBtn");
+    const submitBtn = document.getElementById("quickSwitchSubmitBtn");
+    const input = document.getElementById("quickTiktokInput");
+    const statusMsg = document.getElementById("quickSwitchStatus");
+
+    if (!badge || !popover) return;
+
+    const togglePopover = (open = null) => {
+      const willOpen = open !== null ? open : popover.classList.contains("hidden");
+      if (willOpen) {
+        popover.classList.remove("hidden");
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      } else {
+        popover.classList.add("hidden");
+      }
+    };
+
+    badge.addEventListener("click", (e) => {
+      e.stopPropagation();
+      togglePopover();
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePopover(false);
+      });
+    }
+
+    popover.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!popover.classList.contains("hidden") && !e.target.closest("#liveRoomContainer")) {
+        togglePopover(false);
+      }
+    });
+
+    const doSwitch = () => {
+      if (!input) return;
+      const raw = input.value.trim();
+      let cleanUser = "";
+      const atMatch = raw.match(/@([a-zA-Z0-9_.-]+)/);
+      if (atMatch) {
+        cleanUser = atMatch[1];
+      } else {
+        cleanUser = raw
+          .replace(/^https?:\/\//i, "")
+          .replace(/^(?:www\.|live\.)?tiktok\.com\//i, "")
+          .replace(/^@/, "")
+          .split("/")[0]
+          .split("?")[0]
+          .split("#")[0]
+          .trim();
+      }
+
+      if (!cleanUser) {
+        if (statusMsg) {
+          statusMsg.className = "popover-status error";
+          statusMsg.innerText = "Please enter a valid TikTok username or link!";
+        }
+        return;
+      }
+
+      if (statusMsg) {
+        statusMsg.className = "popover-status info";
+        statusMsg.innerText = `Connecting to @${cleanUser}...`;
+      }
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Connecting...";
+      }
+
+      this.pushNotification(`Connecting to TikTok Live of @${cleanUser}...`, "#0284c7");
+
+      fetch(`http://localhost:8879/api/connect?user=${encodeURIComponent(cleanUser)}`)
+        .then(async res => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.status === "error") {
+            throw new Error(data.message || `Failed to connect (${res.status})`);
+          }
+          return data;
+        })
+        .then(data => {
+          this.pushNotification(`Connected to TikTok Live: @${data.user || cleanUser}`, "#10b981");
+          if (statusMsg) {
+            statusMsg.className = "popover-status success";
+            statusMsg.innerText = `Connected: @${data.user || cleanUser}`;
+          }
+          setTimeout(() => {
+            togglePopover(false);
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerText = "Switch to This Live";
+            }
+          }, 1000);
+        })
+        .catch(err => {
+          console.error("Live switch error:", err);
+          const errMsg = err.message || "Failed to connect";
+          const isBridgeDown = errMsg.includes("Failed to fetch") || errMsg.includes("NetworkError");
+          const displayErr = isBridgeDown
+            ? "Error: bridge.js is not running!"
+            : `Error: ${errMsg}`;
+          if (statusMsg) {
+            statusMsg.className = "popover-status error";
+            statusMsg.innerText = displayErr;
+          }
+          this.pushNotification(displayErr, "#e11d48");
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Retry";
+          }
+        });
+    };
+
+    if (submitBtn) {
+      submitBtn.addEventListener("click", doSwitch);
+    }
+    if (input) {
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          doSwitch();
+        } else if (e.key === "Escape") {
+          togglePopover(false);
+        }
+      });
     }
   }
 
@@ -261,9 +478,11 @@ class TikTokWarfareGame {
   handleIncomingTikTokEvent(data) {
     if (data.type === "status") {
       this.tiktokUser = data.username;
-      this.updateConnectionStatusBadge(data.connected, data.username);
+      this.updateConnectionStatusBadge(data.connected, data.username, data.error);
       if (data.connected) {
-        this.pushNotification(`Đã kết nối TikTok Live của @${data.username}`, "#0284c7");
+        this.pushNotification(`Connected to TikTok Live: @${data.username}`, "#10b981");
+      } else if (data.error) {
+        this.pushNotification(`TikTok Live error (@${data.username}): ${data.error}`, "#e11d48");
       }
       return;
     }
@@ -293,31 +512,99 @@ class TikTokWarfareGame {
     } else if (data.type === "gift") {
       this.handleUserGift(unit, data);
     } else if (data.type === "share") {
-      this.triggerTeamShare(unit.team);
+      this.triggerTeamShare(unit.team, unit);
     }
   }
 
-  // Điều khiển người xem qua bình luận (up, down, left, right, bắn...)
+  // Điều khiển người xem qua bình luận (up, down, left, right, chọn Class tiến hóa, bắn...)
   handleUserComment(unit, rawText) {
-    const text = (rawText || "").trim().toLowerCase();
+    if (!unit) return;
+    const text = (rawText || "").toString().trim().toLowerCase();
     const team = unit.team;
     if (team === "LEFT") this.scores.team1.comments++;
     else this.scores.team2.comments++;
 
-    // Chỉ di chuyển khi người dùng bình luận đúng hướng (up, down, left, right hoặc tiếng Việt)
+    // 1. Kiểm tra lệnh TIẾN HÓA CLASS NGHỀ NGHIỆP bằng comment chính chủ (hỗ trợ cả chữ hoa, chữ thường và không dấu)
+    if (unit.isAlive && !unit.isTitanBoss) {
+      const isClassCmd = [
+        "1", "tank", "tanker", "do don", "đỡ đòn", "giap", "giáp",
+        "2", "sniper", "ban tia", "bắn tỉa", "ngam", "ngắm", "xa",
+        "3", "sp", "buff", "support", "hoi mau", "hồi máu", "heal", "tro thu", "trợ thủ",
+        "4", "destroyer", "phao", "pháo", "cannon", "dai bac", "đại bác", "boc pha", "bộc phá",
+        "5", "twin", "fast", "xadan", "xả đạn", "lien thanh", "liên thanh", "double", "2 nong", "2 nòng"
+      ].includes(text);
+
+      if (isClassCmd) {
+        if (unit.classType !== "basic") {
+          window.fxManager.spawnSpeechBubble(unit, `Class: [${unit.getClassName()}]`);
+          return;
+        }
+        if (!unit.canEvolve && unit.level < 3) {
+          window.fxManager.spawnSpeechBubble(unit, "Requires Lv.3 to evolve");
+          return;
+        }
+
+        if (["1", "tank", "tanker", "do don", "đỡ đòn", "giap", "giáp"].includes(text)) {
+          unit.evolveToClass("tanker");
+          window.fxManager.spawnSpeechBubble(unit, "Evolved to Tanker!");
+          this.statsDirty = true;
+          return;
+        }
+        if (["2", "sniper", "ban tia", "bắn tỉa", "ngam", "ngắm", "xa"].includes(text)) {
+          unit.evolveToClass("sniper");
+          window.fxManager.spawnSpeechBubble(unit, "Evolved to Sniper!");
+          this.statsDirty = true;
+          return;
+        }
+        if (["3", "sp", "buff", "support", "hoi mau", "hồi máu", "heal", "tro thu", "trợ thủ"].includes(text)) {
+          unit.evolveToClass("support");
+          window.fxManager.spawnSpeechBubble(unit, "Evolved to Support!");
+          this.statsDirty = true;
+          return;
+        }
+        if (["4", "destroyer", "phao", "pháo", "cannon", "dai bac", "đại bác", "boc pha", "bộc phá"].includes(text)) {
+          unit.evolveToClass("destroyer");
+          window.fxManager.spawnSpeechBubble(unit, "Evolved to Destroyer!");
+          this.statsDirty = true;
+          return;
+        }
+        if (["5", "twin", "fast", "xadan", "xả đạn", "lien thanh", "liên thanh", "double", "2 nong", "2 nòng"].includes(text)) {
+          unit.evolveToClass("twin");
+          window.fxManager.spawnSpeechBubble(unit, "Evolved to Twin-Barrel!");
+          this.statsDirty = true;
+          return;
+        }
+      }
+    }
+
+    // 2. Lệnh tích lũy KHIÊN ĐỒNG ĐỘI (Team Shield): đếm chính xác từng comment "shield" theo phe
+    if (text === "shield" || text === "khien" || text === "khiên" || text.includes("shield") || text.includes("khiên") || text.includes("khien")) {
+      if (!this.teamShieldProgress) this.teamShieldProgress = { LEFT: 0, RIGHT: 0 };
+      this.teamShieldProgress[team] = (this.teamShieldProgress[team] || 0) + 1;
+      const curCount = this.teamShieldProgress[team];
+      window.fxManager.spawnSpeechBubble(unit, `🛡️ Shield (${curCount}/100)`);
+      if (curCount >= 100) {
+        this.teamShieldProgress[team] -= 100;
+        this.triggerTeamShieldFromComments(team);
+      }
+      this.statsDirty = true;
+      return;
+    }
+
+    // 3. Lệnh di chuyển: hiển thị thông báo chiến đấu nhanh dạng Free Fire (0.5s), không hiện bong bóng thoại
     if (text === "up" || text === "len" || text === "lên" || text === "w") {
-      unit.moveStep("up", rawText);
+      unit.moveStep("up");
     } else if (text === "down" || text === "xuong" || text === "xuống" || text === "s") {
-      unit.moveStep("down", rawText);
+      unit.moveStep("down");
     } else if (text === "left" || text === "trai" || text === "trái" || text === "a") {
-      unit.moveStep("left", rawText);
+      unit.moveStep("left");
     } else if (text === "right" || text === "phai" || text === "phải" || text === "d") {
-      unit.moveStep("right", rawText);
+      unit.moveStep("right");
     } else if (text.includes("ban") || text.includes("bắn") || text.includes("fire")) {
       this.triggerUnitLikesBatch(unit, 1);
       window.fxManager.spawnSpeechBubble(unit, rawText);
     } else {
-      // Nếu không phải bình luận up/down/left/right thì vẫn hiện bong bóng thoại để đọc chat
+      // Nếu không phải bình luận di chuyển thì vẫn hiện bong bóng thoại để giao lưu trò chuyện
       window.fxManager.spawnSpeechBubble(unit, rawText);
     }
 
@@ -331,35 +618,149 @@ class TikTokWarfareGame {
     if (unit.team === "LEFT") this.scores.team1.likes += count;
     else this.scores.team2.likes += count;
 
-    // Ghi nhận bảng xếp hạng Vua Thả Tim (Đánh dấu dirty để gom nhóm update DOM)
+    // Ghi nhận bảng xếp hạng Vua Thả Tim (toàn cục & phân tách từng phe)
     const curLikes = (this.topLikers.get(unit.name) || 0) + count;
     this.topLikers.set(unit.name, curLikes);
+
+    if (unit.team === "LEFT") {
+      const curLeft = (this.topLikersTeam1.get(unit.name) || 0) + count;
+      this.topLikersTeam1.set(unit.name, curLeft);
+    } else {
+      const curRight = (this.topLikersTeam2.get(unit.name) || 0) + count;
+      this.topLikersTeam2.set(unit.name, curRight);
+    }
     this.leaderboardDirty = true;
 
-    // Bắn ngay viên đầu tiên với độ trễ 0ms (ngắm kẻ địch hoặc hình khối farm điểm)
-    const enemies = unit.team === "LEFT" ? this.rightUnits : this.leftUnits;
-    let target = enemies.length > 0 ? enemies[Math.floor(Math.random() * enemies.length)] : null;
-    if (!target && this.shapes.length > 0) {
-      target = this.shapes[Math.floor(Math.random() * this.shapes.length)];
+    // TÍCH LŨY 100 LIKE -> KÍCH HOẠT DONUT SATELLITE LASER
+    unit.likesProgressForDonut = (unit.likesProgressForDonut || 0) + count;
+    while (unit.likesProgressForDonut >= 100) {
+      unit.likesProgressForDonut -= 100;
+      this.triggerDonutFromUnit(unit, "100 Likes Combo (Donut Laser)");
     }
 
+    // 1 Like = 1 Fire Cannon: Bắn đạn pháo chiến đấu về phía kẻ địch trước mặt
+    const enemies = this.units.filter(u => u.team !== unit.team && u.isAlive);
+    const enemyClones = unit.team === "LEFT" ? this.rightClones : this.leftClones;
+    const enemySwarms = unit.team === "LEFT" ? this.rightSwarms : this.leftSwarms;
+    let target = null;
+    let bestDist = Infinity;
+    const forwardDir = unit.team === "LEFT" ? 1 : -1;
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      const dx = e.x - unit.x;
+      const dy = e.y - unit.y;
+      const isForward = (dx * forwardDir) > -40;
+      const d = Math.hypot(dx, dy);
+      const score = (isForward ? 0 : 2000) + d;
+      if (score < bestDist) {
+        bestDist = score;
+        target = e;
+      }
+    }
+    if (enemyClones && enemyClones.length > 0) {
+      for (let i = 0; i < enemyClones.length; i++) {
+        const c = enemyClones[i];
+        if (!c.isAlive || !c.isSpawned) continue;
+        const dx = c.x - unit.x;
+        const dy = c.y - unit.y;
+        const isForward = (dx * forwardDir) > -40;
+        const d = Math.hypot(dx, dy);
+        const score = (isForward ? 0 : 2000) + d;
+        if (score < bestDist) {
+          bestDist = score;
+          target = c;
+        }
+      }
+    }
+    if (enemySwarms && enemySwarms.length > 0) {
+      for (let s = 0; s < enemySwarms.length; s++) {
+        const swarm = enemySwarms[s];
+        if (!swarm || !swarm.isAlive || !swarm.creatures) continue;
+        for (let cIdx = 0; cIdx < swarm.creatures.length; cIdx++) {
+          const cr = swarm.creatures[cIdx];
+          if (!cr || !cr.isAlive) continue;
+          const dx = cr.x - unit.x;
+          const dy = cr.y - unit.y;
+          const isForward = (dx * forwardDir) > -40;
+          const d = Math.hypot(dx, dy);
+          const score = (isForward ? 0 : 2000) + d;
+          if (score < bestDist) {
+            bestDist = score;
+            target = cr;
+          }
+        }
+      }
+    }
+    if (!target) {
+      target = {
+        x: unit.x + Math.cos(unit.turretAngle) * 500,
+        y: unit.y + Math.sin(unit.turretAngle) * 500,
+        radius: 12,
+        isAlive: true
+      };
+    }
+
+    // Bắn phát đầu tiên ngay lập tức (phát ra âm thanh playShoot tiếng pháo Diep.io)
     const firstBullet = unit.manualFire(target);
     if (Array.isArray(firstBullet)) this.bullets.push(...firstBullet);
     else if (firstBullet) this.bullets.push(firstBullet);
 
-    // Nếu người xem bấm 1 cái đơn lẻ thì chỉ bắn đúng 1 phát (hàng đợi = 0)
-    // Nếu gửi gói nhiều tim (ví dụ 5 hay 15 tim), nạp đúng số lượng còn lại vào hàng đợi
-    const remaining = count - 1;
-    if (remaining > 0) {
-      // Tự động điều chỉnh nhịp xả đạn: gói nhỏ bắn thong thả (120ms), gói lớn bắn dồn dập (55ms)
-      unit.likeFireInterval = count <= 5 ? 120 : (count <= 10 ? 80 : 55);
-      unit.likeQueue = Math.min(unit.likeQueue + remaining, 60);
+    // Nếu like nhiều hơn 1 (combo spam), xếp vào hàng đợi likeQueue để xả tiếp nhịp nhàng
+    if (count > 1) {
+      unit.likeQueue = (unit.likeQueue || 0) + (count - 1);
+    }
+
+    // Hiệu ứng tim bay bồng bềnh nảy bật hiện đại (3D Glassmorphic Heart)
+    if (window.fxManager && window.fxManager.spawnFloatingHeart) {
+      const heartsToSpawn = Math.min(count, 3);
+      for (let i = 0; i < heartsToSpawn; i++) {
+        setTimeout(() => {
+          if (unit.isAlive) {
+            window.fxManager.spawnFloatingHeart(unit.x + (Math.random() - 0.5) * 20, unit.y - unit.radius, unit.team);
+          }
+        }, i * 85);
+      }
     }
 
     this.statsDirty = true;
   }
 
   handleUserGift(unit, data) {
+    const giftName = data.giftName || "Gift";
+    const gLower = giftName.toLowerCase();
+    if (gLower.includes("bracelet") || gLower.includes("vòng tay")) {
+      this.triggerCrescentWaveFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("perfume") || gLower.includes("nước hoa") || gLower.includes("nuoc hoa") || gLower.includes("finger heart") || gLower.includes("fingerheart") || gLower.includes("bắn tim") || gLower.includes("thả tim") || gLower === "heart") {
+      this.triggerSwarmFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("hand heart") || gLower.includes("handheart") || gLower.includes("tim tay") || gLower.includes("divine finger") || gLower.includes("divinefinger") || gLower.includes("ngón tay thần") || gLower.includes("ngon tay than") || gLower.includes("clone army") || gLower === "clone") {
+      this.triggerCloneArmyFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("sunglasses") || gLower.includes("kính râm") || gLower.includes("kinh ram") || gLower.includes("kính mát") || gLower.includes("kinh mat") || gLower.includes("ground slam") || gLower.includes("đập đất") || gLower.includes("dap dat")) {
+      this.triggerGroundSlamFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("corgi") || gLower.includes("phun lửa") || gLower.includes("phun lua") || gLower.includes("flame breath") || gLower.includes("fire breath") || gLower.includes("vũng cháy") || gLower.includes("vung chay") || gLower === "299") {
+      this.triggerFlameBreathFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("money gun") || gLower.includes("moneygun") || gLower.includes("súng tiền") || gLower.includes("sung tien")) {
+      this.triggerMoneyGunFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("donut") || gLower.includes("bánh rán") || gLower.includes("banh ran")) {
+      this.triggerDonutFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("rocket") || gLower.includes("tên lửa") || gLower.includes("ten lua") || gLower.includes("pháo hoa") || gLower.includes("phao hoa") || gLower.includes("missile")) {
+      this.triggerRocketBarrageFromUnit(unit, giftName);
+      return;
+    }
+
     const diamonds = data.diamondCount || 1;
     let tier = 1;
     if (diamonds >= 1000) tier = 4;
@@ -367,64 +768,356 @@ class TikTokWarfareGame {
     else if (diamonds >= 10) tier = 2;
     else tier = 1;
 
-    this.triggerGiftFromUnit(unit, tier, data.giftName);
+    this.triggerGiftFromUnit(unit, tier, giftName);
   }
 
-  triggerGiftFromUnit(unit, tier, giftName = "Quà tặng") {
-    const team = unit.team;
-    const enemies = this.units.filter(u => u.team !== team && u.isAlive);
-    const giftCfg = this.config.balance.gifts;
-    const teamName = team === "LEFT" ? this.config.team1.name : this.config.team2.name;
+  triggerGiftFromUnit(unit, tier, giftName = "Gift") {
+    const gLower = (giftName || "").toLowerCase();
+    if (gLower.includes("bracelet") || gLower.includes("vòng tay")) {
+      this.triggerCrescentWaveFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("perfume") || gLower.includes("nước hoa") || gLower.includes("nuoc hoa") || gLower.includes("finger heart") || gLower.includes("fingerheart") || gLower.includes("bắn tim") || gLower.includes("thả tim") || gLower === "heart") {
+      this.triggerSwarmFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("hand heart") || gLower.includes("handheart") || gLower.includes("tim tay") || gLower.includes("divine finger") || gLower.includes("divinefinger") || gLower.includes("ngón tay thần") || gLower.includes("ngon tay than") || gLower.includes("clone army") || gLower === "clone") {
+      this.triggerCloneArmyFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("sunglasses") || gLower.includes("kính râm") || gLower.includes("kinh ram") || gLower.includes("kính mát") || gLower.includes("kinh mat") || gLower.includes("ground slam") || gLower.includes("đập đất") || gLower.includes("dap dat")) {
+      this.triggerGroundSlamFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("corgi") || gLower.includes("phun lửa") || gLower.includes("phun lua") || gLower.includes("flame breath") || gLower.includes("fire breath") || gLower.includes("vũng cháy") || gLower.includes("vung chay") || gLower === "299") {
+      this.triggerFlameBreathFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("money gun") || gLower.includes("moneygun") || gLower.includes("súng tiền") || gLower.includes("sung tien")) {
+      this.triggerMoneyGunFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("donut") || gLower.includes("bánh rán") || gLower.includes("banh ran")) {
+      this.triggerDonutFromUnit(unit, giftName);
+      return;
+    }
+    if (gLower.includes("rocket") || gLower.includes("tên lửa") || gLower.includes("ten lua") || gLower.includes("pháo hoa") || gLower.includes("phao hoa") || gLower.includes("missile")) {
+      this.triggerRocketBarrageFromUnit(unit, giftName);
+      return;
+    }
 
+    if (tier === 1) {
+      this.triggerSentryTurretFromUnit(unit, giftName);
+    } else if (tier === 2) {
+      this.triggerDonutFromUnit(unit, giftName);
+    } else if (tier === 3) {
+      this.triggerMoneyGunFromUnit(unit, giftName);
+    } else if (tier === 4) {
+      this.triggerRocketBarrageFromUnit(unit, giftName);
+    }
+  }
+
+  // Quà tặng Tier 1: Rose Sentry Turret
+  triggerSentryTurretFromUnit(unit, giftName = "Rose") {
+    if (!unit || !unit.isAlive) return;
+    const team = unit.team;
     if (team === "LEFT") this.scores.team1.gifts++;
     else this.scores.team2.gifts++;
 
-    if (tier === 1) {
-      window.soundEngine.playRocketLaunch();
-      for (let i = 0; i < giftCfg.tier1.missileCount; i++) {
-        setTimeout(() => {
-          if (enemies.length > 0) {
-            const target = enemies[Math.floor(Math.random() * enemies.length)];
-            const rocket = new Rocket(unit.x, unit.y, target, giftCfg.tier1.damagePerMissile, unit.color, unit);
-            this.rockets.push(rocket);
-          }
-        }, i * 90);
-      }
-      this.pushNotification(`${unit.name} tặng ${giftName}: Phóng Tên Lửa!`, "#f43f5e");
-    } else if (tier === 2) {
-      const targetX = enemies.length > 0
-        ? enemies[Math.floor(Math.random() * enemies.length)].x
-        : (team === "LEFT" ? this.width * 0.75 : this.width * 0.25);
-      const laser = new LaserBeam(targetX, giftCfg.tier2.damage, unit.color, unit, this.height);
-      this.lasers.push(laser);
-      this.pushNotification(`${unit.name} tặng ${giftName}: Laser Vệ Tinh!`, "#d97706");
-    } else if (tier === 3) {
-      const count = giftCfg.tier3.bombCount;
-      const targetBaseX = enemies.length > 0
-        ? enemies[Math.floor(Math.random() * enemies.length)].x
-        : (team === "LEFT" ? this.width * 0.7 : this.width * 0.3);
-      for (let i = 0; i < count; i++) {
-        const offsetTargetX = targetBaseX + (Math.random() - 0.5) * 200;
-        const offsetTargetY = this.height * 0.5 + (Math.random() - 0.5) * 260;
-        const bomb = new ClusterBomb(unit.x, unit.y, offsetTargetX, offsetTargetY, giftCfg.tier3.damagePerBomb, unit.color, unit);
-        this.bombs.push(bomb);
-      }
-      this.pushNotification(`${unit.name} tặng ${giftName}: Bom Chùm!`, "#e11d48");
-    } else if (tier === 4) {
-      const nukeTargetX = team === "LEFT" ? this.width * 0.72 : this.width * 0.28;
-      const nuke = new MegaNuke(nukeTargetX, this.height * 0.5, giftCfg.tier4.damage, unit.name, teamName, unit);
-      this.nukes.push(nuke);
-      this.triggerMegaBanner(`${unit.name.toUpperCase()} ĐÃ DONATE ${giftName.toUpperCase()} CHO ${teamName.toUpperCase()}!`);
+    if (unit.triggerCastAnimation) {
+      unit.triggerCastAnimation("rose", "#fb7185", 1000, unit.name, unit.avatar);
+    }
+    if (window.fxManager && window.fxManager.triggerShake) {
+      window.fxManager.triggerShake(2.5, 120);
     }
 
+    const offsetX = unit.team === "LEFT" ? 75 : -75;
+    const deployX = Math.max(90, Math.min(this.width - 90, unit.x + offsetX));
+    const deployY = Math.max(70, Math.min(this.height - 70, unit.y + (Math.random() - 0.5) * 40));
+    const turret = new SentryTurret(deployX, deployY, unit.team, unit, this.config);
+    this.turrets.push(turret);
+
+    window.soundEngine.playLevelUp();
+    window.fxManager.spawnShockwave(deployX, deployY, 82, "#fb7185", 6.5);
+    window.fxManager.spawnExplosion(deployX, deployY, 14, "#fb7185", [2.5, 5]);
+    window.fxManager.spawnDustImpulse(deployX, deployY, unit.team === "LEFT" ? 0 : Math.PI);
+
+    const petalColors = ["#f43f5e", "#fb7185", "#fda4af"];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+      const spd = Math.random() * 2.8 + 1.2;
+      const vx = Math.cos(a) * spd;
+      const vy = Math.sin(a) * spd - 0.5;
+      const c = petalColors[Math.floor(Math.random() * petalColors.length)];
+      window.fxManager.spawnParticle(deployX, deployY, vx, vy, Math.random() * 3 + 2.5, c, 0.025, "petal");
+    }
+
+    window.fxManager.spawnText(deployX, deployY - 42, "🌹 Twin Sentry Ready", "#fb7185", 13.5, true);
+    const desc1 = "Twin-Barrel Fortified Sentry Turret (Tier C)";
+    this.showTopGiftAnnouncement(unit.name, giftName, desc1, 1, unit.avatar);
+    this.statsDirty = true;
+  }
+
+  // Quà tặng Tier 2 / 100 Likes: Donut Orbital Laser
+  triggerDonutFromUnit(unit, giftName = "Donut") {
+    if (!unit || !unit.isAlive) return;
+    const team = unit.team;
+    if (team === "LEFT") this.scores.team1.gifts++;
+    else this.scores.team2.gifts++;
+
+    const enemies = this.units.filter(u => u.team !== team && u.isAlive);
+    const giftCfg = this.config.balance.gifts;
+    const targetX = enemies.length > 0
+      ? enemies[Math.floor(Math.random() * enemies.length)].x
+      : (team === "LEFT" ? this.width * 0.75 : this.width * 0.25);
+    const laser = new LaserBeam(targetX, giftCfg.tier2.damage, unit.color, unit, this.height);
+    this.lasers.push(laser);
+
+    const desc2 = "Orbital Laser (Donut)";
+    this.showTopGiftAnnouncement(unit.name, giftName, desc2, 2, unit.avatar);
+    this.pushNotification(`${unit.name} activated Donut Laser! 🍩`, "#f59e0b");
+    this.statsDirty = true;
+  }
+
+  // Quà tặng Tier 3 / Share Live: Money Gun Cluster Bombs
+  triggerMoneyGunFromUnit(unit, giftName = "Money Gun") {
+    if (!unit || !unit.isAlive) return;
+    const team = unit.team;
+    if (team === "LEFT") this.scores.team1.gifts++;
+    else this.scores.team2.gifts++;
+
+    const enemies = this.units.filter(u => u.team !== team && u.isAlive);
+    const giftCfg = this.config.balance.gifts;
+    const count = giftCfg.tier3.bombCount || 5;
+    const targetBaseX = enemies.length > 0
+      ? enemies[Math.floor(Math.random() * enemies.length)].x
+      : (team === "LEFT" ? this.width * 0.7 : this.width * 0.3);
+
+    for (let i = 0; i < count; i++) {
+      const offsetTargetX = targetBaseX + (Math.random() - 0.5) * 200;
+      const offsetTargetY = this.height * 0.5 + (Math.random() - 0.5) * 260;
+      const bomb = new ClusterBomb(unit.x, unit.y, offsetTargetX, offsetTargetY, giftCfg.tier3.damagePerBomb, unit.color, unit);
+      this.bombs.push(bomb);
+    }
+
+    const desc3 = "Cluster Bomb Barrage (Money Gun)";
+    this.showTopGiftAnnouncement(unit.name, giftName, desc3, 3, unit.avatar);
+    this.pushNotification(`${unit.name} activated Money Gun! 💸`, "#10b981");
+    this.statsDirty = true;
+  }
+
+  // Quà tặng Tier 4 / Rocket / Pháo hoa: Rose Missile Barrage
+  triggerRocketBarrageFromUnit(unit, giftName = "Rocket Barrage") {
+    if (!unit || !unit.isAlive) return;
+    const team = unit.team;
+    const teamName = team === "LEFT" ? this.config.team1.name : this.config.team2.name;
+    if (team === "LEFT") this.scores.team1.gifts++;
+    else this.scores.team2.gifts++;
+
+    const enemies = this.units.filter(u => u.team !== team && u.isAlive);
+    const giftCfg = this.config.balance.gifts;
+    const rocketCount = (giftCfg.tier4 && giftCfg.tier4.rocketCount) || 4;
+    const damagePerRocket = (giftCfg.tier4 && giftCfg.tier4.damagePerRocket) || 1200;
+
+    for (let i = 0; i < rocketCount; i++) {
+      const target = enemies.length > 0
+        ? (enemies.find(e => e.isTitanBoss) || enemies[i % enemies.length])
+        : null;
+      const startX = unit.x + (Math.random() - 0.5) * 30;
+      const startY = unit.y + (Math.random() - 0.5) * 30;
+      const rocket = new Rocket(startX, startY, target, damagePerRocket, unit.color, unit);
+      rocket.vx = (unit.team === "LEFT" ? 1 : -1) * (Math.random() * 3 + 2) + (Math.random() - 0.5) * 4;
+      rocket.vy = -Math.random() * 5 - 4;
+      this.rockets.push(rocket);
+    }
+
+    if (window.soundEngine && window.soundEngine.playRocketExplosion) {
+      window.soundEngine.playRocketExplosion();
+    }
+    if (window.fxManager && window.fxManager.triggerShake) {
+      window.fxManager.triggerShake(9, 320);
+    }
+
+    const desc4 = "Rose Homing Missile Barrage (Tier A)";
+    this.showTopGiftAnnouncement(unit.name, giftName, desc4, 4, unit.avatar);
+    const bannerText = `${unit.name.toUpperCase()} LAUNCHED MISSILE BARRAGE FOR ${teamName.toUpperCase()}!`;
+    this.triggerMegaBanner(bannerText);
+    this.pushNotification(`${unit.name} launched Homing Missile Barrage! 🚀`, "#f43f5e");
+    this.statsDirty = true;
+  }
+
+  // Quà tặng "Team Bracelet" (Vòng tay đồng đội) -> Kỹ năng "Kiếm khí lưỡi liềm" (Crescent Blade Wave)
+  triggerCrescentWaveFromUnit(unit, giftName = "Team Bracelet") {
+    if (!unit || !unit.isAlive) return;
+
+    // Kích hoạt hiệu ứng thi triển trên nhân vật: Cự ma pháp trận lam ngọc + Cột thiên quang + Thân dập nảy lực
+    if (unit.triggerCastAnimation) {
+      unit.triggerCastAnimation("bracelet", "#06b6d4", 1600, unit.name, unit.avatar);
+    }
+
+    if (window.soundEngine && window.soundEngine.playCrescentWave) {
+      window.soundEngine.playCrescentWave();
+    }
+    if (window.fxManager && window.fxManager.triggerShake) {
+      window.fxManager.triggerShake(6, 240);
+    }
+
+    const team = unit.team;
+    if (team === "LEFT") this.scores.team1.gifts++;
+    else this.scores.team2.gifts++;
+
+    const forwardDir = team === "LEFT" ? 1 : -1;
+    const startX = unit.x + forwardDir * (unit.radius + 15);
+    const startY = unit.y;
+    const angle = team === "LEFT" ? 0 : Math.PI;
+
+    const braceletCfg = (this.config.balance && this.config.balance.gifts && this.config.balance.gifts.teamBracelet) || {};
+    const damage = braceletCfg.damage || 280;
+
+    const wave = new CrescentWave(startX, startY, angle, damage, unit.color, unit);
+    this.crescentWaves.push(wave);
+
+    window.fxManager.spawnShockwave(unit.x, unit.y, 160, unit.color, 8);
+    window.fxManager.spawnShockwave(unit.x, unit.y, 90, "#67e8f9", 11);
+    window.fxManager.spawnDustImpulse(unit.x, unit.y, angle + Math.PI);
+    window.fxManager.spawnText(unit.x, unit.y - unit.radius - 38, "🌙 ASTRAL CRESCENT SLASH!", unit.color, 16, true);
+
+    const desc = "Crescent Blade Wave (Team Bracelet)";
+    this.showTopGiftAnnouncement(unit.name, giftName, desc, 1, unit.avatar);
+    this.statsDirty = true;
+  }
+
+  // Quà tặng "Finger Heart" (Bắn tim) -> Kỹ năng "Bầy bay dơi/ong/quạ" (Tier B - Harassment & Devour Swarm)
+  triggerSwarmFromUnit(unit, giftName = "Finger Heart") {
+    if (!unit || !unit.isAlive) return;
+
+    if (unit.triggerCastAnimation) {
+      unit.triggerCastAnimation("finger_heart", "#f43f5e", 1200, unit.name, unit.avatar);
+    }
+
+    if (window.fxManager && window.fxManager.triggerShake) {
+      window.fxManager.triggerShake(3.5, 160);
+    }
+
+    const team = unit.team;
+    if (team === "LEFT") this.scores.team1.gifts++;
+    else this.scores.team2.gifts++;
+
+    const forwardDir = team === "LEFT" ? 1 : -1;
+    const startX = unit.x + forwardDir * (unit.radius + 12);
+    const startY = unit.y;
+
+    const swarm = new FlyingSwarm(startX, startY, unit.team, unit, this.config);
+    this.swarms.push(swarm);
+
+    if (window.fxManager) {
+      window.fxManager.spawnShockwave(unit.x, unit.y, 85, "#f43f5e", 6.5);
+      window.fxManager.spawnDustImpulse(unit.x, unit.y, team === "LEFT" ? 0 : Math.PI);
+      const isPerfume = (giftName || "").toLowerCase().includes("perfume") || (giftName || "").toLowerCase().includes("nước hoa");
+      const tag = isPerfume ? "🧴 PERFUME (20 COINS): SWARM!" : "🫰 FINGER HEART: SWARM!";
+      window.fxManager.spawnText(unit.x, unit.y - unit.radius - 34, tag, "#f43f5e", 15, true);
+    }
+
+    const desc = "Devouring Swarm (Perfume 20 Coins - Tier C)";
+    this.showTopGiftAnnouncement(unit.name, giftName, desc, 2, unit.avatar);
+    this.statsDirty = true;
+  }
+
+  // Quà tặng "Divine Fingers" (Ngón tay thần) -> Kỹ năng "Triệu hồi quân (Clone Army)" (Tier B)
+  triggerCloneArmyFromUnit(unit, giftName = "Divine Fingers") {
+    if (!unit || !unit.isAlive) return;
+
+    if (unit.triggerCastAnimation) {
+      unit.triggerCastAnimation("divine_fingers", "#a855f7", 1400, unit.name, unit.avatar);
+    }
+
+    if (window.fxManager && window.fxManager.triggerShake) {
+      window.fxManager.triggerShake(4, 180);
+    }
+
+    const team = unit.team;
+    if (team === "LEFT") this.scores.team1.gifts++;
+    else this.scores.team2.gifts++;
+
+    const forwardDir = team === "LEFT" ? 1 : -1;
+    const startX = Math.max(80, Math.min(this.width - 80, unit.x + forwardDir * (unit.radius + 20)));
+    const startY = Math.max(80, Math.min(this.height - 80, unit.y));
+
+    const army = new CloneArmy(startX, startY, unit.team, unit, this.config, this.height);
+    this.cloneArmies.push(army);
+
+    if (window.fxManager) {
+      window.fxManager.spawnShockwave(unit.x, unit.y, 90, "#a855f7", 7);
+      window.fxManager.spawnDustImpulse(unit.x, unit.y, team === "LEFT" ? 0 : Math.PI);
+      const isHandHeart = (giftName || "").toLowerCase().includes("hand") || (giftName || "").toLowerCase().includes("tim tay");
+      const tag = isHandHeart ? "🫶 HAND HEART (100 COINS): CLONE ARMY!" : "✨ DIVINE FINGERS: CLONE ARMY!";
+      window.fxManager.spawnText(unit.x, unit.y - unit.radius - 36, tag, "#a855f7", 15, true);
+    }
+
+    const desc = "Clone Army (Hand Heart 100 Coins - Tier B)";
+    this.showTopGiftAnnouncement(unit.name, giftName, desc, 2, unit.avatar);
+    this.statsDirty = true;
+  }
+
+  // Quà tặng "Sunglasses" (Kính râm / Kính mát 199 Xu) -> Kỹ năng "Sóng xung kích đập đất (Ground Slam)" (Tier B)
+  triggerGroundSlamFromUnit(unit, giftName = "Sunglasses") {
+    if (!unit || !unit.isAlive) return;
+
+    const team = unit.team;
+    if (team === "LEFT") this.scores.team1.gifts++;
+    else this.scores.team2.gifts++;
+
+    const slam = new GroundSlam(unit, team, this.config, this.width, this.height);
+    this.groundSlams.push(slam);
+
+    if (window.fxManager) {
+      window.fxManager.spawnShockwave(unit.x, unit.y, 110, "#f59e0b", 8);
+      window.fxManager.spawnDustImpulse(unit.x, unit.y, team === "LEFT" ? 0 : Math.PI);
+      const tag = "🕶️ SUNGLASSES (199 COINS): SEISMIC SLAM!";
+      window.fxManager.spawnText(unit.x, unit.y - unit.radius - 36, tag, "#f59e0b", 15, true);
+    }
+
+    const desc = "Ground Slam (Sunglasses 199 Coins - Tier B)";
+    this.showTopGiftAnnouncement(unit.name, giftName, desc, 2, unit.avatar);
+    this.statsDirty = true;
+  }
+
+  // Quà tặng "Corgi" (299 Xu) -> Kỹ năng "Phun lửa + vũng cháy (Flame Breath)" (Tier B)
+  triggerFlameBreathFromUnit(unit, giftName = "Corgi", element = "fire") {
+    if (!unit || !unit.isAlive) return;
+
+    const team = unit.team;
+    if (team === "LEFT") this.scores.team1.gifts++;
+    else this.scores.team2.gifts++;
+
+    const breath = new FlameBreath(unit, team, this.config, this.width, this.height, element);
+    this.flameBreaths.push(breath);
+
+    if (window.fxManager) {
+      window.fxManager.spawnShockwave(unit.x, unit.y, 85, "#f97316", 6);
+      window.fxManager.spawnDustImpulse(unit.x, unit.y, team === "LEFT" ? 0 : Math.PI);
+      const tag = "🐶 CORGI (299 COINS): FLAME BREATH & FIRE POOL!";
+      window.fxManager.spawnText(unit.x, unit.y - unit.radius - 36, tag, "#f97316", 15, true);
+    }
+
+    const desc = "Flame Breath & Fire Pool (Corgi 299 Coins - Tier B)";
+    this.showTopGiftAnnouncement(unit.name, giftName, desc, 2, unit.avatar);
     this.statsDirty = true;
   }
 
   setupEventListeners() {
     window.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+
+      // Shift + L: Toggle Clean Stream Mode (Hide all control UI, keep teams/MVPs/gifts)
+      if (e.shiftKey && (e.key === "L" || e.key === "l" || e.code === "KeyL")) {
+        e.preventDefault();
+        this.toggleCleanStreamMode();
+        return;
+      }
+
       const key = e.key.toLowerCase();
-      this.handleKeyAction(key);
+      this.handleKeyAction(key, e);
     });
 
     window.addEventListener("click", () => {
@@ -432,8 +1125,13 @@ class TikTokWarfareGame {
     }, { once: true });
   }
 
-  handleKeyAction(key) {
+  handleKeyAction(key, e = null) {
     const cfg = this.config;
+
+    if (e && e.shiftKey && (key === "l" || e.code === "KeyL")) {
+      this.toggleCleanStreamMode();
+      return;
+    }
 
     if (key === cfg.system.smartSpawn.toLowerCase()) {
       this.smartSpawn();
@@ -453,12 +1151,13 @@ class TikTokWarfareGame {
     }
     if (key === cfg.system.toggleMute.toLowerCase()) {
       const isMuted = window.soundEngine.toggleMute();
-      this.pushNotification(isMuted ? "Đã tắt âm thanh" : "Đã bật âm thanh", "#0f172a");
+      this.pushNotification(isMuted ? "Audio muted" : "Audio unmuted", "#0f172a");
       return;
     }
-    if (key === cfg.system.pause.toLowerCase()) {
+    const pauseKey = (cfg.system.pause || "Pause").toLowerCase();
+    if (key === pauseKey || (e && e.shiftKey && key === "p") || (e && e.code === "Pause")) {
       this.isPaused = !this.isPaused;
-      this.pushNotification(this.isPaused ? "Đã tạm dừng" : "Tiếp tục trận đấu", "#d97706");
+      this.pushNotification(this.isPaused ? "Game paused" : "Game resumed", "#d97706");
       return;
     }
     if (key === cfg.system.reset.toLowerCase()) {
@@ -473,6 +1172,26 @@ class TikTokWarfareGame {
     if (key === t1.comment.toLowerCase()) return this.triggerTeamComment("LEFT");
     if (key === t1.share.toLowerCase()) return this.triggerTeamShare("LEFT");
     if (key === t1.giftTier1.toLowerCase()) return this.triggerGift("LEFT", 1);
+    if (t1.giftFingerHeart && key === t1.giftFingerHeart.toLowerCase()) {
+      const caller = this.units.find(u => u.team === "LEFT" && u.isAlive) || this.spawnUnit("LEFT", "BlueDonator");
+      return this.triggerSwarmFromUnit(caller, "Finger Heart");
+    }
+    if (t1.giftDivineFingers && key === t1.giftDivineFingers.toLowerCase()) {
+      const caller = this.units.find(u => u.team === "LEFT" && u.isAlive) || this.spawnUnit("LEFT", "BlueDonator");
+      return this.triggerCloneArmyFromUnit(caller, "Divine Fingers");
+    }
+    if (t1.giftSunglasses && key === t1.giftSunglasses.toLowerCase()) {
+      const caller = this.units.find(u => u.team === "LEFT" && u.isAlive) || this.spawnUnit("LEFT", "BlueDonator");
+      return this.triggerGroundSlamFromUnit(caller, "Sunglasses");
+    }
+    if (t1.giftCorgi && key === t1.giftCorgi.toLowerCase()) {
+      const caller = this.units.find(u => u.team === "LEFT" && u.isAlive) || this.spawnUnit("LEFT", "BlueDonator");
+      return this.triggerFlameBreathFromUnit(caller, "Corgi");
+    }
+    if (t1.giftBracelet && key === t1.giftBracelet.toLowerCase()) {
+      const caller = this.units.find(u => u.team === "LEFT" && u.isAlive) || this.spawnUnit("LEFT", "BlueDonator");
+      return this.triggerCrescentWaveFromUnit(caller, "Team Bracelet");
+    }
     if (key === t1.giftTier2.toLowerCase()) return this.triggerGift("LEFT", 2);
     if (key === t1.giftTier3.toLowerCase()) return this.triggerGift("LEFT", 3);
     if (key === t1.giftTier4.toLowerCase()) return this.triggerGift("LEFT", 4);
@@ -480,10 +1199,30 @@ class TikTokWarfareGame {
     // Phe 2
     const t2 = cfg.team2.keybinds;
     if (key === t2.spawn.toLowerCase()) return this.spawnUnit("RIGHT", window.avatarManager.getRandomName());
-    if (key === t2.like.toLowerCase()) return this.triggerTeamLike("RIGHT");
+    if (key === t2.like.toLowerCase() || key === "p" || key === "a") return this.triggerTeamLike("RIGHT");
     if (key === t2.comment.toLowerCase()) return this.triggerTeamComment("RIGHT");
-    if (key === t2.share.toLowerCase()) return this.triggerTeamShare("RIGHT");
+    if (key === t2.share.toLowerCase() || key === "o" || key === "d") return this.triggerTeamShare("RIGHT");
     if (key === t2.giftTier1.toLowerCase()) return this.triggerGift("RIGHT", 1);
+    if (t2.giftFingerHeart && key === t2.giftFingerHeart.toLowerCase()) {
+      const caller = this.units.find(u => u.team === "RIGHT" && u.isAlive) || this.spawnUnit("RIGHT", "RedDonator");
+      return this.triggerSwarmFromUnit(caller, "Finger Heart");
+    }
+    if (t2.giftDivineFingers && key === t2.giftDivineFingers.toLowerCase()) {
+      const caller = this.units.find(u => u.team === "RIGHT" && u.isAlive) || this.spawnUnit("RIGHT", "RedDonator");
+      return this.triggerCloneArmyFromUnit(caller, "Divine Fingers");
+    }
+    if (t2.giftSunglasses && key === t2.giftSunglasses.toLowerCase()) {
+      const caller = this.units.find(u => u.team === "RIGHT" && u.isAlive) || this.spawnUnit("RIGHT", "RedDonator");
+      return this.triggerGroundSlamFromUnit(caller, "Sunglasses");
+    }
+    if (t2.giftCorgi && key === t2.giftCorgi.toLowerCase()) {
+      const caller = this.units.find(u => u.team === "RIGHT" && u.isAlive) || this.spawnUnit("RIGHT", "RedDonator");
+      return this.triggerFlameBreathFromUnit(caller, "Corgi");
+    }
+    if (t2.giftBracelet && key === t2.giftBracelet.toLowerCase()) {
+      const caller = this.units.find(u => u.team === "RIGHT" && u.isAlive) || this.spawnUnit("RIGHT", "RedDonator");
+      return this.triggerCrescentWaveFromUnit(caller, "Team Bracelet");
+    }
     if (key === t2.giftTier2.toLowerCase()) return this.triggerGift("RIGHT", 2);
     if (key === t2.giftTier3.toLowerCase()) return this.triggerGift("RIGHT", 3);
     if (key === t2.giftTier4.toLowerCase()) return this.triggerGift("RIGHT", 4);
@@ -509,39 +1248,60 @@ class TikTokWarfareGame {
   // Khi có một tướng đạt chuỗi tiêu diệt lớn và tiến hóa thành TITAN BOSS
   onUnitMutatedToBoss(boss) {
     this.activeTitanBoss = boss;
-    const bossTeam = boss.team === "LEFT" ? "PHE LAM" : "PHE ĐỎ";
-    const hunterTeam = boss.team === "LEFT" ? "PHE ĐỎ" : "PHE LAM";
+    const bossTeam = boss.team === "LEFT" ? this.config.team1.name : this.config.team2.name;
+    const hunterTeam = boss.team === "LEFT" ? this.config.team2.name : this.config.team1.name;
     const bossColor = boss.team === "LEFT" ? "#0284c7" : "#e11d48";
 
-    this.triggerMegaBanner(`👑 ${boss.name} TIẾN HÓA THÀNH TITAN BOSS (${bossTeam})!`);
-    this.pushNotification(`⚠️ BÁO ĐỘNG ĐẠI CHIẾN: ${boss.name} đã trở thành Titan Boss! Toàn bộ người xem gia nhập ${hunterTeam} để săn Boss!`, bossColor);
+    this.triggerMegaBanner(`👑 ${boss.name} EVOLVED INTO TITAN BOSS (${bossTeam})!`);
+    this.pushNotification(`⚠️ TITAN BOSS ALERT: ${boss.name} became Titan Boss! All ${hunterTeam} Hunters gain +50% Damage & +30% Speed!`, bossColor);
 
     const banner = document.getElementById("bossRaidBanner");
     const title = document.getElementById("bossRaidTitle");
     const sub = document.getElementById("bossRaidSub");
     const fill = document.getElementById("bossHpFill");
     if (banner && title && fill) {
-      banner.classList.remove("hidden");
+      banner.classList.remove("hidden", "enraged");
       title.innerText = `Boss: ${boss.name} (${bossTeam})`;
       fill.style.width = "100%";
-      if (sub) sub.innerText = `Khóa phe ${bossTeam}! Toàn bộ người xem gia nhập ${hunterTeam} để hạ gục Boss!`;
+      if (sub) sub.innerText = `${bossTeam} locked! Hunters gain +50% Damage & +30% Speed!`;
+    }
+  }
+
+  // Khi Titan Boss bị tụt máu dưới 50% -> Kích hoạt Phase 2 Cuồng Nộ
+  onBossEnrage(boss) {
+    window.soundEngine.playMegaNuke();
+    window.fxManager.triggerShake(14, 600);
+    window.fxManager.spawnShockwave(boss.x, boss.y, 280, "#e11d48", 12);
+    this.triggerMegaBanner(`🔥 WARNING: TITAN BOSS ENRAGED (PHASE 2 - TAKES +20% DAMAGE)!`);
+    this.pushNotification(`⚠️ TITAN BOSS ENRAGED: Attack speed +25%, but takes +20% Hunter damage!`, "#e11d48");
+
+    const banner = document.getElementById("bossRaidBanner");
+    if (banner) {
+      banner.classList.add("enraged");
+    }
+    const title = document.getElementById("bossRaidTitle");
+    if (title) {
+      title.innerText = `🔥 ENRAGED BOSS: ${boss.name}`;
+    }
+    const sub = document.getElementById("bossRaidSub");
+    if (sub) {
+      sub.innerText = `⚠️ Phase 2 Enraged! Hunters deal +20% extra damage to Boss!`;
     }
   }
 
   // Khi TITAN BOSS bị tiêu diệt
   onTitanBossDefeated(boss, killer) {
-    const killerName = killer ? killer.name : "Liên Minh Thợ Săn";
-    const hunterTeam = boss.team === "LEFT" ? "PHE ĐỎ" : "PHE LAM";
+    const killerName = killer ? killer.name : "Hunter Alliance";
+    const hunterTeam = boss.team === "LEFT" ? this.config.team2.name : this.config.team1.name;
     const hunterColor = boss.team === "LEFT" ? "#e11d48" : "#0284c7";
 
-    this.triggerMegaBanner(`🎉 ${killerName} ĐÃ HẠ GỤC TITAN BOSS! ${hunterTeam} CHIẾN THẮNG!`);
-    this.pushNotification(`🏆 TITAN BOSS ĐÃ BỊ TIÊU DIỆT! ${killerName} nhận thưởng 5000 XP! Cân bằng 2 phe trở lại!`, hunterColor);
+    this.triggerMegaBanner(`🎉 ${killerName} DEFEATED TITAN BOSS! ${hunterTeam} VICTORY!`);
+    this.pushNotification(`🏆 TITAN BOSS DEFEATED! ${killerName} awarded 1,600 XP! Teams rebalanced!`, hunterColor);
     window.soundEngine.playMegaNuke();
     window.fxManager.triggerShake(20, 1000);
 
-    // Thưởng kinh nghiệm và khiên lớn cho thợ săn kết liễu
+    // Thưởng khiên Aegis thần thoại cho thợ săn kết liễu
     if (killer && killer.isAlive) {
-      killer.gainXp(3000);
       killer.applyShield(3500, 12000);
     }
 
@@ -549,17 +1309,22 @@ class TikTokWarfareGame {
 
     const banner = document.getElementById("bossRaidBanner");
     if (banner) {
+      banner.classList.remove("enraged");
       banner.classList.add("hidden");
     }
   }
 
   spawnUnit(team, name, avatarUrl = null) {
-    const spawnMargin = 80;
+    // Khởi tạo cụm hình khối trung lập khi có tướng đầu tiên tham chiến
+    if (this.shapes.length === 0) {
+      this.initShapes();
+    }
+
     const isLeft = team === "LEFT";
-    // Tản rộng đều hai bên cánh, giữ trung tâm rộng rãi cho đạn và hình khối farm
+    // Phân bổ vùng chiến tuyến tự nhiên: Phe Lam (18% - 38%), Phe Đỏ (62% - 82%)
     const x = isLeft
-      ? Math.random() * (this.width * 0.25) + spawnMargin
-      : this.width - spawnMargin - Math.random() * (this.width * 0.25);
+      ? Math.random() * (this.width * 0.20) + (this.width * 0.18)
+      : (this.width * 0.82) - Math.random() * (this.width * 0.20);
     const y = Math.random() * (this.height - 240) + 120;
 
     const unit = new Unit(this.unitIdCounter++, name, team, x, y, this.config, avatarUrl);
@@ -572,16 +1337,67 @@ class TikTokWarfareGame {
   }
 
   triggerTeamLike(team) {
-    const allies = this.units.filter(u => u.team === team && u.isAlive);
-    const enemies = this.units.filter(u => u.team !== team && u.isAlive);
+    // Tái sử dụng scratch arrays đã phân loại sẵn, 0 byte allocation
+    const allies = team === "LEFT" ? this.leftUnits : this.rightUnits;
+    const enemies = team === "LEFT" ? this.rightUnits : this.leftUnits;
     if (allies.length === 0) return;
 
     if (team === "LEFT") this.scores.team1.likes++;
     else this.scores.team2.likes++;
 
     const shooters = [...allies].sort(() => 0.5 - Math.random()).slice(0, Math.min(3, allies.length));
+    const enemyClones = team === "LEFT" ? this.rightClones : this.leftClones;
+    const enemySwarms = team === "LEFT" ? this.rightSwarms : this.leftSwarms;
     shooters.forEach(shooter => {
-      let target = enemies.length > 0 ? enemies[Math.floor(Math.random() * enemies.length)] : null;
+      let target = null;
+      let bestDist = Infinity;
+      const forwardDir = shooter.team === "LEFT" ? 1 : -1;
+      for (let i = 0; i < enemies.length; i++) {
+        const e = enemies[i];
+        const dx = e.x - shooter.x;
+        const dy = e.y - shooter.y;
+        const isForward = (dx * forwardDir) > -40;
+        const d = Math.hypot(dx, dy);
+        const score = (isForward ? 0 : 2000) + d;
+        if (score < bestDist) {
+          bestDist = score;
+          target = e;
+        }
+      }
+      if (enemyClones && enemyClones.length > 0) {
+        for (let i = 0; i < enemyClones.length; i++) {
+          const c = enemyClones[i];
+          if (!c.isAlive || !c.isSpawned) continue;
+          const dx = c.x - shooter.x;
+          const dy = c.y - shooter.y;
+          const isForward = (dx * forwardDir) > -40;
+          const d = Math.hypot(dx, dy);
+          const score = (isForward ? 0 : 2000) + d;
+          if (score < bestDist) {
+            bestDist = score;
+            target = c;
+          }
+        }
+      }
+      if (enemySwarms && enemySwarms.length > 0) {
+        for (let s = 0; s < enemySwarms.length; s++) {
+          const swarm = enemySwarms[s];
+          if (!swarm || !swarm.isAlive || !swarm.creatures) continue;
+          for (let cIdx = 0; cIdx < swarm.creatures.length; cIdx++) {
+            const cr = swarm.creatures[cIdx];
+            if (!cr || !cr.isAlive) continue;
+            const dx = cr.x - shooter.x;
+            const dy = cr.y - shooter.y;
+            const isForward = (dx * forwardDir) > -40;
+            const d = Math.hypot(dx, dy);
+            const score = (isForward ? 0 : 2000) + d;
+            if (score < bestDist) {
+              bestDist = score;
+              target = cr;
+            }
+          }
+        }
+      }
       if (!target && this.shapes.length > 0) {
         target = this.shapes[Math.floor(Math.random() * this.shapes.length)];
       }
@@ -594,8 +1410,8 @@ class TikTokWarfareGame {
   }
 
   triggerTeamComment(team) {
-    const allies = this.units.filter(u => u.team === team && u.isAlive);
-    const enemies = this.units.filter(u => u.team !== team && u.isAlive);
+    const allies = team === "LEFT" ? this.leftUnits : this.rightUnits;
+    const enemies = team === "LEFT" ? this.rightUnits : this.leftUnits;
     if (allies.length === 0) return;
 
     if (team === "LEFT") this.scores.team1.comments++;
@@ -606,7 +1422,7 @@ class TikTokWarfareGame {
 
     window.soundEngine.playShockwave();
     window.fxManager.spawnShockwave(frontline.x, frontline.y, skillCfg.radius, frontline.color, 9);
-    window.fxManager.spawnSpeechBubble(frontline, "XUNG KÍCH!");
+    window.fxManager.spawnSpeechBubble(frontline, "SHOCKWAVE!");
     window.fxManager.triggerShake(6, 200);
 
     enemies.forEach(e => {
@@ -623,30 +1439,53 @@ class TikTokWarfareGame {
     this.statsDirty = true;
   }
 
-  triggerTeamShare(team) {
+  triggerTeamShare(team, userUnit = null) {
     const allies = this.units.filter(u => u.team === team && u.isAlive);
     if (allies.length === 0) return;
 
     if (team === "LEFT") this.scores.team1.shares++;
     else this.scores.team2.shares++;
 
+    const caller = userUnit && userUnit.isAlive
+      ? userUnit
+      : allies[Math.floor(Math.random() * allies.length)];
+
+    // 1. Kích hoạt Money Gun (Bão bom chùm tiền tài pháo kích phe địch)
+    this.triggerMoneyGunFromUnit(caller, "Money Gun (Share Live)");
+
+    // 2. Kèm khiên bảo hộ nhẹ cho toàn đội
     const shareCfg = this.config.balance.shareSkill;
     window.soundEngine.playShield();
-
     allies.forEach(ally => {
       ally.applyShield(shareCfg.shieldAmount, shareCfg.duration);
       ally.heal(shareCfg.healAmount);
-      window.fxManager.spawnSpeechBubble(ally, "KHIÊN HÀO QUANG!");
     });
 
-    this.pushNotification(`${team === "LEFT" ? "Phe Lam" : "Phe Đỏ"} kích hoạt Khiên Toàn Đội!`, "#0284c7");
+    this.statsDirty = true;
+  }
+
+  triggerTeamShieldFromComments(team) {
+    const allies = this.units.filter(u => u.team === team && u.isAlive);
+    if (allies.length === 0) return;
+
+    const shareCfg = this.config.balance.shareSkill;
+    window.soundEngine.playShield();
+    allies.forEach(ally => {
+      ally.applyShield(shareCfg.shieldAmount || 1200, shareCfg.duration || 4000);
+      ally.heal(shareCfg.healAmount || 800);
+      window.fxManager.spawnSpeechBubble(ally, "AEGIS SHIELD!");
+    });
+
+    const teamTitle = team === "LEFT" ? this.config.team1.name : this.config.team2.name;
+    const teamColor = team === "LEFT" ? "#0284c7" : "#e11d48";
+    this.pushNotification(`${teamTitle} reached 100 Shields -> Aegis Team Shield Activated! 🛡️`, teamColor);
     this.statsDirty = true;
   }
 
   triggerGift(team, tier) {
     const allies = this.units.filter(u => u.team === team && u.isAlive);
-    const caller = allies[Math.floor(Math.random() * allies.length)] || { x: this.width * 0.5, y: this.height * 0.5, name: "Khán giả", color: "#0284c7", team: team };
-    this.triggerGiftFromUnit(caller, tier, `Quà Cấp ${tier}`);
+    const caller = allies[Math.floor(Math.random() * allies.length)] || { x: this.width * 0.5, y: this.height * 0.5, name: "Spectator", color: "#0284c7", team: team };
+    this.triggerGiftFromUnit(caller, tier, `Tier ${tier} Gift`);
   }
 
   triggerMegaBanner(text) {
@@ -663,13 +1502,73 @@ class TikTokWarfareGame {
     }
   }
 
+  showTopGiftAnnouncement(donorName, giftName, skillDesc, tier = 1, avatar = null) {
+    const container = document.getElementById("topGiftAnnouncer");
+    if (!container) return;
+
+    let icon = "🌹";
+    const gLower = (giftName || "").toLowerCase();
+    if (gLower.includes("bracelet") || gLower.includes("vòng tay")) icon = "📿";
+    else if (gLower.includes("finger heart") || gLower.includes("bắn tim") || gLower.includes("perfume") || gLower.includes("nước hoa")) icon = "🧴";
+    else if (gLower.includes("hand heart") || gLower.includes("tim tay") || gLower.includes("divine")) icon = "🫶";
+    else if (gLower.includes("sunglasses") || gLower.includes("kính râm")) icon = "🕶️";
+    else if (gLower.includes("corgi") || gLower.includes("phun lửa")) icon = "🐶";
+    else if (gLower.includes("donut") || gLower.includes("bánh rán")) icon = "🍩";
+    else if (gLower.includes("money gun") || gLower.includes("súng tiền") || gLower.includes("share")) icon = "💸";
+    else if (gLower.includes("rocket") || gLower.includes("tên lửa") || gLower.includes("pháo hoa")) icon = "🚀";
+    else if (tier === 2) icon = "🍩";
+    else if (tier === 3) icon = "💸";
+    else if (tier === 4) icon = "🚀";
+
+    const pill = document.createElement("div");
+    pill.className = `gift-announcement-pill tier-${tier}`;
+
+    const avatarSrc = typeof avatar === "string" ? avatar : (avatar && avatar.src ? avatar.src : "");
+    const avatarHtml = avatarSrc
+      ? `<img src="${avatarSrc}" class="gift-pill-avatar" alt="${donorName}" onerror="this.style.display='none'"/>`
+      : "";
+
+    const isShare = gLower.includes("share");
+    const isLike100 = gLower.includes("100 likes");
+
+    let actionFormatted = "";
+    if (isShare) {
+      actionFormatted = `<span class="gift-pill-action">shared the live</span> <span class="gift-pill-arrow">➜</span> <span class="gift-pill-skill">Activated ${skillDesc}</span>`;
+    } else if (isLike100) {
+      actionFormatted = `<span class="gift-pill-action">reached 100 Likes</span> <span class="gift-pill-arrow">➜</span> <span class="gift-pill-skill">Activated ${skillDesc}</span>`;
+    } else {
+      actionFormatted = `<span class="gift-pill-action">sent</span> <span class="gift-pill-name">${giftName}</span> <span class="gift-pill-arrow">➜</span> <span class="gift-pill-skill">Activated ${skillDesc}</span>`;
+    }
+
+    pill.innerHTML = `
+      ${avatarHtml}
+      <span class="gift-pill-icon">${icon}</span>
+      <span class="gift-pill-username">${donorName}</span>
+      ${actionFormatted}
+    `;
+
+    container.appendChild(pill);
+
+    while (container.children.length > 2) {
+      const oldest = container.firstChild;
+      oldest.remove();
+    }
+
+    setTimeout(() => {
+      if (pill.parentNode) {
+        pill.classList.add("fade-out");
+        setTimeout(() => pill.remove(), 350);
+      }
+    }, 3500);
+  }
+
   pushNotification(text, color = "#0f172a") {
-    const feed = document.getElementById("eventFeed");
+    const feed = document.getElementById("eventFeed") || document.getElementById("notificationFeed");
     if (!feed) return;
     const item = document.createElement("div");
     item.className = "event-item";
     item.style.borderLeftColor = color;
-    item.innerHTML = `<span style="color:${color}">⚡</span> ${text}`;
+    item.innerHTML = `<span class="event-dot" style="background:${color}; display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:8px; vertical-align:middle; box-shadow: 0 0 6px ${color};"></span> ${text}`;
     feed.prepend(item);
 
     while (feed.children.length > 6) {
@@ -690,11 +1589,11 @@ class TikTokWarfareGame {
     if (btn) {
       btn.classList.toggle("active", this.botSimulationActive);
       btn.innerHTML = this.botSimulationActive
-        ? `<span class="icon">🤖</span> Tắt Bot Preview (B)`
-        : `<span class="icon">🤖</span> Bật Bot Preview (B)`;
+        ? `<span class="icon">🤖</span> Stop Bots (B)`
+        : `<span class="icon">🤖</span> Start Bots (B)`;
     }
     this.pushNotification(
-      this.botSimulationActive ? "Đã BẬT chế độ Bot Preview tự động" : "Đã TẮT chế độ Bot Preview",
+      this.botSimulationActive ? "Bot Preview Mode ENABLED" : "Bot Preview Mode DISABLED",
       this.botSimulationActive ? "#16a34a" : "#e11d48"
     );
   }
@@ -702,6 +1601,26 @@ class TikTokWarfareGame {
   toggleHud() {
     const hud = document.getElementById("keybindsHud");
     if (hud) hud.classList.toggle("collapsed");
+  }
+
+  toggleCleanStreamMode(force = null) {
+    this.cleanStreamMode = force !== null ? force : !this.cleanStreamMode;
+    document.body.classList.toggle("clean-stream-mode", this.cleanStreamMode);
+
+    if (this.cleanStreamMode) {
+      // Close popovers, modals, and HUD if open
+      const popover = document.getElementById("liveSwitchPopover");
+      if (popover) popover.classList.add("hidden");
+      const modal = document.getElementById("settingsModal");
+      if (modal) modal.classList.add("hidden");
+      const hud = document.getElementById("keybindsHud");
+      if (hud) hud.classList.add("collapsed");
+      const studio = document.getElementById("testStudioHud");
+      if (studio) studio.classList.add("collapsed");
+      if (window.testStudio) window.testStudio.isOpen = false;
+    } else {
+      this.pushNotification("Clean Stream Mode DISABLED", "#0284c7");
+    }
   }
 
   toggleSettingsModal() {
@@ -716,17 +1635,30 @@ class TikTokWarfareGame {
     this.lasers = [];
     this.bombs = [];
     this.nukes = [];
+    this.turrets = [];
+    this.crescentWaves = [];
+    this.swarms = [];
+    this.cloneArmies = [];
+    this.groundSlams = [];
+    this.flameBreaths = [];
+    this.leftClones.length = 0;
+    this.rightClones.length = 0;
+    this.leftSwarms.length = 0;
+    this.rightSwarms.length = 0;
     this.shapes = [];
     this.userUnits.clear();
     this.topLikers.clear();
+    this.topLikersTeam1.clear();
+    this.topLikersTeam2.clear();
     this.topKillers.clear();
     this.scores = {
       team1: { kills: 0, likes: 0, comments: 0, shares: 0, gifts: 0 },
       team2: { kills: 0, likes: 0, comments: 0, shares: 0, gifts: 0 }
     };
+    this.teamShieldProgress = { LEFT: 0, RIGHT: 0 };
     this.setupInitialUnits();
     this.updateLeaderboardUI();
-    this.pushNotification("Đã khởi động lại trận đấu", "#d97706");
+    this.pushNotification("Match has been reset", "#d97706");
   }
 
   updateBotSimulation(now) {
@@ -771,13 +1703,40 @@ class TikTokWarfareGame {
     const leftCountEl = this.ui ? this.ui.leftCount : document.getElementById("leftCount");
     const rightCountEl = this.ui ? this.ui.rightCount : document.getElementById("rightCount");
 
+    const unitSuffix = "Units";
+
     if (leftScoreEl) leftScoreEl.innerText = this.scores.team1.kills;
     if (rightScoreEl) rightScoreEl.innerText = this.scores.team2.kills;
-    if (leftCountEl) leftCountEl.innerText = `${leftLiving} Tướng`;
-    if (rightCountEl) rightCountEl.innerText = `${rightLiving} Tướng`;
+    if (leftCountEl) leftCountEl.innerText = `${leftLiving} ${unitSuffix}`;
+    if (rightCountEl) rightCountEl.innerText = `${rightLiving} ${unitSuffix}`;
   }
 
   updateLeaderboardUI() {
+    const noneText = "None";
+    const likesText = "likes";
+    const killsText = "kills";
+
+    // 1. Top Blue Liker
+    let topLikerLeft = null;
+    let maxLikesLeft = 0;
+    for (const [name, count] of this.topLikersTeam1.entries()) {
+      if (count > maxLikesLeft) {
+        maxLikesLeft = count;
+        topLikerLeft = name;
+      }
+    }
+
+    // 2. Top Red Liker
+    let topLikerRight = null;
+    let maxLikesRight = 0;
+    for (const [name, count] of this.topLikersTeam2.entries()) {
+      if (count > maxLikesRight) {
+        maxLikesRight = count;
+        topLikerRight = name;
+      }
+    }
+
+    // 3. Global Top Liker (Fallback)
     let topLiker = null;
     let maxLikes = 0;
     for (const [name, count] of this.topLikers.entries()) {
@@ -787,24 +1746,83 @@ class TikTokWarfareGame {
       }
     }
 
-    let topKiller = null;
-    let maxKills = 0;
-    for (const [name, count] of this.topKillers.entries()) {
-      if (count > maxKills) {
-        maxKills = count;
-        topKiller = name;
+    // 4. Slayer MVP
+    let slayerTitle = noneText;
+    if (this.activeTitanBoss && this.activeTitanBoss.isAlive) {
+      const bossTeamTag = this.activeTitanBoss.team === "LEFT" 
+        ? "[BLUE TITAN]"
+        : "[RED TITAN]";
+      slayerTitle = `${this.activeTitanBoss.name} ${bossTeamTag}`;
+    } else {
+      let maxKills = 0;
+      let topKillerName = null;
+      let topKillerUnit = null;
+
+      // Index nhanh O(1) các tướng còn sống để không chạy .find() lặp bên dưới
+      const aliveByName = new Map();
+      for (let i = 0; i < this.units.length; i++) {
+        const u = this.units[i];
+        if (u.isAlive) {
+          aliveByName.set(u.name, u);
+          if (u.kills > maxKills) {
+            maxKills = u.kills;
+            topKillerName = u.name;
+            topKillerUnit = u;
+          }
+        }
+      }
+
+      for (const [name, count] of this.topKillers.entries()) {
+        if (count > maxKills) {
+          maxKills = count;
+          topKillerName = name;
+          topKillerUnit = aliveByName.get(name) || null;
+        }
+      }
+
+      if (maxKills > 0 && topKillerName) {
+        const classTag = topKillerUnit && topKillerUnit.classType !== "basic" ? ` - ${topKillerUnit.getClassName()}` : "";
+        slayerTitle = `${topKillerName} (${maxKills} ${killsText}${classTag})`;
+      } else {
+        // Tìm tướng điểm số cao nhất trong 1 lượt duyệt O(N), không cấp phát array filter + sort
+        let leader = null;
+        let maxScore = -1;
+        for (let i = 0; i < this.units.length; i++) {
+          const u = this.units[i];
+          if (u.isAlive) {
+            const score = u.level * 1000 + u.hp;
+            if (score > maxScore) {
+              maxScore = score;
+              leader = u;
+            }
+          }
+        }
+        if (leader) {
+          const classTag = leader.classType !== "basic" ? ` - ${leader.getClassName()}` : "";
+          const levelTag = `Lv.${leader.level}`;
+          slayerTitle = `${leader.name} (${levelTag}${classTag})`;
+        } else {
+          slayerTitle = noneText;
+        }
       }
     }
 
+    // Cập nhật DOM các phần tử mới & cũ
+    const likerLeftEl = document.getElementById("topLikerLeftName");
+    const likerRightEl = document.getElementById("topLikerRightName");
     const likerEl = this.ui ? this.ui.topLiker : document.getElementById("topLikerName");
     const killerEl = this.ui ? this.ui.topKiller : document.getElementById("topKillerName");
-    if (likerEl) likerEl.innerText = topLiker ? `${topLiker} (${maxLikes} tim)` : "Chưa có";
-    if (killerEl) killerEl.innerText = topKiller ? `${topKiller} (${maxKills} hạ)` : "Chưa có";
+
+    if (likerLeftEl) likerLeftEl.innerText = topLikerLeft ? `${topLikerLeft} (${maxLikesLeft} ${likesText})` : noneText;
+    if (likerRightEl) likerRightEl.innerText = topLikerRight ? `${topLikerRight} (${maxLikesRight} ${likesText})` : noneText;
+    if (likerEl) likerEl.innerText = topLiker ? `${topLiker} (${maxLikes} ${likesText})` : noneText;
+    if (killerEl) killerEl.innerText = slayerTitle;
   }
 
   update(dt, now) {
     if (this.isPaused) return;
 
+    this.updateMatchTimer(dt);
     this.updateBotSimulation(now);
 
     // 1. Cập nhật các hình khối Diep.io trung lập (In-place compaction)
@@ -833,14 +1851,47 @@ class TikTokWarfareGame {
     const leftUnits = this.leftUnits;
     const rightUnits = this.rightUnits;
 
+    // Phân loại bầy dơi theo phe để xử lý va chạm trúng đạn
+    this.leftSwarms.length = 0;
+    this.rightSwarms.length = 0;
+    for (let i = 0; i < this.swarms.length; i++) {
+      const s = this.swarms[i];
+      if (s.isAlive) {
+        if (s.team === "LEFT") this.leftSwarms.push(s);
+        else this.rightSwarms.push(s);
+      }
+    }
+    const leftSwarms = this.leftSwarms;
+    const rightSwarms = this.rightSwarms;
+
+    // Phân loại quân đoàn Clone theo phe để xử lý chắn đạn và chia hỏa lực
+    this.leftClones.length = 0;
+    this.rightClones.length = 0;
+    for (let i = 0; i < this.cloneArmies.length; i++) {
+      const army = this.cloneArmies[i];
+      if (army.isAlive) {
+        for (let j = 0; j < army.minions.length; j++) {
+          const c = army.minions[j];
+          if (c && c.isAlive) {
+            if (c.team === "LEFT") this.leftClones.push(c);
+            else this.rightClones.push(c);
+          }
+        }
+      }
+    }
+    const leftClones = this.leftClones;
+    const rightClones = this.rightClones;
+
     // 2. Cập nhật các tướng xe tăng
     for (let i = 0; i < this.units.length; i++) {
       const u = this.units[i];
       if (!u.isAlive) continue;
       const enemies = u.team === "LEFT" ? rightUnits : leftUnits;
       const allies = u.team === "LEFT" ? leftUnits : rightUnits;
+      const enemyClones = u.team === "LEFT" ? rightClones : leftClones;
+      const enemySwarms = u.team === "LEFT" ? rightSwarms : leftSwarms;
 
-      const bullet = u.update(dt, enemies, allies, this.width, this.height, this.shapes);
+      const bullet = u.update(dt, enemies, allies, this.width, this.height, this.shapes, enemyClones, enemySwarms);
       if (Array.isArray(bullet)) this.bullets.push(...bullet);
       else if (bullet) this.bullets.push(bullet);
     }
@@ -850,12 +1901,92 @@ class TikTokWarfareGame {
     for (let i = 0; i < this.bullets.length; i++) {
       const b = this.bullets[i];
       const enemies = b.owner.team === "LEFT" ? rightUnits : leftUnits;
-      b.update(dt, enemies, this.shapes);
+      const enemySwarms = b.owner.team === "LEFT" ? rightSwarms : leftSwarms;
+      const enemyClones = b.owner.team === "LEFT" ? rightClones : leftClones;
+      b.update(dt, enemies, this.shapes, enemySwarms, enemyClones);
       if (b.isAlive) {
         this.bullets[bWrite++] = b;
       }
     }
     this.bullets.length = bWrite;
+
+    // 3.5. Cập nhật tháp pháo tự hành Sentry Turret (Tier C / Rose)
+    let tWrite = 0;
+    for (let i = 0; i < this.turrets.length; i++) {
+      const t = this.turrets[i];
+      const enemies = t.team === "LEFT" ? rightUnits : leftUnits;
+      t.update(dt, enemies, this.shapes, this.bullets);
+      if (t.isAlive) {
+        this.turrets[tWrite++] = t;
+      }
+    }
+    this.turrets.length = tWrite;
+
+    // 3.6. Cập nhật Kiếm khí lưỡi liềm (Team Bracelet)
+    let cwWrite = 0;
+    for (let i = 0; i < this.crescentWaves.length; i++) {
+      const cw = this.crescentWaves[i];
+      const enemies = cw.owner.team === "LEFT" ? rightUnits : leftUnits;
+      const enemySwarms = cw.owner.team === "LEFT" ? rightSwarms : leftSwarms;
+      const enemyClones = cw.owner.team === "LEFT" ? rightClones : leftClones;
+      cw.update(dt, enemies, this.shapes, enemySwarms, enemyClones);
+      if (cw.isAlive) {
+        this.crescentWaves[cwWrite++] = cw;
+      }
+    }
+    this.crescentWaves.length = cwWrite;
+
+    // 3.7. Cập nhật Bầy bay (Finger Heart / Tier B)
+    let swWrite = 0;
+    for (let i = 0; i < this.swarms.length; i++) {
+      const s = this.swarms[i];
+      const enemies = s.team === "LEFT" ? rightUnits : leftUnits;
+      s.update(dt, enemies, this.shapes);
+      if (s.isAlive) {
+        this.swarms[swWrite++] = s;
+      }
+    }
+    this.swarms.length = swWrite;
+
+    // 3.8. Cập nhật Quân đoàn Clone (Divine Fingers / Tier B)
+    let caWrite = 0;
+    for (let i = 0; i < this.cloneArmies.length; i++) {
+      const ca = this.cloneArmies[i];
+      const enemies = ca.team === "LEFT" ? rightUnits : leftUnits;
+      ca.update(dt, enemies, this.shapes, this.width, this.height, this.bullets);
+      if (ca.isAlive) {
+        this.cloneArmies[caWrite++] = ca;
+      }
+    }
+    this.cloneArmies.length = caWrite;
+
+    // 3.85. Cập nhật Sóng xung kích đập đất (Tier B / Sunglasses)
+    let gsWrite = 0;
+    for (let i = 0; i < this.groundSlams.length; i++) {
+      const gs = this.groundSlams[i];
+      const enemies = gs.team === "LEFT" ? rightUnits : leftUnits;
+      const enemyClones = gs.team === "LEFT" ? rightClones : leftClones;
+      const enemySwarms = gs.team === "LEFT" ? rightSwarms : leftSwarms;
+      gs.update(dt, enemies, this.shapes, enemyClones, enemySwarms);
+      if (gs.isAlive) {
+        this.groundSlams[gsWrite++] = gs;
+      }
+    }
+    this.groundSlams.length = gsWrite;
+
+    // 3.86. Cập nhật Phun lửa + vũng cháy (Tier B / Corgi 299 Xu)
+    let fbWrite = 0;
+    for (let i = 0; i < this.flameBreaths.length; i++) {
+      const fb = this.flameBreaths[i];
+      const enemies = fb.team === "LEFT" ? rightUnits : leftUnits;
+      const enemyClones = fb.team === "LEFT" ? rightClones : leftClones;
+      const enemySwarms = fb.team === "LEFT" ? rightSwarms : leftSwarms;
+      fb.update(dt, enemies, this.shapes, enemyClones, enemySwarms);
+      if (fb.isAlive) {
+        this.flameBreaths[fbWrite++] = fb;
+      }
+    }
+    this.flameBreaths.length = fbWrite;
 
     // 4. Cập nhật tên lửa
     let rWrite = 0;
@@ -957,6 +2088,9 @@ class TikTokWarfareGame {
     const ctx = this.ctx;
     ctx.save();
 
+    // Hệ toạ độ chiến trường mở rộng 1.6x, hiển thị vừa khít toàn màn hình
+    ctx.setTransform(this.dpr * this.viewScale, 0, 0, this.dpr * this.viewScale, 0, 0);
+
     const shake = window.fxManager.shakeOffset;
     ctx.translate(shake.x, shake.y);
 
@@ -967,6 +2101,12 @@ class TikTokWarfareGame {
     // Vẽ hình khối Diep.io (Yellow Square, Triangle, Pentagon, Alpha Boss)
     for (let i = 0; i < this.shapes.length; i++) this.shapes[i].draw(ctx);
 
+    // Vẽ tháp pháo tự hành (Sentry Turrets)
+    for (let i = 0; i < this.turrets.length; i++) this.turrets[i].draw(ctx);
+
+    // Vẽ Kiếm khí lưỡi liềm (Crescent Blade Waves)
+    for (let i = 0; i < this.crescentWaves.length; i++) this.crescentWaves[i].draw(ctx);
+
     for (let i = 0; i < this.lasers.length; i++) this.lasers[i].draw(ctx);
     for (let i = 0; i < this.nukes.length; i++) this.nukes[i].draw(ctx);
 
@@ -974,83 +2114,203 @@ class TikTokWarfareGame {
     for (let i = 0; i < this.rockets.length; i++) this.rockets[i].draw(ctx);
     for (let i = 0; i < this.bullets.length; i++) this.bullets[i].draw(ctx);
 
-    // Sắp xếp z-index không sinh rác bộ nhớ GC
-    if (!this.sortedUnits) this.sortedUnits = [];
-    this.sortedUnits.length = 0;
-    for (let i = 0; i < this.units.length; i++) {
-      if (this.units[i].isAlive) this.sortedUnits.push(this.units[i]);
+    // Vẽ Quân đoàn Clone (Divine Fingers / Tier B)
+    for (let i = 0; i < this.cloneArmies.length; i++) this.cloneArmies[i].draw(ctx);
+
+    // Vẽ Sóng xung kích đập đất (Sunglasses / Tier B) trên mặt đất
+    for (let i = 0; i < this.groundSlams.length; i++) this.groundSlams[i].draw(ctx);
+
+    // Vẽ Vũng cháy lập lòe dưới mặt đất (Corgi 299 Xu)
+    for (let i = 0; i < this.flameBreaths.length; i++) this.flameBreaths[i].drawGround(ctx);
+
+    // Sắp xếp z-index không sinh rác bộ nhớ GC (throttle sort mỗi 3 frames để tiết kiệm CPU)
+    this.zSortFrame = (this.zSortFrame || 0) + 1;
+    if (this.zSortFrame % 3 === 0 || this.sortedUnits.length === 0) {
+      this.sortedUnits.length = 0;
+      for (let i = 0; i < this.units.length; i++) {
+        if (this.units[i].isAlive) this.sortedUnits.push(this.units[i]);
+      }
+      this.sortedUnits.sort((a, b) => a.y - b.y);
     }
-    this.sortedUnits.sort((a, b) => a.y - b.y);
     for (let i = 0; i < this.sortedUnits.length; i++) {
-      this.sortedUnits[i].draw(ctx);
+      const u = this.sortedUnits[i];
+      if (u.isAlive) u.draw(ctx);
     }
+
+    // Vẽ Bầy bay (Flying Swarm) ở layer trên không trung
+    for (let i = 0; i < this.swarms.length; i++) this.swarms[i].draw(ctx);
+
+    // Vẽ Luồng lửa hình nón, khói đen bốc lên & tàn lửa (Corgi 299 Xu)
+    for (let i = 0; i < this.flameBreaths.length; i++) this.flameBreaths[i].draw(ctx);
 
     window.fxManager.draw(ctx);
 
     ctx.restore();
   }
 
-  drawBattleGrid(ctx) {
+  // Vạch kẻ thẳng tối giản ngăn đôi chiến tuyến (Trùng khớp 100% với đường lưới ô vuông)
+  drawCenterLine(ctx) {
+    const midX = Math.round(this.width * 0.5) + 0.5;
     ctx.save();
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
-    ctx.lineWidth = 1;
-    const gridSize = 48;
-
+    ctx.strokeStyle = "rgba(100, 116, 139, 0.42)";
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    for (let x = 0; x <= this.width; x += gridSize) {
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, this.height);
-    }
-    for (let y = 0; y <= this.height; y += gridSize) {
-      ctx.moveTo(0, y);
-      ctx.lineTo(this.width, y);
-    }
+    ctx.moveTo(midX, 0);
+    ctx.lineTo(midX, this.height);
     ctx.stroke();
-
-    // Vùng lãnh thổ phe dạng Light Mode tinh tế
-    const leftGrad = ctx.createRadialGradient(0, this.height / 2, 0, 0, this.height / 2, this.width * 0.5);
-    leftGrad.addColorStop(0, "rgba(2, 132, 199, 0.08)");
-    leftGrad.addColorStop(1, "rgba(248, 250, 252, 0)");
-    ctx.fillStyle = leftGrad;
-    ctx.fillRect(0, 0, this.width / 2, this.height);
-
-    const rightGrad = ctx.createRadialGradient(this.width, this.height / 2, 0, this.width, this.height / 2, this.width * 0.5);
-    rightGrad.addColorStop(0, "rgba(225, 29, 72, 0.08)");
-    rightGrad.addColorStop(1, "rgba(248, 250, 252, 0)");
-    ctx.fillStyle = rightGrad;
-    ctx.fillRect(this.width / 2, 0, this.width / 2, this.height);
-
     ctx.restore();
   }
 
-  drawCenterLine(ctx) {
-    const midX = this.width / 2;
-    ctx.save();
+  // Quản lý Chế độ chơi: Vô Tận (Endless) vs Đấu 30 Phút (Timed Match)
+  setGameMode(mode, durationMinutes = 30) {
+    this.gameMode = mode === "timed" ? "timed" : "endless";
+    this.matchDurationMs = durationMinutes * 60 * 1000;
+    this.matchTimeRemaining = this.matchDurationMs;
+    this.isMatchFinished = false;
+    this.restartCountdown = 0;
+    this.hideVictoryOverlay();
+    this.updateMatchHud();
+    this.pushNotification(
+      this.gameMode === "timed" 
+        ? `Switched to: ${durationMinutes}-Min Timed Match ⏱️`
+        : "Switched to: Endless Mode ♾️",
+      "#0284c7"
+    );
+  }
 
-    ctx.setLineDash([12, 10]);
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(midX, 60);
-    ctx.lineTo(midX, this.height);
-    ctx.stroke();
+  updateMatchTimer(dt) {
+    if (this.gameMode === "timed" && !this.isMatchFinished) {
+      this.matchTimeRemaining = Math.max(0, this.matchTimeRemaining - dt);
+      this.updateMatchHud();
+      if (this.matchTimeRemaining <= 0) {
+        this.finishTimedMatch();
+      }
+    } else if (this.isMatchFinished) {
+      this.restartCountdown = Math.max(0, this.restartCountdown - dt);
+      this.updateRestartCountdownUI();
+      if (this.restartCountdown <= 0) {
+        this.startNewMatch();
+      }
+    }
+  }
 
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.arc(midX, this.height / 2, 30, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+  updateMatchHud() {
+    const modeLabel = document.getElementById("matchModeLabel");
+    const timerDisplay = document.getElementById("matchTimerDisplay");
+    if (!modeLabel || !timerDisplay) return;
 
-    ctx.font = "bold 13px 'Inter', sans-serif";
-    ctx.fillStyle = "#475569";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("VS", midX, this.height / 2);
+    if (this.gameMode === "endless") {
+      modeLabel.innerText = "GAME MODE";
+      timerDisplay.innerText = "⚡ ENDLESS";
+      timerDisplay.className = "match-timer-display endless";
+    } else {
+      const totalSec = Math.ceil(this.matchTimeRemaining / 1000);
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      modeLabel.innerText = "30-MIN TIMED";
+      timerDisplay.innerText = `⏱️ ${formatted}`;
+      timerDisplay.className = totalSec <= 60 ? "match-timer-display critical" : "match-timer-display timed";
+    }
+  }
 
-    ctx.restore();
+  finishTimedMatch() {
+    if (this.isMatchFinished) return;
+    this.isMatchFinished = true;
+    this.restartCountdown = 15000; // 15-second intermission before new match
+
+    const blueKills = this.scores.team1.kills;
+    const redKills = this.scores.team2.kills;
+    const blueLikes = this.scores.team1.likes;
+    const redLikes = this.scores.team2.likes;
+
+    let winner = "DRAW";
+    if (blueKills > redKills) winner = "BLUE";
+    else if (redKills > blueKills) winner = "RED";
+    else if (blueLikes > redLikes) winner = "BLUE";
+    else if (redLikes > blueLikes) winner = "RED";
+
+    // Sound effect & fireworks
+    if (window.soundEngine && window.soundEngine.playLevelUp) {
+      window.soundEngine.playLevelUp();
+    }
+    if (window.fxManager && window.fxManager.spawnExplosion) {
+      for (let i = 0; i < 8; i++) {
+        setTimeout(() => {
+          if (window.fxManager) {
+            const rx = this.width * (0.2 + Math.random() * 0.6);
+            const ry = this.height * (0.2 + Math.random() * 0.5);
+            const col = winner === "BLUE" ? "#0284c7" : winner === "RED" ? "#e11d48" : "#f59e0b";
+            window.fxManager.spawnExplosion(rx, ry, 35, col, [3, 8]);
+          }
+        }, i * 200);
+      }
+    }
+
+    this.showVictoryOverlay(winner, blueKills, redKills, blueLikes, redLikes);
+  }
+
+  showVictoryOverlay(winner, blueKills, redKills, blueLikes, redLikes) {
+    const overlay = document.getElementById("matchVictoryOverlay");
+    const title = document.getElementById("victoryTitle");
+    const subtitle = document.getElementById("victorySubtitle");
+    const blueScore = document.getElementById("vicBlueScore");
+    const redScore = document.getElementById("vicRedScore");
+    const blueLikesEl = document.getElementById("vicBlueLikes");
+    const redLikesEl = document.getElementById("vicRedLikes");
+
+    if (overlay && title) {
+      if (winner === "BLUE") {
+        title.innerText = "🏆 BLUE TEAM VICTORIOUS!";
+        title.className = "victory-title blue-win";
+        if (subtitle) subtitle.innerText = "Azure Vanguard dominated the battlefield and claimed victory!";
+      } else if (winner === "RED") {
+        title.innerText = "🏆 RED TEAM VICTORIOUS!";
+        title.className = "victory-title red-win";
+        if (subtitle) subtitle.innerText = "Crimson Legion dominated the battlefield and claimed victory!";
+      } else {
+        title.innerText = "🤝 MATCH TIED!";
+        title.className = "victory-title draw-match";
+        if (subtitle) subtitle.innerText = "An evenly matched battle between both factions!";
+      }
+
+      if (blueScore) blueScore.innerText = `${blueKills} Kills`;
+      if (redScore) redScore.innerText = `${redKills} Kills`;
+      if (blueLikesEl) blueLikesEl.innerText = `${blueLikes} Likes`;
+      if (redLikesEl) redLikesEl.innerText = `${redLikes} Likes`;
+
+      overlay.classList.remove("hidden");
+      overlay.classList.add("active");
+    }
+  }
+
+  hideVictoryOverlay() {
+    const overlay = document.getElementById("matchVictoryOverlay");
+    if (overlay) {
+      overlay.classList.remove("active");
+      overlay.classList.add("hidden");
+    }
+  }
+
+  updateRestartCountdownUI() {
+    const label = document.getElementById("victoryRestartLabel");
+    const fill = document.getElementById("victoryProgressFill");
+    if (label) {
+      const sec = Math.ceil(this.restartCountdown / 1000);
+      label.innerText = `Next match starts in: ${sec}s`;
+    }
+    if (fill) {
+      const pct = Math.max(0, Math.min(100, (this.restartCountdown / 15000) * 100));
+      fill.style.width = `${pct}%`;
+    }
+  }
+
+  startNewMatch() {
+    this.hideVictoryOverlay();
+    this.resetGame();
+    this.matchTimeRemaining = this.matchDurationMs;
+    this.isMatchFinished = false;
+    this.pushNotification("Starting a new 30-minute match!", "#10b981");
   }
 
   loop(timestamp) {
@@ -1064,6 +2324,23 @@ class TikTokWarfareGame {
   }
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  window.tiktokGame = new TikTokWarfareGame();
-});
+function initTikTokGame() {
+  if (!window.tiktokGame) {
+    window.tiktokGame = new TikTokWarfareGame();
+  }
+  return window.tiktokGame;
+}
+if (typeof window !== "undefined") {
+  window.TikTokWarfareGame = TikTokWarfareGame;
+  window.initTikTokGame = initTikTokGame;
+}
+if (typeof global !== "undefined") {
+  global.TikTokWarfareGame = TikTokWarfareGame;
+  global.initTikTokGame = initTikTokGame;
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initTikTokGame);
+} else {
+  initTikTokGame();
+}

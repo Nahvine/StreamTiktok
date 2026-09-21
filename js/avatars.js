@@ -8,10 +8,10 @@ class AvatarManager {
   constructor() {
     this.cache = new Map();
     this.nameList = [
-      "Nguyễn Văn An", "Trần Linh", "Minh Quân", "Hồng Ngọc", "Quốc Bảo",
-      "Gia Huy", "Thanh Trúc", "Tuấn Khang", "Bảo Châu", "Hoàng Long",
-      "Anh Thư", "Đức Phúc", "Kim Ngân", "Thành Đạt", "Quỳnh Anh",
-      "Chí Thiện", "Mai Linh", "Văn Hùng", "Phương Thảo", "Tiến Dũng"
+      "Alex Vance", "Cyber Ghost", "Nova Strike", "Shadow Fox", "Viper X",
+      "Phoenix", "Blaze", "Titan Slayer", "Echo Knight", "Pulse Hunter",
+      "Aero Dash", "Frost Wolf", "Storm Rider", "Neon Pulse", "Iron Claw",
+      "Apex Predator", "Zenith", "Quantum Rift", "Hyperion", "Vortex"
     ];
   }
 

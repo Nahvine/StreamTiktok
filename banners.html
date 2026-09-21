@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Live Warfare — Stream Overlay Banners & Rules</title>
+  
+  <!-- Modern Functional Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- html2canvas for 1-Click High-Res PNG Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       STAFF PRODUCT DESIGN SYSTEM: MONOCHROME BASELINE + REFINED ACCENTS
+       WCAG AA/AAA compliant contrast • Tabular numerals • Left-aligned hierarchy
+       ========================================================================== */
+    :root {
+      /* Neutral Scale (Slate / Zinc grayscale baseline) */
+      --zinc-950: #090d14;
+      --zinc-900: #0f1622;
+      --zinc-850: #151e2d;
+      --zinc-800: #1d283a;
+      --zinc-700: #334155;
+      --zinc-600: #475569;
+      --zinc-500: #64748b;
+      --zinc-400: #94a3b8;
+      --zinc-300: #cbd5e1;
+      --zinc-200: #e2e8f0;
+      --zinc-100: #f1f5f9;
+      --zinc-50:  #f8fafc;
+
+      /* Refined Semantic Accents (Subtle, desaturated, non-blinding) */
+      --blue-text: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.08);
+      --blue-border: rgba(56, 189, 248, 0.22);
+
+      --red-text: #fb7185;
+      --red-bg: rgba(251, 113, 133, 0.08);
+      --red-border: rgba(251, 113, 133, 0.22);
+
+      --amber-text: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.08);
+      --amber-border: rgba(245, 158, 11, 0.22);
+
+      --emerald-text: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.08);
+      --emerald-border: rgba(16, 185, 129, 0.22);
+
+      --purple-text: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.08);
+      --purple-border: rgba(168, 85, 247, 0.22);
+
+      /* Typography */
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background: var(--zinc-950);
+      color: var(--zinc-200);
+      font-family: var(--font-sans);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    /* Top Studio Navigation Bar */
+    .studio-toolbar {
+      width: 100%;
+      max-width: 1240px;
+      background: var(--zinc-900);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .studio-brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--zinc-800);
+      border: 1px solid var(--zinc-700);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: var(--zinc-100);
+    }
+
+    .studio-brand-text h1 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--zinc-50);
+      letter-spacing: -0.01em;
+    }
+
+    .studio-brand-text p {
+      font-size: 0.75rem;
+      color: var(--zinc-400);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      font-family: inherit;
+    }
+
+    .btn-secondary {
+      background: var(--zinc-800);
+      color: var(--zinc-300);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-secondary:hover {
+      background: var(--zinc-700);
+      color: var(--zinc-50);
+    }
+
+    .btn-secondary.active {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border-color: var(--blue-border);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald-text);
+      border-color: var(--emerald-border);
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    /* Workspace */
+    .studio-workspace {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 28px;
+      width: 100%;
+      max-width: 1400px;
+    }
+
+    /* ==========================================================================
+       9:16 LIVE PHONE CANVAS (1080 x 1920 Logical Pixels)
+       ========================================================================== */
+    .phone-viewport-container {
+      width: 540px;
+      height: 960px;
+      position: relative;
+      background: var(--zinc-900);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .canvas-scaler {
+      width: 1080px;
+      height: 1920px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: scale(0.5);
+      transform-origin: top left;
+      display: flex;
+      flex-direction: column;
+      background: var(--zinc-950);
+      overflow: hidden;
+    }
+
+    /* Safe-zone simulator */
+    .tiktok-safezone-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1080px;
+      height: 1920px;
+      pointer-events: none;
+      z-index: 50;
+      display: block;
+    }
+
+    .tiktok-safezone-overlay.hidden {
+      display: none;
+    }
+
+    .tt-header-safezone {
+      height: 120px;
+      padding: 24px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(180deg, rgba(9, 13, 20, 0.75) 0%, transparent 100%);
+    }
+
+    .tt-host-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 22, 34, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 14px 6px 6px;
+      border-radius: 24px;
+    }
+
+    .tt-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--zinc-700);
+      border: 1px solid var(--zinc-500);
+    }
+
+    .tt-username {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--zinc-100);
+    }
+
+    .tt-viewers-count {
+      background: rgba(15, 22, 34, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 7px 16px;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--zinc-300);
+    }
+
+    .tt-chat-safezone {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 1080px;
+      height: 340px;
+      padding: 20px 36px;
+      background: linear-gradient(0deg, rgba(9, 13, 20, 0.9) 0%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .tt-chat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(21, 30, 45, 0.75);
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 17px;
+      color: var(--zinc-200);
+      width: fit-content;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .tt-chat-pill .u-name {
+      color: var(--blue-text);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       SECTION 1: TOP BANNER (1080 x 420px) — REFINED METRIC HIERARCHY
+       ========================================================================== */
+    .banner-top-wrapper {
+      width: 1080px;
+      height: 420px;
+      position: relative;
+      background: linear-gradient(180deg, #0e1522 0%, #0a0f18 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      padding: 22px 36px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* Top Brand & Faction Header */
+    .top-match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .faction-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: var(--zinc-850);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .faction-card.blue {
+      border-color: var(--blue-border);
+      background: linear-gradient(90deg, var(--blue-bg) 0%, var(--zinc-850) 100%);
+    }
+
+    .faction-card.red {
+      border-color: var(--red-border);
+      background: linear-gradient(90deg, var(--zinc-850) 0%, var(--red-bg) 100%);
+    }
+
+    .faction-icon {
+      font-size: 16px;
+    }
+
+    .faction-meta h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .faction-card.blue h3 { color: var(--blue-text); }
+    .faction-card.red h3 { color: var(--red-text); }
+
+    .faction-meta p {
+      font-size: 0.7rem;
+      color: var(--zinc-400);
+      font-weight: 500;
+    }
+
+    .brand-center-block {
+      text-align: center;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--amber-text);
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .brand-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--zinc-50);
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .brand-subtitle {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--blue-text);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* 3-Step Information Hierarchy */
+    .steps-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      flex: 1;
+    }
+
+    .step-box {
+      background: var(--zinc-850);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left; /* Left aligned for scanability */
+    }
+
+    .step-box.border-blue { border-top: 2px solid var(--blue-text); }
+    .step-box.border-purple { border-top: 2px solid var(--purple-text); }
+    .step-box.border-amber { border-top: 2px solid var(--amber-text); }
+
+    .step-lead {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .step-digit {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--zinc-800);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--zinc-200);
+      flex-shrink: 0;
+    }
+
+    .step-title-text h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--zinc-100);
+      line-height: 1.2;
+    }
+
+    .step-title-text span {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--zinc-400);
+      text-transform: uppercase;
+    }
+
+    .step-content {
+      font-size: 0.8rem;
+      color: var(--zinc-300);
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      width: fit-content;
+    }
+
+    .tag-badge.blue {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border: 1px solid var(--blue-border);
+    }
+
+    .tag-badge.purple {
+      background: var(--purple-bg);
+      color: var(--purple-text);
+      border: 1px solid var(--purple-border);
+    }
+
+    .tag-badge.amber {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    /* Top Ticker / Rules */
+    .top-meta-bar {
+      margin-top: 12px;
+      background: var(--zinc-900);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .meta-bar-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--zinc-400);
+    }
+
+    .meta-bar-item b {
+      color: var(--zinc-200);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--emerald-text);
+      border-radius: 50%;
+    }
+
+    /* ==========================================================================
+       SECTION 2: GAMEPLAY PREVIEW CANVAS (1080 x 860px)
+       ========================================================================== */
+    .gameplay-stage-area {
+      width: 1080px;
+      height: 860px;
+      background: #080c14;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .gameplay-grid {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .gameplay-placeholder-box {
+      position: relative;
+      z-index: 2;
+      text-align: left;
+      padding: 24px 28px;
+      background: var(--zinc-900);
+      border: 1px dashed var(--zinc-700);
+      border-radius: 14px;
+      max-width: 600px;
+    }
+
+    .gameplay-placeholder-box h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--zinc-100);
+      margin-bottom: 4px;
+    }
+
+    .gameplay-placeholder-box p {
+      font-size: 0.85rem;
+      color: var(--zinc-400);
+      line-height: 1.5;
+    }
+
+    .gameplay-vs-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-top: 16px;
+    }
+
+    .mecha-unit-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .mecha-unit-pill.blue {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border: 1px solid var(--blue-border);
+    }
+
+    .mecha-unit-pill.red {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid var(--red-border);
+    }
+
+    /* ==========================================================================
+       SECTION 3: BOTTOM BANNER (1080 x 640px) — EVOLUTIONS & ARMORY
+       ========================================================================== */
+    .banner-bottom-wrapper {
+      width: 1080px;
+      height: 640px;
+      position: relative;
+      background: linear-gradient(180deg, #0b111c 0%, #080c14 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 36px 24px 36px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .bottom-columns-grid {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .panel-card {
+      background: var(--zinc-850);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .panel-headline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 8px;
+    }
+
+    .panel-headline-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--zinc-100);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-headline-badge {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .panel-headline-badge.blue {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border: 1px solid var(--blue-border);
+    }
+
+    .panel-headline-badge.amber {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    /* 5 Class Cards */
+    .class-cards-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .class-item {
+      background: var(--zinc-900);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 8px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .class-item-icon {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .class-item-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--zinc-100);
+    }
+
+    .class-item-key {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--blue-border);
+    }
+
+    .class-item-desc {
+      font-size: 0.6rem;
+      color: var(--zinc-400);
+      line-height: 1.15;
+    }
+
+    /* Command Rows */
+    .commands-container {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--zinc-900);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .cmd-keys {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kbd-chip {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--zinc-800);
+      color: var(--zinc-200);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--zinc-700);
+    }
+
+    .cmd-label {
+      font-size: 0.75rem;
+      color: var(--zinc-300);
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .cmd-label b {
+      color: var(--blue-text);
+    }
+
+    /* 8 Tactical Armory Cards */
+    .armory-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+
+    .armory-item {
+      background: var(--zinc-900);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .armory-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .armory-item-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .armory-price-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--amber-border);
+    }
+
+    .armory-item-body {
+      margin-top: 4px;
+    }
+
+    .armory-item-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--zinc-100);
+      line-height: 1.2;
+    }
+
+    .armory-item-skill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--blue-text);
+      margin-top: 1px;
+    }
+
+    .armory-item.purple .armory-item-skill { color: var(--purple-text); }
+    .armory-item.amber .armory-item-skill { color: var(--amber-text); }
+    .armory-item.red .armory-item-skill { color: var(--red-text); }
+
+    .armory-item-desc {
+      font-size: 0.62rem;
+      color: var(--zinc-400);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    /* Bottom Sub-Bar */
+    .bottom-meta-bar {
+      margin-top: 12px;
+      background: var(--zinc-900);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bottom-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--zinc-400);
+    }
+
+    .bottom-meta-item b {
+      color: var(--amber-text);
+    }
+
+    /* Standalone Views */
+    .standalone-container {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+      width: 1080px;
+    }
+
+    .standalone-container.active {
+      display: flex;
+    }
+
+    .standalone-preview-card {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    .standalone-tag {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      background: var(--zinc-900);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--blue-text);
+      font-weight: 600;
+      z-index: 10;
+    }
+
+    /* Sidebar Documentation */
+    .studio-sidebar {
+      flex: 1;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .info-card {
+      background: var(--zinc-900);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .info-card h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--zinc-100);
+      margin-bottom: 6px;
+    }
+
+    .info-card p {
+      font-size: 0.8rem;
+      color: var(--zinc-400);
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .specs-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .specs-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--zinc-300);
+      line-height: 1.35;
+    }
+
+    .specs-list li span {
+      background: var(--zinc-800);
+      color: var(--zinc-200);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      border: 1px solid var(--zinc-700);
+    }
+
+    /* Toast */
+    .status-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--zinc-800);
+      color: var(--zinc-100);
+      border: 1px solid var(--emerald-border);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+
+    .status-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Studio Navigation -->
+  <header class="studio-toolbar">
+    <div class="studio-brand">
+      <div class="studio-brand-icon">⚔️</div>
+      <div class="studio-brand-text">
+        <h1>TikTok Live Warfare — Banners & Rules Studio</h1>
+        <p>Monochrome Baseline • Tabular Numerals • WCAG Contrast</p>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <button class="btn btn-secondary active" onclick="switchView('full')" id="btnViewFull">9:16 Preview</button>
+      <button class="btn btn-secondary" onclick="switchView('top')" id="btnViewTop">Top (1080×420)</button>
+      <button class="btn btn-secondary" onclick="switchView('bottom')" id="btnViewBottom">Bottom (1080×640)</button>
+      
+      <button class="btn btn-secondary" onclick="toggleSafeZone()" id="btnSafeZone">Safe Zone</button>
+
+      <button class="btn btn-emerald" onclick="exportBanner('topBannerElement', 'top_banner_1080x420.png')">
+        Save Top (PNG)
+      </button>
+      <button class="btn btn-emerald" onclick="exportBanner('bottomBannerElement', 'bottom_banner_1080x640.png')">
+        Save Bottom (PNG)
+      </button>
+      <button class="btn btn-primary" onclick="exportFullOverlay()">
+        Save 9:16 Full
+      </button>
+    </div>
+  </header>
+
+  <!-- Workspace -->
+  <main class="studio-workspace">
+
+    <!-- 1. FULL 9:16 LIVE PHONE CANVAS -->
+    <div class="phone-viewport-container" id="fullPreviewContainer">
+      
+      <!-- 1080x1920 Native Scaled Canvas -->
+      <div class="canvas-scaler" id="fullStreamOverlay">
+        
+        <!-- TOP BANNER (1080 x 420px) -->
+        <section class="banner-top-wrapper" id="topBannerElement">
+          
+          <!-- Header Faction & Brand Row -->
+          <div class="top-match-header">
+            <!-- Blue Faction -->
+            <div class="faction-card blue">
+              <span class="faction-icon">🔵</span>
+              <div class="faction-meta">
+                <h3>AZURE VANGUARD</h3>
+                <p>Blue Faction • Left Base</p>
+              </div>
+            </div>
+
+            <!-- Center Brand -->
+            <div class="brand-center-block">
+              <div class="brand-badge">LIVE SHOWDOWN</div>
+              <h2 class="brand-title">TIKTOK LIVE WARFARE</h2>
+              <div class="brand-subtitle">Two-Faction Mecha Battle</div>
+            </div>
+
+            <!-- Red Faction -->
+            <div class="faction-card red">
+              <div class="faction-meta" style="text-align: right;">
+                <h3>CRIMSON LEGION</h3>
+                <p>Red Faction • Right Base</p>
+              </div>
+              <span class="faction-icon">🔴</span>
+            </div>
+          </div>
+
+          <!-- 3 Steps Grid (Left aligned, clean hierarchy) -->
+          <div class="steps-container">
+            <!-- Step 1 -->
+            <div class="step-box border-blue">
+              <div class="step-lead">
+                <div class="step-digit">01</div>
+                <div class="step-title-text">
+                  <h4>TAP TO SPAWN & SHOOT</h4>
+                  <span>Instant Entry</span>
+                </div>
+              </div>
+              <div class="step-content">
+                <p>Tap your screen (Like) to deploy your Mecha carrying your TikTok profile.</p>
+                <div class="tag-badge blue">1 Like = 1 Bullet • 100 Likes = Laser</div>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step-box border-purple">
+              <div class="step-lead">
+                <div class="step-digit">02</div>
+                <div class="step-title-text">
+                  <h4>COMMENT TO CONTROL</h4>
+                  <span>Chat Input</span>
+                </div>
+              </div>
+              <div class="step-content">
+                <p>Move via <span class="tag-badge purple">W / A / S / D</span> or <span class="tag-badge purple">up / down / left / right</span>.</p>
+                <div class="tag-badge purple">Type "shield" (100 team comments = +1200 HP)</div>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step-box border-amber">
+              <div class="step-lead">
+                <div class="step-digit">03</div>
+                <div class="step-title-text">
+                  <h4>GIFT SUPER WEAPONS</h4>
+                  <span>Combat Skills</span>
+                </div>
+              </div>
+              <div class="step-content">
+                <p>Send Roses, Donuts, Perfumes, Corgis to call heavy support.</p>
+                <div class="tag-badge amber">Universe = Full Screen Mega Nuke</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Meta Ticker -->
+          <div class="top-meta-bar">
+            <div class="meta-bar-item">
+              <div class="status-dot"></div>
+              <span><b>PROGRESSION:</b> Defeat units to gain XP and unlock Lv.1 to Lv.100 modular parts.</span>
+            </div>
+            <div class="meta-bar-item">
+              <span><b>5s Auto-Respawn:</b> Units return automatically after elimination.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- MIDDLE GAMEPLAY CANVAS AREA (1080 x 860px) -->
+        <section class="gameplay-stage-area">
+          <div class="gameplay-grid"></div>
+          
+          <div class="gameplay-placeholder-box">
+            <div class="brand-badge" style="margin-bottom: 6px;">GAMEPLAY SCENE (1080 × 860)</div>
+            <h3>OBS GAME CANVAS</h3>
+            <p>Your interactive web battle sits in this center viewport between top and bottom rule panels.</p>
+            
+            <div class="gameplay-vs-row">
+              <div class="mecha-unit-pill blue">🔵 Azure Units</div>
+              <span style="font-weight:700; color:var(--zinc-500);">VS</span>
+              <div class="mecha-unit-pill red">🔴 Crimson Units</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BOTTOM BANNER (1080 x 640px) -->
+        <section class="banner-bottom-wrapper" id="bottomBannerElement">
+          <div class="bottom-columns-grid">
+            
+            <!-- Left Panel: Classes & Movement -->
+            <div class="panel-card">
+              <div class="panel-headline">
+                <div class="panel-headline-title">
+                  <span>🛡️</span>
+                  <span>CLASS EVOLUTIONS</span>
+                </div>
+                <span class="panel-headline-badge blue">Unlock at Lv.3</span>
+              </div>
+
+              <!-- 5 Classes -->
+              <div class="class-cards-row">
+                <div class="class-item">
+                  <div class="class-item-icon">🛡️</div>
+                  <div class="class-item-name">TANK</div>
+                  <div class="class-item-key">Type '1'</div>
+                  <div class="class-item-desc">+75% HP<br>-35% DMG</div>
+                </div>
+
+                <div class="class-item">
+                  <div class="class-item-icon">🎯</div>
+                  <div class="class-item-name">SNIPER</div>
+                  <div class="class-item-key">Type '2'</div>
+                  <div class="class-item-desc">2.2x DMG<br>Far Sight</div>
+                </div>
+
+                <div class="class-item">
+                  <div class="class-item-icon">💚</div>
+                  <div class="class-item-name">HEALER</div>
+                  <div class="class-item-key">Type '3'</div>
+                  <div class="class-item-desc">+1000 Shield<br>Aura Heal</div>
+                </div>
+
+                <div class="class-item">
+                  <div class="class-item-icon">💥</div>
+                  <div class="class-item-name">CANNON</div>
+                  <div class="class-item-key">Type '4'</div>
+                  <div class="class-item-desc">2.75x DMG<br>Giant Shell</div>
+                </div>
+
+                <div class="class-item">
+                  <div class="class-item-icon">⚡</div>
+                  <div class="class-item-name">TWIN</div>
+                  <div class="class-item-key">Type '5'</div>
+                  <div class="class-item-desc">Dual Gun<br>2x Fire Rate</div>
+                </div>
+              </div>
+
+              <!-- Chat Commands -->
+              <div class="panel-headline" style="margin-top: 2px;">
+                <div class="panel-headline-title" style="font-size: 0.86rem;">
+                  <span>⌨️</span>
+                  <span>CHAT COMMANDS</span>
+                </div>
+                <span class="panel-headline-badge amber">Case-Insensitive</span>
+              </div>
+
+              <div class="commands-container">
+                <div class="cmd-row">
+                  <div class="cmd-keys">
+                    <span class="kbd-chip">W</span>
+                    <span class="kbd-chip">A</span>
+                    <span class="kbd-chip">S</span>
+                    <span class="kbd-chip">D</span>
+                    <span style="font-size:0.7rem; color:var(--zinc-500);">or up/down/left/right</span>
+                  </div>
+                  <div class="cmd-label">Move Mecha</div>
+                </div>
+
+                <div class="cmd-row">
+                  <div class="cmd-keys">
+                    <span class="kbd-chip" style="background:var(--blue-bg); color:var(--blue-text); border-color:var(--blue-border);">shield</span>
+                  </div>
+                  <div class="cmd-label">100 Team Comments = <b>+1200 HP Shield</b></div>
+                </div>
+
+                <div class="cmd-row">
+                  <div class="cmd-keys">
+                    <span class="kbd-chip" style="background:var(--purple-bg); color:var(--purple-text); border-color:var(--purple-border);">Share Live</span>
+                  </div>
+                  <div class="cmd-label">Triggers <b>Money Gun Cluster Bomb</b> 💣</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Panel: Tactical Gift Armory -->
+            <div class="panel-card">
+              <div class="panel-headline">
+                <div class="panel-headline-title">
+                  <span>🎁</span>
+                  <span>TACTICAL GIFTS & WEAPONS</span>
+                </div>
+                <span class="panel-headline-badge amber">Combat Skills</span>
+              </div>
+
+              <div class="armory-cards-grid">
+                <!-- 1. Rose -->
+                <div class="armory-item">
+                  <div class="armory-item-head">
+                    <span class="armory-item-icon">🌹</span>
+                    <span class="armory-price-tag">1 Coin</span>
+                  </div>
+                  <div class="armory-item-body">
+                    <div class="armory-item-title">Rose</div>
+                    <div class="armory-item-skill">Auto Turret</div>
+                    <div class="armory-item-desc">6.5s twin turret targeting enemy units</div>
+                  </div>
+                </div>
+
+                <!-- 2. Donut -->
+                <div class="armory-item">
+                  <div class="armory-item-head">
+                    <span class="armory-item-icon">🍩</span>
+                    <span class="armory-price-tag">30 Coins</span>
+                  </div>
+                  <div class="armory-item-body">
+                    <div class="armory-item-title">Donut</div>
+                    <div class="armory-item-skill">Orbital Laser</div>
+                    <div class="armory-item-desc">Satellite pulse (or free with 100 Likes)</div>
+                  </div>
+                </div>
+
+                <!-- 3. Perfume -->
+                <div class="armory-item">
+                  <div class="armory-item-head">
+                    <span class="armory-item-icon">🧴</span>
+                    <span class="armory-price-tag">20 Coins</span>
+                  </div>
+                  <div class="armory-item-body">
+                    <div class="armory-item-title">Perfume</div>
+                    <div class="armory-item-skill">Swarm Drones</div>
+                    <div class="armory-item-desc">Deploys 16 drones harassing enemies</div>
+                  </div>
+                </div>
+
+                <!-- 4. Hand Heart -->
+                <div class="armory-item purple">
+                  <div class="armory-item-head">
+                    <span class="armory-item-icon">🫶</span>
+                    <span class="armory-price-tag">100 Coins</span>
+                  </div>
+                  <div class="armory-item-body">
+                    <div class="armory-item-title">Hand Heart</div>
+                    <div class="armory-item-skill">Clone Army</div>
+                    <div class="armory-item-desc">Summons 8 armored clone soldiers</div>
+                  </div>
+                </div>
+
+                <!-- 5. Sunglasses -->
+                <div class="armory-item purple">
+                  <div class="armory-item-head">
+                    <span class="armory-item-icon">🕶️</span>
+                    <span class="armory-price-tag">199 Coins</span>
+                  </div>
+                  <div class="armory-item-body">
+                    <div class="armory-item-title">Sunglasses</div>
+                    <div class="armory-item-skill">Ground Slam</div>
+                    <div class="armory-item-desc">Leaps up to slam ground with stun spikes</div>
+                  </div>
+                </div>
+
+                <!-- 6. Corgi -->
+                <div class="armory-item amber">
+                  <div class="armory-item-head">
+                    <span class="armory-item-icon">🐶</span>
+                    <span class="armory-price-tag">299 Coins</span>
+                  </div>
+                  <div class="armory-item-body">
+                    <div class="armory-item-title">Corgi</div>
+                    <div class="armory-item-skill">Flame Breath</div>
+                    <div class="armory-item-desc">540px fire breath + burning pool DoT</div>
+                  </div>
+                </div>
+
+                <!-- 7. Team Bracelet -->
+                <div class="armory-item red">
+                  <div class="armory-item-head">
+                    <span class="armory-item-icon">📿</span>
+                    <span class="armory-price-tag">Bracelet</span>
+                  </div>
+                  <div class="armory-item-body">
+                    <div class="armory-item-title">Team Bracelet</div>
+                    <div class="armory-item-skill">Blade Wave</div>
+                    <div class="armory-item-desc">300px crescent sonic blade wave</div>
+                  </div>
+                </div>
+
+                <!-- 8. Universe -->
+                <div class="armory-item red">
+                  <div class="armory-item-head">
+                    <span class="armory-item-icon">👑</span>
+                    <span class="armory-price-tag" style="background:var(--red-bg); color:var(--red-text); border-color:var(--red-border);">Universe</span>
+                  </div>
+                  <div class="armory-item-body">
+                    <div class="armory-item-title">Universe</div>
+                    <div class="armory-item-skill">Mega Nuke</div>
+                    <div class="armory-item-desc">Thermonuclear strike clears enemy lane</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Meta Bar -->
+          <div class="bottom-meta-bar">
+            <div class="bottom-meta-item">
+              <span>⭐</span>
+              <span><b>LEVEL 1 TO 100:</b> Unlock Thrusters, Orbiting Drones and Cyber Crown.</span>
+            </div>
+            <div class="bottom-meta-item">
+              <span>🎯</span>
+              <span><b>ASSIST XP:</b> Earn partial XP when dealing ≥5% damage to targets.</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Safe-zone Simulator Overlay -->
+      <div class="tiktok-safezone-overlay" id="safeZoneOverlay">
+        <div class="tt-header-safezone">
+          <div class="tt-host-chip">
+            <div class="tt-avatar"></div>
+            <span class="tt-username">@StreamerLive</span>
+          </div>
+          <div class="tt-viewers-count">👥 1.4K</div>
+        </div>
+
+        <div class="tt-chat-safezone">
+          <div class="tt-chat-pill"><span class="u-name">@alex_gamer:</span> shield</div>
+          <div class="tt-chat-pill"><span class="u-name">@lisa_pro:</span> 2</div>
+          <div class="tt-chat-pill"><span class="u-name">@sarah_tt:</span> sent 🌹 Rose</div>
+          <div class="tt-chat-pill"><span class="u-name">@jason_99:</span> up up</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 2. STANDALONE CROPPED VIEWS -->
+    <div class="standalone-container" id="standaloneTopContainer">
+      <div class="standalone-preview-card" id="standaloneTopClone">
+        <div class="standalone-tag">TOP BANNER • 1080 × 420 PX</div>
+      </div>
+    </div>
+
+    <div class="standalone-container" id="standaloneBottomContainer">
+      <div class="standalone-preview-card" id="standaloneBottomClone">
+        <div class="standalone-tag">BOTTOM BANNER • 1080 × 640 PX</div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR SPECIFICATIONS -->
+    <aside class="studio-sidebar">
+      <div class="info-card">
+        <h3>OBS & Studio Layout Specs</h3>
+        <p>Built on a neutral zinc/slate baseline with desaturated semantic highlights to avoid viewer eye strain.</p>
+        
+        <ul class="specs-list">
+          <li>
+            <span>Top Banner</span>
+            <div>1080 × 420 px (Header, Factions, 3-Step Guide).</div>
+          </li>
+          <li>
+            <span>Middle Game</span>
+            <div>1080 × 860 px (Live game viewport).</div>
+          </li>
+          <li>
+            <span>Bottom Banner</span>
+            <div>1080 × 640 px (5 Evolutions, Key Commands, 8 Weapons).</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="info-card">
+        <h3>Design Decisions</h3>
+        <ul class="specs-list">
+          <li>
+            <span>Typography</span>
+            <div>Plus Jakarta Sans with tabular figures (tnum) and left-aligned text blocks for natural eye scanning.</div>
+          </li>
+          <li>
+            <span>Badges</span>
+            <div>Muted 8% opacity tint with matching 22% border rings instead of heavy solid pills.</div>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="status-toast" id="exportToast">
+    <span>✅</span>
+    <span id="toastMessage">Banner saved successfully</span>
+  </div>
+
+  <script>
+    function switchView(mode) {
+      document.getElementById('btnViewFull').classList.toggle('active', mode === 'full');
+      document.getElementById('btnViewTop').classList.toggle('active', mode === 'top');
+      document.getElementById('btnViewBottom').classList.toggle('active', mode === 'bottom');
+
+      const fullContainer = document.getElementById('fullPreviewContainer');
+      const topContainer = document.getElementById('standaloneTopContainer');
+      const bottomContainer = document.getElementById('standaloneBottomContainer');
+
+      if (mode === 'full') {
+        fullContainer.style.display = 'flex';
+        topContainer.classList.remove('active');
+        bottomContainer.classList.remove('active');
+      } else if (mode === 'top') {
+        fullContainer.style.display = 'none';
+        bottomContainer.classList.remove('active');
+        topContainer.classList.add('active');
+        
+        const topClone = document.getElementById('topBannerElement').cloneNode(true);
+        topClone.id = 'topBannerStandalone';
+        const target = document.getElementById('standaloneTopClone');
+        target.innerHTML = '<div class="standalone-tag">TOP BANNER • 1080 × 420 PX</div>';
+        target.appendChild(topClone);
+      } else if (mode === 'bottom') {
+        fullContainer.style.display = 'none';
+        topContainer.classList.remove('active');
+        bottomContainer.classList.add('active');
+
+        const bottomClone = document.getElementById('bottomBannerElement').cloneNode(true);
+        bottomClone.id = 'bottomBannerStandalone';
+        const target = document.getElementById('standaloneBottomClone');
+        target.innerHTML = '<div class="standalone-tag">BOTTOM BANNER • 1080 × 640 PX</div>';
+        target.appendChild(bottomClone);
+      }
+    }
+
+    function toggleSafeZone() {
+      const overlay = document.getElementById('safeZoneOverlay');
+      const btn = document.getElementById('btnSafeZone');
+      overlay.classList.toggle('hidden');
+      btn.classList.toggle('active', !overlay.classList.contains('hidden'));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('exportToast');
+      document.getElementById('toastMessage').innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    async function exportBanner(elementId, fileName) {
+      showToast('Rendering ' + fileName);
+      const el = document.getElementById(elementId);
+
+      try {
+        const canvas = await html2canvas(el, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#090d14',
+          logging: false
+        });
+
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Downloaded ' + fileName);
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
+    }
+
+    async function exportFullOverlay() {
+      showToast('Rendering 1080×1920 stream overlay');
+      const el = document.getElementById('fullStreamOverlay');
+
+      const safeZone = document.getElementById('safeZoneOverlay');
+      const wasHidden = safeZone.classList.contains('hidden');
+      safeZone.classList.add('hidden');
+
+      try {
+        const canvas = await html2canvas(el, {
+          scale: 1,
+          width: 1080,
+          height: 1920,
+          useCORS: true,
+          backgroundColor: '#090d14',
+          logging: false
+        });
+
+        const link = document.createElement('a');
+        link.download = 'tiktok_stream_overlay_1080x1920.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Downloaded 9:16 overlay');
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      } finally {
+        if (!wasHidden) safeZone.classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>

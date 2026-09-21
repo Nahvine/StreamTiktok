@@ -4,6 +4,8 @@
   "description": "",
   "main": "keybinds.config.js",
   "scripts": {
+    "start": "node bridge.js",
+    "bridge": "node bridge.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

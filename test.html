@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Live Warfare - Effects & Skills Test Workbench (/test)</title>
+  <meta name="description" content="Interactive test laboratory for all combat effects, gifts, shields, class evolutions, and Titan Boss" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/workbench.css?v=20260921_16" />
+</head>
+<body>
+  <!-- Main Game Canvas (1.6x world space) -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Interactive Click Hint -->
+  <div class="test-help-hint">
+    💡 Tip: Click anywhere on the battlefield to shoot or test skills at cursor!
+  </div>
+
+  <!-- Top Score HUD -->
+  <header class="top-hud">
+    <div class="team-score-badge left" id="leftTeamBadge">
+      <div class="score-num" id="leftScore">0</div>
+      <div class="team-info">
+        <span class="team-name left">BLUE TEAM</span>
+        <span class="team-units" id="leftCount">0 Units</span>
+      </div>
+    </div>
+
+    <div class="vs-badge">
+      <span class="vs-text">TEST MODE</span>
+      <span class="fps-text" id="fpsCounter">60 FPS</span>
+    </div>
+
+    <div class="team-score-badge right" id="rightTeamBadge">
+      <div class="score-num" id="rightScore">0</div>
+      <div class="team-info" style="text-align: right;">
+        <span class="team-name right">RED TEAM</span>
+        <span class="team-units" id="rightCount">0 Units</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Blue Team Like MVP (Left Corner - WinUI 3 / Material 3) -->
+  <aside class="mvp-corner-badge left" id="mvpLikerLeft">
+    <div class="mvp-icon-box blue">
+      <svg class="winui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+        <path d="M4 4h16v6a6 6 0 0 1-12 0V4z" />
+        <path d="M12 16v3" />
+        <path d="M8 21h8" />
+        <circle cx="12" cy="8" r="1.5" fill="currentColor" />
+      </svg>
+    </div>
+    <div class="mvp-info">
+      <span class="mvp-label blue">BLUE LIKE MVP</span>
+      <span class="mvp-name" id="topLikerLeftName">None</span>
+    </div>
+  </aside>
+
+  <!-- MVP Slayer / Strongest Combatant (Center - WinUI 3 / Material 3) -->
+  <aside class="mvp-center-badge" id="mvpSlayer">
+    <div class="mvp-icon-box gold">
+      <svg class="winui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="14.5 17.5 3 6 6 3 17.5 14.5" />
+        <line x1="13" y1="19" x2="19" y2="13" />
+        <line x1="16" y1="16" x2="20" y2="20" />
+        <line x1="19" y1="21" x2="21" y2="19" />
+        <polyline points="14.5 6.5 18 3 21 6 17.5 9.5" />
+        <line x1="5" y1="14" x2="11" y2="20" />
+        <line x1="4.5" y1="17.5" x2="7.5" y2="20.5" />
+        <line x1="3" y1="19" x2="5" y2="21" />
+      </svg>
+    </div>
+    <div class="mvp-info">
+      <span class="mvp-label gold">MVP SLAYER</span>
+      <span class="mvp-name" id="topKillerName">None</span>
+    </div>
+  </aside>
+
+  <!-- Red Team Like MVP (Right Corner - WinUI 3 / Material 3) -->
+  <aside class="mvp-corner-badge right" id="mvpLikerRight">
+    <div class="mvp-info text-right">
+      <span class="mvp-label red">RED LIKE MVP</span>
+      <span class="mvp-name" id="topLikerRightName">None</span>
+    </div>
+    <div class="mvp-icon-box red">
+      <svg class="winui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+        <path d="M4 4h16v6a6 6 0 0 1-12 0V4z" />
+        <path d="M12 16v3" />
+        <path d="M8 21h8" />
+        <circle cx="12" cy="8" r="1.5" fill="currentColor" />
+      </svg>
+    </div>
+  </aside>
+  <span id="topLikerName" style="display:none;"></span>
+
+  <!-- Titan Boss Raid Event Banner -->
+  <div class="boss-raid-banner hidden" id="bossRaidBanner">
+    <div class="boss-raid-badge">TITAN BOSS RAID EVENT</div>
+    <div class="boss-raid-title" id="bossRaidTitle">Boss: Not Spawned</div>
+    <div class="boss-hp-track">
+      <div class="boss-hp-fill" id="bossHpFill" style="width: 100%;"></div>
+    </div>
+    <div class="boss-raid-sub" id="bossRaidSub">Boss team locked! Hunters gain +50% Damage & +30% Speed buff!</div>
+  </div>
+
+  <!-- Top-Center Gift Announcement -->
+  <div class="top-gift-announcer" id="topGiftAnnouncer"></div>
+
+  <!-- Actions & Live Connection Status -->
+  <div class="top-actions">
+    <div class="live-room-container" id="liveRoomContainer">
+      <div class="conn-badge online" id="connectionStatusBadge" title="Click to switch TikTok live stream">
+        <span class="live-pulse-dot" id="livePulseDot"></span>
+        <span id="liveStatusLabel">Live:</span>
+        <span class="live-user-tag" id="liveUsernameLabel">@tz.official_</span>
+        <span class="live-edit-hint">✏️</span>
+      </div>
+
+      <!-- Quick Switch Stream Popover -->
+      <div class="live-switch-popover hidden" id="liveSwitchPopover">
+        <div class="popover-header">
+          <div class="popover-title">
+            <span>🔴</span> Switch TikTok Live Stream
+          </div>
+          <button class="popover-close-btn" id="closeLiveSwitchBtn" title="Close">✕</button>
+        </div>
+        <p class="popover-desc">
+          Enter TikTok username or paste live stream URL:
+        </p>
+        <div class="popover-input-wrap">
+          <span class="popover-prefix">@</span>
+          <input type="text" class="popover-input" id="quickTiktokInput" placeholder="username or TikTok live link" value="tz.official_" />
+        </div>
+        <div class="popover-status" id="quickSwitchStatus"></div>
+        <div class="popover-actions">
+          <button class="popover-submit-btn" id="quickSwitchSubmitBtn">
+            <span>Switch to this Live</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <a href="/" class="btn-home" title="Back to main game interface">Main Game</a>
+    <button class="action-btn" id="muteBtn" title="Toggle Sound">🔊</button>
+    <button class="action-btn" id="fullscreenBtn" title="Fullscreen">⛶</button>
+  </div>
+
+  <!-- Mega Super Gift Banner -->
+  <div class="mega-banner hidden" id="megaBanner">
+    <div class="mega-banner-title" id="megaBannerTitle">SUPER GIFT</div>
+  </div>
+
+  <!-- Notification Feed (Bottom-Left) -->
+  <div class="notification-feed" id="notificationFeed"></div>
+
+  <!-- ==========================================================================
+       FLOATING STREAMER ACTION DOCK (MINIMAL & INTUITIVE)
+       ========================================================================== -->
+  <div class="streamer-dock" id="streamerDock">
+    <!-- Active Target Player Chip -->
+    <div class="dock-player-chip" id="dockPlayerChip" title="Click unit on map or choose to switch target player">
+      <div class="dock-avatar" id="dockAvatar">👤</div>
+      <div class="dock-player-info">
+        <div class="dock-name-row">
+          <span class="dock-team-dot" id="dockTeamDot"></span>
+          <span class="dock-name" id="dockPlayerName">Select Player</span>
+          <span class="dock-class-badge" id="dockClassBadge">BASIC</span>
+        </div>
+        <div class="dock-hp-row">
+          <div class="dock-hp-bar-wrap">
+            <div class="dock-hp-bar" id="dockHpBar" style="width: 100%;"></div>
+          </div>
+          <span class="dock-hp-val" id="dockHpVal">--/--</span>
+        </div>
+      </div>
+      <select id="dockPlayerSelect" class="dock-hidden-select" title="Switch target player"></select>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <!-- Quick Action Buttons -->
+    <div class="dock-actions">
+      <!-- 1. Like Button with +1 / +10 toggle -->
+      <div class="dock-btn-group">
+        <button class="dock-action-btn btn-like" id="dockLikeBtn" title="Send 1 Like from this player">
+          <span class="dock-icon">❤️</span>
+          <span class="dock-label">Like</span>
+        </button>
+        <button class="dock-mini-pill" id="dockLikeSpamBtn" title="Spam 10 Likes">+10</button>
+      </div>
+
+      <!-- 2. Chat & Command Popover Toggle -->
+      <div class="dock-popover-wrap">
+        <button class="dock-action-btn" id="dockChatToggleBtn" title="Send Chat or Movement Command">
+          <span class="dock-icon">💬</span>
+          <span class="dock-label">Chat</span>
+        </button>
+        <div class="dock-popover hidden" id="dockChatPopover">
+          <div class="dock-popover-title">
+            <span>💬 Chat & Combat Directions</span>
+            <button class="dock-popover-close-btn" title="Close">✕</button>
+          </div>
+          <div class="dock-chat-input-row">
+            <input type="text" id="dockChatInput" placeholder="Message or 'up', 'down', '1'-'5'..." />
+            <button class="test-btn btn-blue" id="dockChatSendBtn">Send</button>
+          </div>
+          <div class="dock-quick-chat-row" style="display: flex; gap: 4px; margin-top: 2px;">
+            <button class="test-btn btn-outline dock-preset-btn" style="font-size: 10px; padding: 3px 6px; flex: 1;" data-msg="🔥 Attack now!">🔥 Attack</button>
+            <button class="test-btn btn-outline dock-preset-btn" style="font-size: 10px; padding: 3px 6px; flex: 1;" data-msg="🛡️ Fall back!">🛡️ Defend</button>
+            <button class="test-btn btn-outline dock-preset-btn" style="font-size: 10px; padding: 3px 6px; flex: 1;" data-msg="❤️ Let's win this match! 🚀">❤️ Win!</button>
+          </div>
+          <div class="dock-dir-grid">
+            <button class="test-btn btn-outline" id="dockMoveUpBtn">⬆️ Up</button>
+            <button class="test-btn btn-outline" id="dockMoveDownBtn">⬇️ Down</button>
+            <button class="test-btn btn-outline" id="dockMoveLeftBtn">⬅️ Left</button>
+            <button class="test-btn btn-outline" id="dockMoveRightBtn">➡️ Right</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Class Evolution Popover Toggle -->
+      <div class="dock-popover-wrap">
+        <button class="dock-action-btn" id="dockClassToggleBtn" title="Evolve player into specialized class">
+          <span class="dock-icon">✨</span>
+          <span class="dock-label">Class</span>
+        </button>
+        <div class="dock-popover hidden" id="dockClassPopover">
+          <div class="dock-popover-title">
+            <span>✨ Evolve Selected Player</span>
+            <button class="dock-popover-close-btn" title="Close">✕</button>
+          </div>
+          <div class="dock-class-grid">
+            <button class="test-btn btn-outline" id="dockClassTank">🛡️ Tanker</button>
+            <button class="test-btn btn-outline" id="dockClassSniper">🎯 Sniper</button>
+            <button class="test-btn btn-outline" id="dockClassSupport">💚 Support</button>
+            <button class="test-btn btn-outline" id="dockClassDestroyer">💥 Destroyer</button>
+            <button class="test-btn btn-outline" id="dockClassTwin">⚡ Twin</button>
+            <button class="test-btn btn-amber" id="dockClassBoss">👑 Titan Boss</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Gift Donations Popover Toggle -->
+      <div class="dock-popover-wrap">
+        <button class="dock-action-btn btn-gift" id="dockGiftToggleBtn" title="Donate Gift from this player">
+          <span class="dock-icon">🎁</span>
+          <span class="dock-label">Gift</span>
+        </button>
+        <div class="dock-popover dock-popover-gifts hidden" id="dockGiftPopover">
+          <div class="dock-popover-title">
+            <span>🎁 Donate Gifts (From This Player)</span>
+            <button class="dock-popover-close-btn" title="Close">✕</button>
+          </div>
+
+          <!-- Tier C -->
+          <div class="dock-gift-tier-label" style="color: #64748b;">Tier C (1 - 20 xu)</div>
+          <div class="dock-gift-tier-row">
+            <button class="test-btn btn-red" id="dockGiftRose" title="Rose (1 xu)">🌹 Rose (1x)</button>
+            <button class="test-btn btn-cyan" id="dockGiftBracelet" title="Bracelet (Crescent Slash)">📿 Bracelet</button>
+            <button class="test-btn btn-red" id="dockGiftHeart" title="Perfume (20 xu)">🧴 Perfume (20x)</button>
+          </div>
+
+          <!-- Tier B -->
+          <div class="dock-gift-tier-label" style="color: #9333ea;">Tier B (100 - 299 xu)</div>
+          <div class="dock-gift-tier-row">
+            <button class="test-btn btn-purple" id="dockGiftDivineFingers" title="Hand Heart (100 xu)">🫶 Heart (100x)</button>
+            <button class="test-btn btn-amber" id="dockGiftSunglasses" title="Sunglasses (199 xu)">🕶️ Glasses (199x)</button>
+            <button class="test-btn" id="dockGiftCorgi" style="background: linear-gradient(135deg, #f97316, #ef4444); color: #fff; font-weight: 800; border: none; box-shadow: 0 2px 6px rgba(249, 115, 22, 0.35);" title="Corgi: Phun Lửa + Vũng Cháy (299 xu)">🐶 Corgi (299x)</button>
+          </div>
+
+          <!-- Tier D -->
+          <div class="dock-gift-tier-label" style="color: #b45309;">Tier D (Tối Thượng)</div>
+          <div class="dock-gift-tier-row">
+            <button class="test-btn btn-amber" id="dockGiftLaser" title="Donut (Orbital Laser)">🛰️ Donut</button>
+            <button class="test-btn btn-red" id="dockGiftBomb" title="Money Gun (Cluster)">💣 Money Gun</button>
+            <button class="test-btn btn-purple" id="dockGiftNuke" title="TikTok Universe (Mega Nuke)">👑 Universe</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Combat & Skills Popover -->
+      <div class="dock-popover-wrap">
+        <button class="dock-action-btn" id="dockCombatToggleBtn" title="Combat & Survival Skills">
+          <span class="dock-icon">⚔️</span>
+          <span class="dock-label">Skills</span>
+        </button>
+        <div class="dock-popover hidden" id="dockCombatPopover">
+          <div class="dock-popover-title">
+            <span>⚔️ Combat & Survival</span>
+            <button class="dock-popover-close-btn" title="Close">✕</button>
+          </div>
+          <div class="dock-gift-grid">
+            <button class="test-btn btn-outline" id="dockShootBtn">🔫 Fire Cannon</button>
+            <button class="test-btn btn-blue" id="dockShieldBtn">🛡️ Aegis Shield & Heal</button>
+            <button class="test-btn btn-emerald" id="dockHealBtn">💚 Heal (+1200)</button>
+            <button class="test-btn btn-outline" id="dockDamageBtn" style="color:#e11d48;">💔 Hit (-1200)</button>
+            <button class="test-btn btn-amber" id="dockLevelUpBtn">⭐ Level Up (+1)</button>
+            <button class="test-btn btn-outline" id="dockShockwaveBtn">🌊 Shockwave</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <!-- Quick Sandbox Utilities -->
+    <div class="dock-sandbox-group">
+      <button class="dock-icon-pill blue" id="dockSpawnBlueBtn" title="Spawn Blue Unit">➕ Blue</button>
+      <button class="dock-icon-pill red" id="dockSpawnRedBtn" title="Spawn Red Unit">➕ Red</button>
+      <button class="dock-icon-pill" id="dockAutoCombatBtn" title="Toggle Auto Bot Battle">🤖</button>
+      <button class="dock-icon-pill" id="dockDrawerToggleBtn" title="Open Full Advanced Workbench">☰ More</button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       TEST STUDIO WORKBENCH CONTROLLER (EXPANDABLE ADVANCED DRAWER)
+       ========================================================================== -->
+  <section class="test-studio-panel collapsed" id="testStudioPanel">
+    <div class="test-studio-header">
+      <div class="test-studio-title-box">
+        <span class="test-badge-pill">Test Workbench</span>
+        <span class="test-studio-title">Skill & Combat Effect Testing Laboratory</span>
+      </div>
+
+      <div class="test-live-stats">
+        <div class="test-stat-tag">Units: <b id="statUnitCount">0</b></div>
+        <div class="test-stat-tag">Projectiles: <b id="statBulletCount">0</b></div>
+        <div class="test-stat-tag">Diep Shapes: <b id="statShapeCount">0</b></div>
+      </div>
+
+      <div class="test-studio-actions">
+        <button class="test-btn btn-outline" id="autoCombatBtn" style="padding: 5px 10px; font-size: 11.5px;">Enable Auto Combat</button>
+        <button class="test-btn btn-outline" id="clearAllBtn" style="padding: 5px 10px; font-size: 11.5px; color: #e11d48;">Clear All</button>
+        <button class="test-btn btn-outline" id="togglePanelBtn" style="padding: 5px 10px; font-size: 11.5px;">Collapse</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="test-nav-tabs">
+      <button class="test-tab-btn active" data-tab="tabSelectedPlayer">🎯 Selected Player Simulator</button>
+      <button class="test-tab-btn" data-tab="tabUnits">Units & Armor</button>
+      <button class="test-tab-btn" data-tab="tabAttacks">Attacks & Skills</button>
+      <button class="test-tab-btn" data-tab="tabGifts">Gift Donations (Tier 1-4)</button>
+      <button class="test-tab-btn" data-tab="tabBoss">Titan Boss Battle</button>
+      <button class="test-tab-btn" data-tab="tabShapes">Diep.io Shapes</button>
+    </div>
+
+    <!-- Tab Contents -->
+    <div class="test-studio-body">
+      <!-- TAB 0: SELECTED PLAYER SIMULATOR (INDIVIDUAL VIEWER EMULATION) -->
+      <div class="test-tab-content active" id="tabSelectedPlayer">
+        <!-- Selected Player Profile Header -->
+        <div class="selected-player-card" id="selectedPlayerCard">
+          <div class="player-profile-row">
+            <div class="player-avatar-wrap" id="spAvatarWrap">👤</div>
+            <div class="player-meta-info">
+              <div class="player-title-line">
+                <span class="player-team-pill" id="spTeamPill">BLUE TEAM</span>
+                <span class="player-name-text" id="spNameText">Click any unit on battlefield</span>
+                <span class="player-class-pill" id="spClassPill">BASIC</span>
+              </div>
+              <div class="player-stats-row">
+                <span>HP: <b id="spHpText">-- / --</b></span>
+                <div class="sp-hp-track">
+                  <div class="sp-hp-bar" id="spHpBar" style="width: 100%;"></div>
+                </div>
+                <span>Level: <b id="spLevelText">1</b></span>
+                <span>Kills: <b id="spKillsText">0</b></span>
+                <span>Assists: <b id="spAssistsText" style="color: #7c3aed;">0</b></span>
+                <span id="spShieldText" style="color: #0284c7; font-weight: 700;"></span>
+              </div>
+            </div>
+            <div class="player-quick-picker">
+              <label style="font-size: 11px; color: #64748b; font-weight: 700;">Switch Player:</label>
+              <select id="spUnitSelect" class="sp-select-dropdown">
+                <option value="">-- Click on map or choose --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Player Actions Grid -->
+        <div class="test-group-grid" style="margin-top: 12px;">
+          <!-- 1. Likes & Like Spam -->
+          <div class="test-card">
+            <span class="test-card-label">❤️ Simulate Likes (Tim)</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Fires live stream like stream & queues rapid shots from this player</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              <button class="test-btn btn-rose" id="spSend1LikeBtn">❤️ Send 1 Like</button>
+              <button class="test-btn btn-rose" id="spSend10LikesBtn">💖 Spam 10 Likes</button>
+            </div>
+          </div>
+
+          <!-- 2. Chat & Comments -->
+          <div class="test-card" style="border-color: #38bdf8;">
+            <span class="test-card-label" style="color: #0284c7;">💬 Simulate Chat & Commands</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Send custom speech bubble comment or combat direction commands</p>
+            <div style="display: flex; gap: 6px;">
+              <input type="text" id="spChatInput" placeholder="Message or 'up', 'down', '1'-'5'..." style="flex: 1; padding: 6px 10px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 8px;" />
+              <button class="test-btn btn-blue" id="spSendChatBtn" style="white-space: nowrap;">Send</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px;">
+              <button class="test-btn btn-outline" id="spMoveUpBtn">⬆️ Up</button>
+              <button class="test-btn btn-outline" id="spMoveDownBtn">⬇️ Down</button>
+              <button class="test-btn btn-outline" id="spMoveLeftBtn">⬅️ Left</button>
+              <button class="test-btn btn-outline" id="spMoveRightBtn">➡️ Right</button>
+            </div>
+          </div>
+
+          <!-- 3. Class Evolution -->
+          <div class="test-card" style="border-color: #f59e0b;">
+            <span class="test-card-label" style="color: #b45309;">✨ Class Evolution (Evolve This Player)</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Evolve this specific player into specialized class</p>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;">
+              <button class="test-btn btn-outline" id="spEvolveTankBtn">🛡️ Tanker</button>
+              <button class="test-btn btn-outline" id="spEvolveSniperBtn">🎯 Sniper</button>
+              <button class="test-btn btn-outline" id="spEvolveSupportBtn">💚 Support</button>
+              <button class="test-btn btn-outline" id="spEvolveDestroyerBtn">💥 Destroyer</button>
+              <button class="test-btn btn-outline" id="spEvolveTwinBtn">⚡ Twin</button>
+              <button class="test-btn btn-amber" id="spMutateBossBtn">👑 Titan Boss</button>
+            </div>
+          </div>
+
+          <!-- 4. Gift Donations from this player (Compact Tiered Layout) -->
+          <div class="test-card" style="border-color: #fda4af; background: #ffffff;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <span class="test-card-label" style="color: #e11d48; margin: 0;">🎁 Quà Tặng Tác Chiến (Theo Người Chơi)</span>
+              <span class="test-badge-pill" style="background: #e11d48; font-size: 10.5px;">Quick Cast</span>
+            </div>
+
+            <!-- Tier C -->
+            <div style="margin-bottom: 6px;">
+              <div style="font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 3px; text-transform: uppercase;">Tier C (Khởi Đầu / Cơ Bản)</div>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;">
+                <button class="test-btn btn-red" id="spGiftTier1Btn" style="padding: 5px 4px; font-size: 11px;">🌹 Rose (1 xu)</button>
+                <button class="test-btn btn-cyan" id="spGiftBraceletBtn" style="padding: 5px 4px; font-size: 11px;">📿 Bracelet</button>
+                <button class="test-btn btn-red" id="spGiftHeartBtn" style="padding: 5px 4px; font-size: 11px;">🧴 Perfume (20x)</button>
+              </div>
+            </div>
+
+            <!-- Tier B -->
+            <div style="margin-bottom: 6px;">
+              <div style="font-size: 10px; font-weight: 700; color: #9333ea; margin-bottom: 3px; text-transform: uppercase;">Tier B (Tinh Nhuệ & Kỹ Năng Đỉnh)</div>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;">
+                <button class="test-btn btn-purple" id="spGiftDivineFingersBtn" style="padding: 5px 4px; font-size: 11px;">🫶 Heart (100x)</button>
+                <button class="test-btn btn-amber" id="spGiftSunglassesBtn" style="padding: 5px 4px; font-size: 11px;">🕶️ Glasses (199x)</button>
+                <button class="test-btn" id="spGiftCorgiBtn" style="padding: 5px 4px; font-size: 11px; background: linear-gradient(135deg, #f97316, #ef4444); color: #fff; font-weight: 800; border: none; box-shadow: 0 2px 6px rgba(249, 115, 22, 0.35);">🐶 Corgi (299x)</button>
+              </div>
+            </div>
+
+            <!-- Tier D -->
+            <div>
+              <div style="font-size: 10px; font-weight: 700; color: #b45309; margin-bottom: 3px; text-transform: uppercase;">Tier D (Tối Thượng)</div>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;">
+                <button class="test-btn btn-amber" id="spGiftTier2Btn" style="padding: 5px 4px; font-size: 11px;">🛰️ Donut</button>
+                <button class="test-btn btn-red" id="spGiftTier3Btn" style="padding: 5px 4px; font-size: 11px;">💣 Money Gun</button>
+                <button class="test-btn btn-purple" id="spGiftTier4Btn" style="padding: 5px 4px; font-size: 11px;">👑 Universe</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Combat & Skills -->
+          <div class="test-card">
+            <span class="test-card-label">⚔️ Combat & Survival</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              <button class="test-btn btn-outline" id="spManualShootBtn">🔫 Fire Cannon</button>
+              <button class="test-btn btn-blue" id="spTeamShareBtn">🛡️ Aegis Shield & Heal</button>
+              <button class="test-btn btn-emerald" id="spHealBtn">💚 Heal (+1200 HP)</button>
+              <button class="test-btn btn-outline" id="spDamageBtn" style="color: #e11d48;">💔 Hit (-1200 HP)</button>
+              <button class="test-btn btn-amber" id="spLevelUpBtn">⭐ Level Up (+1)</button>
+              <button class="test-btn btn-outline" id="spShockwaveBtn">🌊 Shockwave</button>
+            </div>
+          </div>
+
+          <!-- 6. 7-TIER LEVEL COSMETICS PREVIEW (LEVEL 1 - 100) -->
+          <div class="test-card" style="border-color: #f59e0b; background: linear-gradient(180deg, #ffffff, #fffdf5); grid-column: 1 / -1; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.08);">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="test-card-label" style="color: #b45309; font-size: 12.5px; font-weight: 800;">🎖️ 7-Tier Level Cosmetics Preview (Level 1 - 100)</span>
+                <span style="font-size: 10px; font-weight: 700; color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 1px 7px; border-radius: 6px;">Size: Chuẩn 26px (Không phình to)</span>
+              </div>
+              <span id="spTierBadge" class="test-badge-pill" style="background: #475569; font-size: 11px;">ROOKIE (LV.1)</span>
+            </div>
+            
+            <!-- Tier Info Box -->
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: rgba(255, 255, 255, 0.9); padding: 8px 12px; border-radius: 10px; border: 1px solid #fde68a; font-size: 11.5px;">
+              <div>
+                <span style="font-weight: 800; color: #0f172a; font-size: 12.5px;" id="spTierTitle">Tân Binh [ROOKIE]</span>
+                <span style="color: #475569; margin-left: 8px;" id="spTierDesc">Thân tròn chuẩn, 1 nòng pháo</span>
+              </div>
+              <div style="display: flex; gap: 14px; font-weight: 700; color: #475569;">
+                <span>Kích thước thân: <b id="spTierSize" style="color: #059669;">26px (Chuẩn)</b></span>
+                <span>Vệ tinh Drones: <b id="spTierDrones" style="color: #0284c7;">0 Drones</b></span>
+                <span>Kết giới Laser: <b id="spTierLaser" style="color: #64748b;">Không</b></span>
+              </div>
+            </div>
+
+            <!-- Level Slider -->
+            <div style="display: flex; align-items: center; gap: 12px; margin-top: 4px;">
+              <span style="font-size: 12px; font-weight: 800; color: #334155; min-width: 48px;">Level:</span>
+              <input type="range" id="spLevelSlider" min="1" max="100" value="1" style="flex: 1; cursor: pointer; accent-color: #d97706; height: 6px;" />
+              <span id="spLevelSliderVal" style="font-size: 14px; font-weight: 800; color: #d97706; min-width: 45px; text-align: right;">Lv.1</span>
+            </div>
+
+            <!-- 8 Quick Tier Selector Buttons -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 5px; margin-top: 4px;">
+              <button class="test-btn btn-outline" style="padding: 5px 4px; font-size: 11px;" id="btnTier1">1 Tân Binh</button>
+              <button class="test-btn btn-outline" style="padding: 5px 4px; font-size: 11px; border-color: #fbbf24; color: #b45309;" id="btnTier15">15 Tiên Phong</button>
+              <button class="test-btn btn-outline" style="padding: 5px 4px; font-size: 11px; border-color: #cbd5e1; color: #334155;" id="btnTier30">30 Chiến Binh</button>
+              <button class="test-btn btn-outline" style="padding: 5px 4px; font-size: 11px; border-color: #fde047; color: #854d0e;" id="btnTier45">45 Chỉ Huy</button>
+              <button class="test-btn btn-outline" style="padding: 5px 4px; font-size: 11px; border-color: #34d399; color: #047857;" id="btnTier60">60 Tinh Anh</button>
+              <button class="test-btn btn-outline" style="padding: 5px 4px; font-size: 11px; border-color: #c084fc; color: #6d28d9;" id="btnTier75">75 Huyền Thoại</button>
+              <button class="test-btn btn-outline" style="padding: 5px 4px; font-size: 11px; border-color: #f43f5e; color: #be123c;" id="btnTier90">90 Thần Thoại</button>
+              <button class="test-btn btn-amber" style="padding: 5px 4px; font-size: 11px; font-weight: 800;" id="btnTier100">👑 100 Tối Thượng</button>
+            </div>
+
+            <!-- Fine-tune Step Buttons -->
+            <div style="display: flex; gap: 6px; justify-content: flex-end; margin-top: 4px; flex-wrap: wrap;">
+              <button class="test-btn btn-outline" style="padding: 4px 10px; font-size: 11px;" id="btnLvlMinus5">-5 Level</button>
+              <button class="test-btn btn-outline" style="padding: 4px 10px; font-size: 11px;" id="btnLvlMinus1">-1 Level</button>
+              <button class="test-btn btn-outline" style="padding: 4px 10px; font-size: 11px;" id="btnLvlPlus1">+1 Level</button>
+              <button class="test-btn btn-outline" style="padding: 4px 10px; font-size: 11px;" id="btnLvlPlus5">+5 Level</button>
+              <button class="test-btn btn-amber" style="padding: 4px 12px; font-size: 11px;" id="btnLvlMax">👑 Max Level 100</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: UNITS, ARMOR, MOVEMENT, HEALING -->
+      <div class="test-tab-content" id="tabUnits">
+        <div class="test-group-grid">
+          <div class="test-card">
+            <span class="test-card-label">Spawn Teams</span>
+            <button class="test-btn btn-blue" id="spawnLeftBtn">Spawn Blue Unit</button>
+            <button class="test-btn btn-red" id="spawnRightBtn">Spawn Red Unit</button>
+            <button class="test-btn btn-outline" id="spawnBoth4Btn">Spawn 4 Units Each Team</button>
+          </div>
+
+          <div class="test-card">
+            <span class="test-card-label">Shields & Healing</span>
+            <button class="test-btn btn-blue" id="testShieldLamBtn">Blue Hex Shield (+1800)</button>
+            <button class="test-btn btn-red" id="testShieldDoBtn">Red Hex Shield (+1800)</button>
+            <button class="test-btn btn-emerald" id="testHealBtn">Heal All Units (+1200 HP)</button>
+          </div>
+
+          <div class="test-card">
+            <span class="test-card-label">Combat Movement (0.5s)</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              <button class="test-btn btn-outline" id="moveUpBtn">TURN UP</button>
+              <button class="test-btn btn-outline" id="moveDownBtn">TURN DOWN</button>
+              <button class="test-btn btn-outline" id="moveLeftBtn">TURN LEFT</button>
+              <button class="test-btn btn-outline" id="moveRightBtn">TURN RIGHT</button>
+            </div>
+            <button class="test-btn btn-outline" id="speechBubbleBtn">Test Speech Bubble</button>
+          </div>
+
+          <div class="test-card">
+            <span class="test-card-label">Level Progression</span>
+            <button class="test-btn btn-amber" id="levelUpBtn">Level Up Unit (+1 Level)</button>
+            <button class="test-btn btn-outline" id="maxLevelBtn">Max Level (Level 10 Overlord)</button>
+            <button class="test-btn btn-outline" id="damageUnitBtn" style="color: #e11d48;">Deal Damage to Unit</button>
+          </div>
+
+          <div class="test-card" style="border-color: #f59e0b;">
+            <span class="test-card-label" style="color: #b45309;">Class Evolution System (Chat)</span>
+            <button class="test-btn btn-amber" id="triggerPromptBtn">Open Upgrade Prompt (Level 3)</button>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              <button class="test-btn btn-outline" id="evolveTankBtn">1. Tanker</button>
+              <button class="test-btn btn-outline" id="evolveSniperBtn">2. Sniper</button>
+              <button class="test-btn btn-outline" id="evolveSupportBtn">3. Support</button>
+              <button class="test-btn btn-outline" id="evolveDestroyerBtn">4. Destroyer</button>
+            </div>
+            <button class="test-btn btn-outline" id="evolveTwinBtn">5. Twin (Rapid Fire)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ATTACKS & SHOCKWAVES -->
+      <div class="test-tab-content" id="tabAttacks">
+        <div class="test-group-grid">
+          <div class="test-card">
+            <span class="test-card-label">Cannon Barrel Types</span>
+            <button class="test-btn btn-outline" id="fireBasicBtn">Basic Fire (Single Barrel)</button>
+            <button class="test-btn btn-outline" id="fireTwinBtn">Twin Fire (Double Barrels)</button>
+            <button class="test-btn btn-outline" id="fireTripletBtn">Triplet Fire (Triple Barrels)</button>
+            <button class="test-btn btn-amber" id="fireDestroyerBtn">Destroyer Cannon (Heavy Blast)</button>
+          </div>
+
+          <div class="test-card">
+            <span class="test-card-label">Rapid Like Stream</span>
+            <button class="test-btn btn-blue" id="likeBurstLamBtn">Blue Team 10 Likes</button>
+            <button class="test-btn btn-red" id="likeBurstDoBtn">Red Team 10 Likes</button>
+            <button class="test-btn btn-purple" id="likeMegaBurstBtn">Mega Burst 30 Likes (Zero Delay)</button>
+          </div>
+
+          <div class="test-card">
+            <span class="test-card-label">Comment Skills (Shockwave)</span>
+            <button class="test-btn btn-blue" id="shockwaveLamBtn">Blue Team Shockwave</button>
+            <button class="test-btn btn-red" id="shockwaveDoBtn">Red Team Shockwave</button>
+            <button class="test-btn btn-outline" id="megaShakeBtn">Test Screen Shake</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: GIFT DONATIONS (TIER 1 - TIER 4) -->
+      <div class="test-tab-content" id="tabGifts">
+        <div class="test-group-grid">
+          <div class="test-card" style="border-color: #38bdf8;">
+            <span class="test-card-label" style="color: #0284c7;">📿 Team Bracelet (Crescent Slash)</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Kiếm khí lưỡi liềm: Piercing crescent blade wave with fading trail, white flash, sparks & 40ms hit stop</p>
+            <button class="test-btn btn-cyan" id="launchBraceletLamBtn">Blue Crescent Slash</button>
+            <button class="test-btn btn-cyan" id="launchBraceletDoBtn">Red Crescent Slash</button>
+          </div>
+
+          <div class="test-card" style="border-color: #f43f5e;">
+            <span class="test-card-label" style="color: #f43f5e;">🫰 Finger Heart (Flying Swarm Tier B)</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Bầy bay dơi quấy rối, phủ kín & nuốt chửng địch: 16 sinh vật bay lượn sóng, vỗ cánh, che khuất mục tiêu rồi tản ra khi địch ngã</p>
+            <button class="test-btn btn-red" id="launchSwarmLamBtn">Blue Flying Swarm</button>
+            <button class="test-btn btn-red" id="launchSwarmDoBtn">Red Flying Swarm</button>
+          </div>
+
+          <div class="test-card" style="border-color: #c084fc;">
+            <span class="test-card-label" style="color: #9333ea;">✨ Divine Fingers (Clone Army Tier B)</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Triệu hồi quân clone: Vòng phép sáng trồi lên 8 lính nhỏ lệch nhịp, tiếng pop + chớp sáng, dàn hàng phủ sân và chia hỏa lực</p>
+            <button class="test-btn btn-purple" id="launchClonesLamBtn">Blue Clone Army (Tier B)</button>
+            <button class="test-btn btn-purple" id="launchClonesDoBtn">Red Clone Army (Tier B)</button>
+          </div>
+
+          <div class="test-card" style="border-color: #f59e0b;">
+            <span class="test-card-label" style="color: #b45309;">🕶️ Sunglasses (Ground Slam Tier B - 199 Xu)</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Sóng xung kích đập đất: Nhún nạp động năng, nện sầm tâm chấn 200px (vương miện 18 gai), 3 nhánh nứt 350px & sóng quét 750px</p>
+            <button class="test-btn btn-amber" id="launchSunglassesLamBtn">Blue Ground Slam</button>
+            <button class="test-btn btn-amber" id="launchSunglassesDoBtn">Red Ground Slam</button>
+          </div>
+
+          <div class="test-card" style="border-color: #ea580c; background: linear-gradient(180deg, #ffffff, #fff7ed);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="test-card-label" style="color: #ea580c; margin: 0;">🐶 Corgi (Flame Breath Tier B - 299 Xu)</span>
+              <span class="test-badge-pill" style="background: #ea580c; font-size: 10px;">Best Tier B</span>
+            </div>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Luồng lửa hình nón 540px, cuộn từ vàng ở gốc -> cam ở giữa -> đỏ ở ngọn -> khói đen bốc lên. Để lại vũng cháy 3.5s & gây choáng nhẹ</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              <button class="test-btn" id="launchCorgiLamBtn" style="background: #ea580c; color: #fff; font-weight: 700; border: none;">Blue Flame Breath</button>
+              <button class="test-btn" id="launchCorgiDoBtn" style="background: #dc2626; color: #fff; font-weight: 700; border: none;">Red Flame Breath</button>
+              <button class="test-btn btn-cyan" id="launchCorgiIceLamBtn" style="font-size: 11px;">❄️ Ice Breath (Blue)</button>
+              <button class="test-btn btn-purple" id="launchCorgiPoisonLamBtn" style="font-size: 11px;">☠️ Poison Breath (Blue)</button>
+            </div>
+          </div>
+
+          <div class="test-card" style="border-color: #fda4af;">
+            <span class="test-card-label" style="color: #e11d48;">🌹 Tier 1 Gift (Rose / Tier C)</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Deployable Twin-Barrel Fortified Turret: 6.5s auto-aiming stationary turret with dual parallel firing, muzzle flashes, shell ejection & recoil</p>
+            <button class="test-btn btn-red" id="launchRoseRocketLamBtn">Blue Twin Turret</button>
+            <button class="test-btn btn-red" id="launchRoseRocketDoBtn">Red Twin Turret</button>
+          </div>
+
+          <div class="test-card" style="border-color: #fcd34d;">
+            <span class="test-card-label" style="color: #d97706;">🛰️ Tier 2 Gift (Donut / Cap)</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Vertical orbital satellite laser sweep beam from space</p>
+            <button class="test-btn btn-amber" id="launchLaserLamBtn">Blue Team Satellite Laser</button>
+            <button class="test-btn btn-amber" id="launchLaserDoBtn">Red Team Satellite Laser</button>
+          </div>
+
+          <div class="test-card" style="border-color: #fca5a5;">
+            <span class="test-card-label" style="color: #b91c1c;">💣 Tier 3 Gift (Money Gun)</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">5 energy cluster bombs carpet bomb with consecutive explosions</p>
+            <button class="test-btn btn-red" id="launchClusterBombsLamBtn">Blue Team Cluster Bombs</button>
+            <button class="test-btn btn-red" id="launchClusterBombsDoBtn">Red Team Cluster Bombs</button>
+          </div>
+
+          <div class="test-card" style="border-color: #d8b4fe;">
+            <span class="test-card-label" style="color: #7c3aed;">☢️ Tier 4 Gift (TikTok Universe)</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Titan Mega Nuke cataclysm with arena-wide blinding flash</p>
+            <button class="test-btn btn-purple" id="launchMegaNukeLamBtn">Blue Team Mega Nuke</button>
+            <button class="test-btn btn-purple" id="launchMegaNukeDoBtn">Red Team Mega Nuke</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: TITAN BOSS BATTLE -->
+      <div class="test-tab-content" id="tabBoss">
+        <div class="test-group-grid">
+          <div class="test-card" style="border-color: #f59e0b;">
+            <span class="test-card-label" style="color: #b45309;">Boss Evolution & Defense</span>
+            <button class="test-btn btn-amber" id="mutateBossLamBtn">Mutate Blue Unit to TITAN BOSS</button>
+            <button class="test-btn btn-amber" id="mutateBossDoBtn">Mutate Red Unit to TITAN BOSS</button>
+            <button class="test-btn btn-outline" id="bossNovaBtn">Trigger Defensive Shockwave (Nova)</button>
+          </div>
+
+          <div class="test-card" style="border-color: #e11d48;">
+            <span class="test-card-label" style="color: #e11d48;">Phase 2: Enrage Mode</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Boss HP < 50%, crimson aura, +25% fire rate, takes bonus damage</p>
+            <button class="test-btn btn-red" id="triggerBossEnrageBtn">Trigger Boss Enrage (Phase 2)</button>
+            <button class="test-btn btn-outline" id="testRoseAntiBossBtn">Fire Rose Rocket (Break Boss Armor)</button>
+          </div>
+
+          <div class="test-card">
+            <span class="test-card-label">Hunter Alliance & Defeat Boss</span>
+            <button class="test-btn btn-blue" id="testHunterDamageBtn">Test Hunter Strike (+50% DMG)</button>
+            <button class="test-btn btn-purple" id="defeatBossBtn">Defeat Titan Boss (Victory)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: DIEP.IO SHAPES -->
+      <div class="test-tab-content" id="tabShapes">
+        <div class="test-group-grid">
+          <div class="test-card">
+            <span class="test-card-label">Spawn Small Shapes</span>
+            <button class="test-btn btn-amber" id="spawnSquareBtn">Spawn Yellow Square</button>
+            <button class="test-btn btn-red" id="spawnTriangleBtn">Spawn Red Triangle</button>
+            <button class="test-btn btn-blue" id="spawnPentagonBtn">Spawn Blue Pentagon</button>
+          </div>
+
+          <div class="test-card">
+            <span class="test-card-label">Alpha Pentagon King</span>
+            <p style="font-size: 11px; color: #64748b; margin: 0;">Massive boss polygon with high HP & team-wide buffs upon defeat</p>
+            <button class="test-btn btn-purple" id="spawnAlphaPentagonBtn">Spawn Alpha Pentagon (Alpha Boss)</button>
+            <button class="test-btn btn-emerald" id="destroyAlphaBtn">Destroy Alpha Pentagon (Team Buff)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game Core Modules -->
+  <script src="keybinds.config.js?v=20260921_16"></script>
+  <script src="js/audio.js?v=20260921_16"></script>
+  <script src="js/avatars.js?v=20260921_16"></script>
+  <script src="js/particles.js?v=20260921_16"></script>
+
+  <!-- Player Statuses (Buffs / Debuffs) -->
+  <script src="js/statuses/status-effect.js?v=20260921_17"></script>
+  <script src="js/statuses/burn-status.js?v=20260921_17"></script>
+
+  <!-- Core Entities -->
+  <script src="js/core/bullet.js?v=20260921_16"></script>
+  <script src="js/core/unit.js?v=20260921_17"></script>
+  <script src="js/core/polygon.js?v=20260921_16"></script>
+
+  <!-- Gifts -->
+  <script src="js/gifts/rocket.js?v=20260921_16"></script>
+  <script src="js/gifts/laser-beam.js?v=20260921_16"></script>
+  <script src="js/gifts/cluster-bomb.js?v=20260921_16"></script>
+  <script src="js/gifts/mega-nuke.js?v=20260921_16"></script>
+
+  <!-- Skills -->
+  <script src="js/skills/sentry-turret.js?v=20260921_16"></script>
+  <script src="js/skills/crescent-wave.js?v=20260921_16"></script>
+  <script src="js/skills/flying-swarm.js?v=20260921_16"></script>
+  <script src="js/skills/clone-army.js?v=20260921_16"></script>
+  <script src="js/skills/ground-slam.js?v=20260921_17"></script>
+  <script src="js/skills/flame-breath.js?v=20260921_01"></script>
+
+  <!-- Game Engine -->
+  <script src="js/game.js?v=20260921_16"></script>
+
+  <!-- Test Workbench Modules -->
+  <script src="js/workbench/wb-state.js?v=20260921_16"></script>
+  <script src="js/workbench/wb-tabs.js?v=20260921_16"></script>
+  <script src="js/workbench/wb-logger.js?v=20260921_16"></script>
+  <script src="js/workbench/wb-spawner.js?v=20260921_16"></script>
+  <script src="js/workbench/wb-stress.js?v=20260921_16"></script>
+  <script src="js/workbench/wb-controls.js?v=20260921_16"></script>
+</body>
+</html>

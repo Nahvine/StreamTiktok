@@ -10,12 +10,12 @@ const { TikTokLiveConnection } = require('tiktok-live-connector');
 const targetUser = process.argv[2] ? process.argv[2].replace('@', '') : '_bevish_';
 const logFilePath = path.join(__dirname, 'live_events.log');
 
-fs.writeFileSync(logFilePath, `=== THEO DÕI LIVE THẬT TỪ TIKTOK: @${targetUser} [${new Date().toLocaleString('vi-VN')}] ===\n\n`, 'utf8');
+fs.writeFileSync(logFilePath, `=== LIVE MONITORING TIKTOK: @${targetUser} [${new Date().toISOString()}] ===\n\n`, 'utf8');
 
 const conn = new TikTokLiveConnection(targetUser, {});
 
 function appendLog(line) {
-  const timestamp = new Date().toLocaleTimeString('vi-VN');
+  const timestamp = new Date().toLocaleTimeString('en-US');
   const formattedLine = `[${timestamp}] ${line}\n`;
   fs.appendFileSync(logFilePath, formattedLine, 'utf8');
   console.log(line);
@@ -31,40 +31,39 @@ function getAvatarUrl(user) {
 }
 
 conn.connect().then(() => {
-  appendLog(`>>> KẾT NỐI THÀNH CÔNG! Room ID: ${conn.roomId}`);
+  appendLog(`>>> CONNECTED SUCCESSFULLY! Room ID: ${conn.roomId}`);
 }).catch(err => {
-  appendLog(`>>> LỖI KẾT NỐI: ${err.message || err}`);
+  appendLog(`>>> CONNECTION ERROR: ${err.message || err}`);
   process.exit(1);
 });
 
-// Sự kiện like trực tiếp từ TikTok
+// Like event directly from TikTok
 conn.on('like', data => {
-  const name = data.user?.nickname || 'Khán giả';
+  const name = data.user?.nickname || 'Viewer';
   const handle = data.user?.displayId ? `@${data.user.displayId}` : '';
   const avatar = getAvatarUrl(data.user);
   const count = data.count || 1;
   const total = data.total || data.totalLikeCount || '';
 
-  // Log rõ ràng cả gói tin TikTok gửi về
-  appendLog(`[THẢ TIM TIKTOK] ${name} (${handle}) vừa gửi ${count} tim | Tổng phòng hiện tại: ${total} | Avatar: ${avatar ? 'Có ảnh' : 'Không có'}`);
+  appendLog(`[TIKTOK LIKE] ${name} (${handle}) sent ${count} likes | Room total: ${total} | Avatar: ${avatar ? 'Has image' : 'None'}`);
 });
 
-// Sự kiện bình luận
+// Chat event
 conn.on('chat', data => {
-  const name = data.user?.nickname || 'Khán giả';
+  const name = data.user?.nickname || 'Viewer';
   const handle = data.user?.displayId ? `@${data.user.displayId}` : '';
   const avatar = getAvatarUrl(data.user);
   const comment = data.content || data.comment || '';
 
-  appendLog(`[BÌNH LUẬN] ${name} (${handle}): "${comment}" | Avatar: ${avatar ? avatar.substring(0, 50) + '...' : 'Không có'}`);
+  appendLog(`[CHAT] ${name} (${handle}): "${comment}" | Avatar: ${avatar ? avatar.substring(0, 50) + '...' : 'None'}`);
 });
 
-// Sự kiện tặng quà
+// Gift event
 conn.on('gift', data => {
-  const name = data.user?.nickname || 'Mạnh thường quân';
+  const name = data.user?.nickname || 'Supporter';
   const handle = data.user?.displayId ? `@${data.user.displayId}` : '';
-  const giftName = data.giftDetails?.giftName || data.gift?.name || data.giftName || 'Quà';
+  const giftName = data.giftDetails?.giftName || data.gift?.name || data.giftName || 'Gift';
   const diamonds = data.giftDetails?.diamondCount || data.gift?.diamondCount || data.diamondCount || 1;
 
-  appendLog(`[TẶNG QUÀ] ${name} (${handle}) tặng ${giftName} (${diamonds} xu)`);
+  appendLog(`[GIFT] ${name} (${handle}) sent ${giftName} (${diamonds} coins)`);
 });

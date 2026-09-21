@@ -1,169 +1,281 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikTok Live Warfare - Đại Chiến 2 Phe</title>
-  <meta name="description" content="Web game đối kháng 2 phe tương tác thời gian thực cho livestream TikTok Live" />
+  <title>TikTok Live Warfare - Two-Faction Showdown</title>
+  <meta name="description" content="Real-time interactive two-faction combat web game for TikTok Live streaming" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Màn vẽ Canvas chính (60-120 FPS Light Mode) -->
+  <!-- Main Canvas (60-120 FPS Light Mode) -->
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Thanh thông tin tỉ số trên cùng (Top HUD) -->
+  <!-- Top Status HUD -->
   <header class="top-hud">
     <div class="team-score-badge left" id="leftTeamBadge">
       <div class="score-num" id="leftScore">0</div>
       <div class="team-info">
-        <span class="team-name left">PHE LAM</span>
-        <span class="team-units" id="leftCount">0 Tướng</span>
+        <span class="team-name left">BLUE TEAM</span>
+        <span class="team-units" id="leftCount">0 Units</span>
       </div>
     </div>
 
-    <div class="vs-badge">
-      <span class="vs-text">ĐỐI ĐẦU</span>
-      <span class="fps-text" id="fpsCounter">60 FPS</span>
+    <div class="match-center-badge" id="matchCenterBadge">
+      <div class="match-mode-label" id="matchModeLabel">GAME MODE</div>
+      <div class="match-timer-display endless" id="matchTimerDisplay">⚡ ENDLESS</div>
+      <div class="fps-text" id="fpsCounter">60 FPS</div>
     </div>
 
     <div class="team-score-badge right" id="rightTeamBadge">
       <div class="score-num" id="rightScore">0</div>
       <div class="team-info" style="text-align: right;">
-        <span class="team-name right">PHE ĐỎ</span>
-        <span class="team-units" id="rightCount">0 Tướng</span>
+        <span class="team-name right">RED TEAM</span>
+        <span class="team-units" id="rightCount">0 Units</span>
       </div>
     </div>
   </header>
 
-  <!-- Bảng xếp hạng MVP Trực Tiếp (Live Leaderboard) -->
-  <aside class="mvp-hud" id="mvpHud">
-    <div class="mvp-item">
-      <span class="mvp-icon">👑</span>
-      <div class="mvp-info">
-        <span class="mvp-label">Vua Thả Tim</span>
-        <span class="mvp-name" id="topLikerName">Chưa có</span>
-      </div>
+  <!-- Blue Team Top Liker Badge -->
+  <aside class="mvp-corner-badge left" id="mvpLikerLeft">
+    <div class="mvp-icon-box blue">
+      <svg class="winui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+        <path d="M4 4h16v6a6 6 0 0 1-12 0V4z" />
+        <path d="M12 16v3" />
+        <path d="M8 21h8" />
+        <circle cx="12" cy="8" r="1.5" fill="currentColor" />
+      </svg>
     </div>
-    <div class="mvp-item">
-      <span class="mvp-icon">⚔️</span>
-      <div class="mvp-info">
-        <span class="mvp-label">Chiến Thần MVP</span>
-        <span class="mvp-name" id="topKillerName">Chưa có</span>
-      </div>
+    <div class="mvp-info">
+      <span class="mvp-label blue">Top Blue Liker</span>
+      <span class="mvp-name" id="topLikerLeftName">None</span>
     </div>
   </aside>
 
-  <!-- Thanh hiển thị Boss Raid Đột Biến Cân Bằng Game -->
+  <!-- Slayer MVP Center Badge -->
+  <aside class="mvp-center-badge" id="mvpSlayer">
+    <div class="mvp-icon-box gold">
+      <svg class="winui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="14.5 17.5 3 6 6 3 17.5 14.5" />
+        <line x1="13" y1="19" x2="19" y2="13" />
+        <line x1="16" y1="16" x2="20" y2="20" />
+        <line x1="19" y1="21" x2="21" y2="19" />
+        <polyline points="14.5 6.5 18 3 21 6 17.5 9.5" />
+        <line x1="5" y1="14" x2="11" y2="20" />
+        <line x1="4.5" y1="17.5" x2="7.5" y2="20.5" />
+        <line x1="3" y1="19" x2="5" y2="21" />
+      </svg>
+    </div>
+    <div class="mvp-info">
+      <span class="mvp-label gold">Slayer MVP</span>
+      <span class="mvp-name" id="topKillerName">None</span>
+    </div>
+  </aside>
+
+  <!-- Red Team Top Liker Badge -->
+  <aside class="mvp-corner-badge right" id="mvpLikerRight">
+    <div class="mvp-info text-right">
+      <span class="mvp-label red">Top Red Liker</span>
+      <span class="mvp-name" id="topLikerRightName">None</span>
+    </div>
+    <div class="mvp-icon-box red">
+      <svg class="winui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+        <path d="M4 4h16v6a6 6 0 0 1-12 0V4z" />
+        <path d="M12 16v3" />
+        <path d="M8 21h8" />
+        <circle cx="12" cy="8" r="1.5" fill="currentColor" />
+      </svg>
+    </div>
+  </aside>
+  <span id="topLikerName" style="display:none;"></span>
+
+  <!-- Titan Boss Raid Banner -->
   <div class="boss-raid-banner hidden" id="bossRaidBanner">
-    <div class="boss-raid-badge">👑 ĐẠI CHIẾN SĂN TITAN BOSS</div>
-    <div class="boss-raid-title" id="bossRaidTitle">Boss: Chưa xuất hiện</div>
+    <div class="boss-raid-badge">👑 TITAN BOSS RAID</div>
+    <div class="boss-raid-title" id="bossRaidTitle">Boss: Not Spawned</div>
     <div class="boss-hp-track">
       <div class="boss-hp-fill" id="bossHpFill" style="width: 100%;"></div>
     </div>
-    <div class="boss-raid-sub" id="bossRaidSub">Khóa phe Boss! Toàn bộ người xem gia nhập Liên Minh Thợ Săn để hạ gục Boss!</div>
+    <div class="boss-raid-sub" id="bossRaidSub">Titan Boss has emerged! Cooperate to defeat the Boss!</div>
   </div>
 
-  <!-- Nút tiện ích & Trạng thái kết nối TikTok Live -->
+  <!-- Top-Center Compact Gift Announcement -->
+  <div class="top-gift-announcer" id="topGiftAnnouncer"></div>
+
+  <!-- Utility Actions & TikTok Live Connection Status -->
   <aside class="top-bar-actions">
-    <div class="conn-badge offline" id="connectionStatusBadge" title="Trạng thái kết nối cầu nối TikTok">
-      <span class="dot"></span> Chờ Bridge (node bridge.js)
+    <div class="live-room-container" id="liveRoomContainer">
+      <div class="conn-badge online" id="connectionStatusBadge" title="Click to switch TikTok live room">
+        <span class="live-pulse-dot" id="livePulseDot"></span>
+        <span id="liveStatusLabel">Live:</span>
+        <span class="live-user-tag" id="liveUsernameLabel">@tz.official_</span>
+        <span class="live-edit-hint">✏️</span>
+      </div>
+
+      <!-- Quick Switch Popover -->
+      <div class="live-switch-popover hidden" id="liveSwitchPopover">
+        <div class="popover-header">
+          <div class="popover-title">
+            <span>🔴</span> Switch TikTok Live
+          </div>
+          <button class="popover-close-btn" id="closeLiveSwitchBtn" title="Close">✕</button>
+        </div>
+        <p class="popover-desc">
+          Enter TikTok username or paste live stream URL:
+        </p>
+        <div class="popover-input-wrap">
+          <span class="popover-prefix">@</span>
+          <input type="text" class="popover-input" id="quickTiktokInput" placeholder="username or live URL" value="tz.official_" />
+        </div>
+        <div class="popover-status" id="quickSwitchStatus"></div>
+        <div class="popover-actions">
+          <button class="popover-submit-btn" id="quickSwitchSubmitBtn">
+            <span>Connect Live Room</span>
+          </button>
+        </div>
+      </div>
     </div>
-    <button class="icon-btn" id="muteBtn" title="Bật/Tắt âm thanh (M)">🔊</button>
-    <button class="icon-btn" id="fullscreenBtn" title="Toàn màn hình (F11)">⛶</button>
-    <button class="icon-btn" id="settingsBtn" title="Cài đặt thông số (C)">⚙</button>
+
+    <button class="icon-btn" id="muteBtn" title="Toggle Sound (M)">🔊</button>
+    <button class="icon-btn" id="fullscreenBtn" title="Fullscreen (F11)">⛶</button>
+    <button class="icon-btn" id="settingsBtn" title="Settings (C)">⚙</button>
+    <a href="/test" class="icon-btn" title="Skills & FX Test Lab (/test)" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">🧪</a>
   </aside>
 
-  <!-- Luồng sự kiện nổi thời gian thực (Event Feed) -->
+  <!-- Real-time Event Feed -->
   <section class="event-feed" id="eventFeed"></section>
 
-  <!-- Biểu ngữ siêu quà Donate vũ trụ TikTok -->
+  <!-- Mega Gift Banner -->
   <div class="mega-banner hidden" id="megaBanner">
-    <div class="mega-banner-text" id="megaBannerText">SIÊU QUÀ VŨ TRỤ TIKTOK!</div>
+    <div class="mega-banner-text" id="megaBannerText">ROSE HOMING MISSILE BARRAGE!</div>
   </div>
 
-  <!-- Bảng phím tắt TikTok HUD Overlay (Phím K để ẩn/hiện) -->
-  <div class="keybinds-hud" id="keybindsHud">
+  <!-- TikTok Keybinds & Interaction HUD Overlay -->
+  <div class="keybinds-hud collapsed" id="keybindsHud">
     <div class="hud-header">
       <div class="hud-title">
-        <span>🎮</span> TƯƠNG TÁC TIKTOK & PHÍM TẮT
+        <span>🎮</span> TIKTOK INTERACTIONS & KEYBINDS
       </div>
       <button class="icon-btn" id="closeHudBtn" style="width: 24px; height: 24px; font-size: 11px;">✕</button>
     </div>
 
     <div class="hud-teams-grid">
-      <!-- Phe 1 (Lam) -->
+      <!-- Team 1 (Blue) -->
       <div class="hud-team-col">
-        <div class="hud-team-header left">PHE LAM (TRÁI)</div>
-        <div class="key-row"><span class="key-desc">Vào trận:</span> <span class="key-badge">1 / Thả tim</span></div>
-        <div class="key-row"><span class="key-desc">Bắn:</span> <span class="key-badge">Q / Tim</span></div>
-        <div class="key-row"><span class="key-desc">Lên / Xuống:</span> <span class="key-badge">Chat 'up'/'down'</span></div>
-        <div class="key-row"><span class="key-desc">Trái / Phải:</span> <span class="key-badge">Chat 'left'/'right'</span></div>
-        <div class="key-row"><span class="key-desc">Sóng chấn:</span> <span class="key-badge">W</span></div>
-        <div class="key-row"><span class="key-desc">Khiên đội:</span> <span class="key-badge">E / Share</span></div>
-        <div class="key-row"><span class="key-desc">Quà 1-3:</span> <span class="key-badge">R, T, Y</span></div>
-        <div class="key-row"><span class="key-desc">Siêu Nuke:</span> <span class="key-badge">U / Universe</span></div>
+        <div class="hud-team-header left">BLUE TEAM (LEFT)</div>
+        <div class="key-row"><span class="key-desc">Spawn:</span> <span class="key-badge">1 / Like</span></div>
+        <div class="key-row"><span class="key-desc">Cannon:</span> <span class="key-badge">Q / Like (100 Likes = Donut Laser)</span></div>
+        <div class="key-row"><span class="key-desc">Shockwave:</span> <span class="key-badge">W / Chat</span></div>
+        <div class="key-row"><span class="key-desc">Money Gun:</span> <span class="key-badge">E / Share</span></div>
+        <div class="key-row"><span class="key-desc">Sentry:</span> <span class="key-badge">R / Rose</span></div>
+        <div class="key-row"><span class="key-desc">Swarm:</span> <span class="key-badge">V / Perfume (20 Coins)</span></div>
+        <div class="key-row"><span class="key-desc">Clone Army:</span> <span class="key-badge">3 / Hand Heart (100 Coins)</span></div>
+        <div class="key-row"><span class="key-desc">Ground Slam:</span> <span class="key-badge">5 / Sunglasses (199 Coins)</span></div>
+        <div class="key-row"><span class="key-desc">Flame Breath:</span> <span class="key-badge">7 / Corgi (299 Coins)</span></div>
+        <div class="key-row"><span class="key-desc">Blade Wave:</span> <span class="key-badge">Z / Bracelet</span></div>
+        <div class="key-row"><span class="key-desc">Donut Laser:</span> <span class="key-badge">T / Donut</span></div>
+        <div class="key-row"><span class="key-desc">Money Gun:</span> <span class="key-badge">Y / Money Gun</span></div>
+        <div class="key-row"><span class="key-desc">Rocket Barrage:</span> <span class="key-badge">U / Rocket</span></div>
       </div>
 
-      <!-- Phe 2 (Đỏ) -->
+      <!-- Team 2 (Red) -->
       <div class="hud-team-col">
-        <div class="hud-team-header right">PHE ĐỎ (PHẢI)</div>
-        <div class="key-row"><span class="key-desc">Vào trận:</span> <span class="key-badge">2 / Thả tim</span></div>
-        <div class="key-row"><span class="key-desc">Bắn:</span> <span class="key-badge">A / Tim</span></div>
-        <div class="key-row"><span class="key-desc">Lên / Xuống:</span> <span class="key-badge">Chat 'up'/'down'</span></div>
-        <div class="key-row"><span class="key-desc">Trái / Phải:</span> <span class="key-badge">Chat 'left'/'right'</span></div>
-        <div class="key-row"><span class="key-desc">Sóng chấn:</span> <span class="key-badge">S</span></div>
-        <div class="key-row"><span class="key-desc">Khiên đội:</span> <span class="key-badge">D / Share</span></div>
-        <div class="key-row"><span class="key-desc">Quà 1-3:</span> <span class="key-badge">F, G, H</span></div>
-        <div class="key-row"><span class="key-desc">Siêu Nuke:</span> <span class="key-badge">J / Universe</span></div>
+        <div class="hud-team-header right">RED TEAM (RIGHT)</div>
+        <div class="key-row"><span class="key-desc">Spawn:</span> <span class="key-badge">2 / Like</span></div>
+        <div class="key-row"><span class="key-desc">Cannon:</span> <span class="key-badge">P (A) / Like (100 Likes = Donut Laser)</span></div>
+        <div class="key-row"><span class="key-desc">Shockwave:</span> <span class="key-badge">S / Chat</span></div>
+        <div class="key-row"><span class="key-desc">Money Gun:</span> <span class="key-badge">O (D) / Share</span></div>
+        <div class="key-row"><span class="key-desc">Sentry:</span> <span class="key-badge">F / Rose</span></div>
+        <div class="key-row"><span class="key-desc">Swarm:</span> <span class="key-badge">N / Perfume (20 Coins)</span></div>
+        <div class="key-row"><span class="key-desc">Clone Army:</span> <span class="key-badge">4 / Hand Heart (100 Coins)</span></div>
+        <div class="key-row"><span class="key-desc">Ground Slam:</span> <span class="key-badge">6 / Sunglasses (199 Coins)</span></div>
+        <div class="key-row"><span class="key-desc">Flame Breath:</span> <span class="key-badge">8 / Corgi (299 Coins)</span></div>
+        <div class="key-row"><span class="key-desc">Blade Wave:</span> <span class="key-badge">L / Bracelet</span></div>
+        <div class="key-row"><span class="key-desc">Donut Laser:</span> <span class="key-badge">G / Donut</span></div>
+        <div class="key-row"><span class="key-desc">Money Gun:</span> <span class="key-badge">H / Money Gun</span></div>
+        <div class="key-row"><span class="key-desc">Rocket Barrage:</span> <span class="key-badge">J / Rocket</span></div>
       </div>
     </div>
 
     <div class="hud-footer-hint">
-      Người xem bình luận <b>up</b>, <b>down</b>, <b>left</b>, <b>right</b> (hoặc lên/xuống/trái/phải) để di chuyển tướng tương ứng!
+      Movement: Chat <b>up/down/left/right</b>. Level 3+: Chat <b>1: Tank</b>, <b>2: Sniper</b>, <b>3: Support</b>, <b>4: Cannon</b>, <b>5: Twin</b> to evolve class. Toggle HUD: <b>Shift + L</b>.
     </div>
   </div>
 
-  <!-- Thanh điều khiển nhanh dưới màn hình (Bottom Bar) -->
+  <!-- Bottom Action Bar -->
   <footer class="bottom-bar">
     <button class="action-pill-btn" id="toggleBotsBtn">
-      <span class="icon">🤖</span> Bật Bot Preview (B)
+      <span class="icon">🤖</span> Start Bots (B)
     </button>
     <button class="action-pill-btn" id="smartSpawnBtn">
-      <span class="icon">➕</span> Thêm Quân Cân Bằng (Space)
+      <span class="icon">➕</span> Balance Spawn (Space)
     </button>
     <button class="action-pill-btn" id="toggleHudBtn">
-      <span class="icon">⌨</span> Bảng Phím (K)
+      <span class="icon">⌨</span> Keybinds (K)
     </button>
     <button class="action-pill-btn" id="resetBtn">
-      <span class="icon">🔄</span> Reset (X)
+      <span class="icon">🔄</span> Reset Match (R)
     </button>
+    <a href="/test" class="action-pill-btn" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; background: rgba(2, 132, 199, 0.08); border-color: rgba(2, 132, 199, 0.25); color: #0284c7;">
+      <span class="icon">🧪</span> Test Lab
+    </a>
   </footer>
 
-  <!-- Modal cài đặt thông số cân bằng & kết nối TikTok -->
-  <div class="modal-backdrop hidden" id="settingsModal">
+  <!-- Settings Modal (Clean Modern Glass UI) -->
+  <div class="modal-overlay hidden" id="settingsModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">Cài Đặt & Kết Nối TikTok</h3>
-        <button class="modal-close-btn" id="closeSettingsBtn">✕</button>
+        <div class="modal-title">
+          <span>⚙️</span> Game Settings
+        </div>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
       </div>
 
       <div class="modal-body">
         <div class="setting-group">
           <div class="setting-label">
-            <span>Tài khoản TikTok Live cần kết nối</span>
+            <span>TikTok Live Room Connection</span>
           </div>
           <div style="display: flex; gap: 8px;">
-            <input type="text" id="tiktokUsernameInput" placeholder="@username_livestream" style="flex: 1; padding: 8px 12px; border: 1px solid var(--border-glass-hover); border-radius: var(--radius-sm); font-size: 13px;" />
-            <button class="btn-primary" id="connectTiktokBtn" style="padding: 8px 16px;">Kết Nối</button>
+            <input type="text" id="tiktokUsernameInput" value="" placeholder="e.g. @streamer or TikTok Live link" style="flex: 1; padding: 8px 12px; border: 1px solid var(--border-glass-hover); border-radius: var(--radius-sm); font-size: 13px;" />
+            <button class="btn-primary" id="connectTiktokBtn" style="padding: 8px 16px;">Connect</button>
           </div>
+          <div id="tiktokConnectStatus" style="margin-top: 6px; font-size: 12px; font-weight: 500; display: none;"></div>
           <p style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">
-            Hoặc chạy terminal: <code>node bridge.js @username</code>
+            Enter username (e.g. <code>@name</code>) or paste live stream URL. Or run in terminal: <code>node bridge.js @username</code>
           </p>
         </div>
 
-        <div class="setting-group" style="margin-top: 18px;">
+        <!-- Match Mode: Endless vs 30-Min Timed -->
+        <div class="setting-group" style="margin-top: 16px;">
           <div class="setting-label">
-            <span>Máu cơ bản tướng (HP)</span>
+            <span>Match Mode</span>
+          </div>
+          <div class="mode-select-grid">
+            <button type="button" class="mode-select-card active" id="modeEndlessBtn">
+              <div class="mode-card-header">
+                <span class="mode-icon">♾️</span>
+                <span class="mode-title">Endless Mode</span>
+              </div>
+              <p class="mode-desc">Continuous match without time limit</p>
+            </button>
+            <button type="button" class="mode-select-card" id="modeTimedBtn">
+              <div class="mode-card-header">
+                <span class="mode-icon">⏱️</span>
+                <span class="mode-title">30-Min Timed Match</span>
+              </div>
+              <p class="mode-desc">30-minute countdown, crowns winning team</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-group" style="margin-top: 16px;">
+          <div class="setting-label">
+            <span>Base Unit Health (HP)</span>
             <span id="hpValueLabel">6500</span>
           </div>
           <input type="range" class="setting-range" id="hpRange" min="2000" max="15000" step="500" value="6500" />
@@ -171,7 +283,7 @@
 
         <div class="setting-group">
           <div class="setting-label">
-            <span>Sức tấn công cơ bản (ATK)</span>
+            <span>Base Attack Power (ATK)</span>
             <span id="atkValueLabel">130</span>
           </div>
           <input type="range" class="setting-range" id="atkRange" min="50" max="400" step="10" value="130" />
@@ -179,7 +291,7 @@
 
         <div class="setting-group">
           <div class="setting-label">
-            <span>Tốc độ Bot xả phím (ms)</span>
+            <span>Bot Action Interval (ms)</span>
             <span id="botSpeedLabel">250 ms</span>
           </div>
           <input type="range" class="setting-range" id="botSpeedRange" min="100" max="800" step="50" value="250" />
@@ -187,7 +299,7 @@
 
         <div class="setting-group">
           <div class="setting-label">
-            <span>Âm lượng hiệu ứng</span>
+            <span>Sound FX Volume</span>
             <span id="volumeValueLabel">35%</span>
           </div>
           <input type="range" class="setting-range" id="volumeRange" min="0" max="100" step="5" value="35" />
@@ -195,103 +307,72 @@
       </div>
 
       <div class="modal-footer">
-        <button class="btn-primary" id="saveSettingsBtn">Đóng</button>
+        <button class="btn-primary" id="saveSettingsBtn">Close</button>
       </div>
     </div>
   </div>
 
-  <!-- Nạp mã nguồn kịch bản -->
-  <script src="keybinds.config.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/avatars.js"></script>
-  <script src="js/particles.js"></script>
-  <script src="js/entities.js"></script>
-  <script src="js/game.js"></script>
+  <!-- Match Victory Overlay (Thông báo vinh danh phe chiến thắng 10-20s) -->
+  <div class="match-victory-overlay hidden" id="matchVictoryOverlay">
+    <div class="victory-card">
+      <div class="victory-crown-glow">🏆</div>
+      <h2 class="victory-title" id="victoryTitle">BLUE TEAM VICTORIOUS!</h2>
+      <p class="victory-subtitle" id="victorySubtitle">Azure Vanguard dominated the battlefield and claimed victory!</p>
+      
+      <div class="victory-stats-grid">
+        <div class="vic-team-panel blue">
+          <div class="vic-badge-title">AZURE VANGUARD</div>
+          <div class="vic-metric-val" id="vicBlueScore">0 Kills</div>
+          <div class="vic-metric-sub" id="vicBlueLikes">0 Likes</div>
+        </div>
+        <div class="vic-vs-separator">VS</div>
+        <div class="vic-team-panel red">
+          <div class="vic-badge-title">CRIMSON LEGION</div>
+          <div class="vic-metric-val" id="vicRedScore">0 Kills</div>
+          <div class="vic-metric-sub" id="vicRedLikes">0 Likes</div>
+        </div>
+      </div>
 
-  <!-- Script liên kết các nút bấm giao diện người dùng -->
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const toggleBotsBtn = document.getElementById("toggleBotsBtn");
-      const smartSpawnBtn = document.getElementById("smartSpawnBtn");
-      const toggleHudBtn = document.getElementById("toggleHudBtn");
-      const closeHudBtn = document.getElementById("closeHudBtn");
-      const resetBtn = document.getElementById("resetBtn");
-      const muteBtn = document.getElementById("muteBtn");
-      const fullscreenBtn = document.getElementById("fullscreenBtn");
-      const settingsBtn = document.getElementById("settingsBtn");
-      const closeSettingsBtn = document.getElementById("closeSettingsBtn");
-      const saveSettingsBtn = document.getElementById("saveSettingsBtn");
-      const connectTiktokBtn = document.getElementById("connectTiktokBtn");
-      const tiktokUsernameInput = document.getElementById("tiktokUsernameInput");
+      <div class="victory-restart-wrap">
+        <span class="victory-restart-label" id="victoryRestartLabel">Next match starts in: 15s</span>
+        <div class="victory-progress-track">
+          <div class="victory-progress-fill" id="victoryProgressFill" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-      toggleBotsBtn.onclick = () => window.tiktokGame.toggleBotSimulation();
-      smartSpawnBtn.onclick = () => window.tiktokGame.smartSpawn();
-      toggleHudBtn.onclick = () => window.tiktokGame.toggleHud();
-      closeHudBtn.onclick = () => window.tiktokGame.toggleHud();
-      resetBtn.onclick = () => window.tiktokGame.resetGame();
+  <!-- Scripts -->
+  <script src="keybinds.config.js?v=20260921_16"></script>
+  <script src="js/audio.js?v=20260921_16"></script>
+  <script src="js/avatars.js?v=20260921_16"></script>
+  <script src="js/particles.js?v=20260921_16"></script>
 
-      connectTiktokBtn.onclick = () => {
-        const username = tiktokUsernameInput.value.trim();
-        if (username) {
-          fetch(`http://localhost:8879/api/connect?user=${encodeURIComponent(username)}`)
-            .then(res => res.json())
-            .then(data => {
-              window.tiktokGame.pushNotification(`Đang kết nối tới TikTok Live của @${username}...`, "#0284c7");
-            })
-            .catch(err => {
-              window.tiktokGame.pushNotification(`Chưa mở bridge.js! Hãy chạy: node bridge.js @${username}`, "#e11d48");
-            });
-        }
-      };
+  <!-- Player Statuses (Buffs / Debuffs) -->
+  <script src="js/statuses/status-effect.js?v=20260921_17"></script>
+  <script src="js/statuses/burn-status.js?v=20260921_17"></script>
 
-      muteBtn.onclick = () => {
-        const isMuted = window.soundEngine.toggleMute();
-        muteBtn.innerText = isMuted ? "🔇" : "🔊";
-      };
+  <!-- Core Entities -->
+  <script src="js/core/bullet.js?v=20260921_16"></script>
+  <script src="js/core/unit.js?v=20260921_17"></script>
+  <script src="js/core/polygon.js?v=20260921_16"></script>
 
-      fullscreenBtn.onclick = () => {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        } else {
-          document.exitFullscreen().catch(() => {});
-        }
-      };
+  <!-- Gifts -->
+  <script src="js/gifts/rocket.js?v=20260921_16"></script>
+  <script src="js/gifts/laser-beam.js?v=20260921_16"></script>
+  <script src="js/gifts/cluster-bomb.js?v=20260921_16"></script>
+  <script src="js/gifts/mega-nuke.js?v=20260921_16"></script>
 
-      settingsBtn.onclick = () => window.tiktokGame.toggleSettingsModal();
-      closeSettingsBtn.onclick = () => window.tiktokGame.toggleSettingsModal();
+  <!-- Skills -->
+  <script src="js/skills/sentry-turret.js?v=20260921_16"></script>
+  <script src="js/skills/crescent-wave.js?v=20260921_16"></script>
+  <script src="js/skills/flying-swarm.js?v=20260921_16"></script>
+  <script src="js/skills/clone-army.js?v=20260921_16"></script>
+  <script src="js/skills/ground-slam.js?v=20260921_17"></script>
+  <script src="js/skills/flame-breath.js?v=20260921_01"></script>
 
-      const hpRange = document.getElementById("hpRange");
-      const hpLabel = document.getElementById("hpValueLabel");
-      hpRange.oninput = () => {
-        hpLabel.innerText = hpRange.value;
-        window.TikTokGameConfig.balance.unitBaseHp = parseInt(hpRange.value);
-      };
-
-      const atkRange = document.getElementById("atkRange");
-      const atkLabel = document.getElementById("atkValueLabel");
-      atkRange.oninput = () => {
-        atkLabel.innerText = atkRange.value;
-        window.TikTokGameConfig.balance.unitBaseAttack = parseInt(atkRange.value);
-      };
-
-      const botSpeedRange = document.getElementById("botSpeedRange");
-      const botSpeedLabel = document.getElementById("botSpeedLabel");
-      botSpeedRange.oninput = () => {
-        botSpeedLabel.innerText = `${botSpeedRange.value} ms`;
-        window.TikTokGameConfig.balance.botSimulation.actionIntervalMs = parseInt(botSpeedRange.value);
-      };
-
-      const volumeRange = document.getElementById("volumeRange");
-      const volumeLabel = document.getElementById("volumeValueLabel");
-      volumeRange.oninput = () => {
-        volumeLabel.innerText = `${volumeRange.value}%`;
-        window.soundEngine.setVolume(parseInt(volumeRange.value) / 100);
-      };
-
-      saveSettingsBtn.onclick = () => {
-        window.tiktokGame.toggleSettingsModal();
-      };
-    });
-  </script>
+  <!-- Game Engine & UI -->
+  <script src="js/game.js?v=20260921_17"></script>
+  <script src="js/ui-init.js?v=20260921_17"></script>
 </body>
 </html>

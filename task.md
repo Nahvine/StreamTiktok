@@ -1,0 +1,33 @@
+# Task Checklist: Modular Architecture Refactor
+
+- [x] Step 0: Impact Analysis on core symbols (`Unit`, `Bullet`, `PolygonShape`, etc.) <!-- id: 0 -->
+- [x] Step 1: Create `js/core/` modules <!-- id: 1 -->
+  - [x] `js/core/bullet.js` (`Bullet`) <!-- id: 1.1 -->
+  - [x] `js/core/unit.js` (`Unit`) <!-- id: 1.2 -->
+  - [x] `js/core/polygon.js` (`PolygonShape`) <!-- id: 1.3 -->
+- [x] Step 2: Create `js/gifts/` modules <!-- id: 2 -->
+  - [x] `js/gifts/rocket.js` (`Rocket`) <!-- id: 2.1 -->
+  - [x] `js/gifts/laser-beam.js` (`LaserBeam`) <!-- id: 2.2 -->
+  - [x] `js/gifts/cluster-bomb.js` (`ClusterBomb`) <!-- id: 2.3 -->
+  - [x] `js/gifts/mega-nuke.js` (`MegaNuke`) <!-- id: 2.4 -->
+- [x] Step 3: Create `js/skills/` modules <!-- id: 3 -->
+  - [x] `js/skills/sentry-turret.js` (`SentryTurret`) <!-- id: 3.1 -->
+  - [x] `js/skills/crescent-wave.js` (`CrescentWave`) <!-- id: 3.2 -->
+  - [x] `js/skills/flying-swarm.js` (`FlyingCreature`, `FlyingSwarm`) <!-- id: 3.3 -->
+  - [x] `js/skills/clone-army.js` (`CloneMinion`, `CloneArmy`) <!-- id: 3.4 -->
+- [x] Step 4: Extract `index.html` inline script to `js/ui-init.js` and update script tags <!-- id: 4 -->
+- [x] Step 5: Extract `test.html` CSS to `css/workbench.css` <!-- id: 5 -->
+- [x] Step 6: Extract `test.html` inline script into `js/workbench/` modules <!-- id: 6 -->
+  - [x] `js/workbench/wb-state.js` <!-- id: 6.1 -->
+  - [x] `js/workbench/wb-tabs.js` <!-- id: 6.2 -->
+  - [x] `js/workbench/wb-logger.js` <!-- id: 6.3 -->
+  - [x] `js/workbench/wb-spawner.js` <!-- id: 6.4 -->
+  - [x] `js/workbench/wb-stress.js` <!-- id: 6.5 -->
+  - [x] `js/workbench/wb-controls.js` <!-- id: 6.6 -->
+  - [x] Update `test.html` script tags <!-- id: 6.7 -->
+- [x] Step 7: Update scratch test scripts to load modular files <!-- id: 7 -->
+- [x] Step 8: Run automated regression tests <!-- id: 8 -->
+- [x] Step 9: Make `js/entities.js` a backwards-compatible loader shim <!-- id: 9 -->
+- [x] Step 10: Update `GAME_OVERVIEW.md` (Sections 7 & 8) <!-- id: 10 -->
+- [x] Step 11: GitNexus detect-changes & re-analyze <!-- id: 11 -->
+- [x] Step 12: Final walkthrough artifact <!-- id: 12 -->

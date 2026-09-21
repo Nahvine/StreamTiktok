@@ -96,8 +96,26 @@ window.initWorkbenchStress = function(game) {
         };
 
         // =============================================================
-        // TAB 3: GIFT DONATIONS (TIER 1 - 4)
+        // TAB 3: GIFT DONATIONS (TIER 1 - 4 & TIER D)
         // =============================================================
+        const lZapLam = document.getElementById("launchZapLamBtn");
+        if (lZapLam) {
+          lZapLam.onclick = () => {
+            ensureUnits(1, 1);
+            const u = getSelectedOrFirstUnit("LEFT");
+            if (u) game.triggerStaticZapFromUnit(u);
+          };
+        }
+
+        const lZapDo = document.getElementById("launchZapDoBtn");
+        if (lZapDo) {
+          lZapDo.onclick = () => {
+            ensureUnits(1, 1);
+            const u = getSelectedOrFirstUnit("RIGHT");
+            if (u) game.triggerStaticZapFromUnit(u);
+          };
+        }
+
         document.getElementById("launchBraceletLamBtn").onclick = () => {
           ensureUnits(1, 1);
           const u = getSelectedOrFirstUnit("LEFT");

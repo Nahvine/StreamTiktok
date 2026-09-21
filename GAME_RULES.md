@@ -27,7 +27,7 @@ Hệ thống tự động nhận diện cả **viết hoa, viết thường và 
 
 | Lệnh Bình Luận | Các Từ Khóa Hợp Lệ | Tác Dụng Trong Game |
 | :--- | :--- | :--- |
-| **⚡ Tia Điện Tĩnh (Tier D)** | `zap`, `set`, `sét`, `dien`, `điện`, `electric`, `shock`, `e`, `tia`, `chích` | **Kỹ năng tự do miễn phí**: Tụ sáng 100ms rồi phóng tia điện zic-zac xanh-trắng giật địch gần nhất (kèm 30% cơ hội liếm sang địch thứ 2). |
+| **⚡ Tia Điện Tĩnh (Tier D)** | `electric`, `ELECTRIC`, `Electric` | **Kỹ năng tự do miễn phí**: Tụ sáng 95ms rồi phóng tia điện zic-zac xanh-trắng giật địch gần nhất (kèm 30% cơ hội liếm sang địch thứ 2). |
 | **Khiên Đồng Đội** | `shield`, `khien`, `khiên`, `SHIELD`, `KHIEN` | **Đếm tích lũy theo từng phe**. Khi toàn đội bình luận đủ **100 lần từ "Shield"**, toàn bộ tướng phe đó được nhận **Khiên Aegis (+1,200 Shield, +800 Hồi Máu)**. |
 | **Tiến Hóa Class** *(Khi đạt Cấp 15)* | `1`, `tank`, `do don`, `giap`, `2`, `sniper`, `ban tia`, `3`, `sp`, `support`, `4`, `cannon`, `dai bac`, `5`, `twin`, `xadan` | Nâng cấp tướng thành 1 trong 5 nhánh nghề nghiệp chuyên sâu khi đạt **Cấp 15**. |
 | **Di Chuyển Lên** | `up`, `len`, `lên`, `w`, `UP`, `LEN` | Tướng lướt nhẹ lên phía trên. |

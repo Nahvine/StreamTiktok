@@ -632,11 +632,10 @@ class TikTokWarfareGame {
       return;
     }
 
-    // 4. Kỹ năng bình luận miễn phí Tier D: Tia Điện Tĩnh (Static Zap)
-    const isZapCmd = text === "zap" || text === "set" || text === "sét" || text === "dien" || text === "điện" || text === "electric" || text === "shock" || text === "e" || text === "tia" || text === "tiadientinh" || text === "chich" || text === "chích" || text.includes("zap") || text.includes("chích");
-    if (isZapCmd) {
+    // 4. Kỹ năng bình luận miễn phí Tier D: Tia Điện Tĩnh (Static Zap) — Chỉ kích hoạt bằng đúng lệnh "electric"
+    if (text === "electric") {
       this.triggerStaticZapFromUnit(unit);
-      window.fxManager.spawnSpeechBubble(unit, "⚡ Static Zap!");
+      window.fxManager.spawnSpeechBubble(unit, "⚡ Electric Zap!");
       this.statsDirty = true;
       return;
     }

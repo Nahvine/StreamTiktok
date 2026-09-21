@@ -227,10 +227,21 @@ window.initWorkbenchControls = function(game) {
         const gSunglasses = document.getElementById("dockGiftSunglasses");
         const gCorgi = document.getElementById("dockGiftCorgi");
         const gRose = document.getElementById("dockGiftRose");
+        const gZap = document.getElementById("dockGiftZap");
         const gLaser = document.getElementById("dockGiftLaser");
         const gBomb = document.getElementById("dockGiftBomb");
         const gNuke = document.getElementById("dockGiftNuke");
 
+        if (gZap) {
+          gZap.onclick = () => {
+            ensureUnits(1, 1);
+            const u = getSelectedOrFirstUnit();
+            if (!u) return;
+            game.triggerStaticZapFromUnit(u);
+            window.fxManager.spawnText(u.x, u.y - u.radius - 28, "⚡ STATIC ZAP!", "#38bdf8", 15, true);
+            updateSelectedPlayerUI();
+          };
+        }
         if (gBracelet) gBracelet.onclick = () => donateDockGift(1, "Team Bracelet");
         if (gHeart) gHeart.onclick = () => donateDockGift(2, "Finger Heart");
         if (gDivine) gDivine.onclick = () => donateDockGift(2, "Divine Fingers");

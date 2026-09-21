@@ -8,7 +8,7 @@
   <!-- Inter & Plus Jakarta Sans Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <!-- html2canvas for 1-Click High-Res PNG Export -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -20,24 +20,19 @@
        #0284c7 Blue vs #e11d48 Crimson, Viền Inset Highlight, Tabular Numbers.
        ========================================================================== */
     :root {
-      /* Theme: WinUI 3 Light (Default Game Theme) */
       --bg-canvas: #f8fafc;
       --bg-grid: #e2e8f0;
       
-      --card-bg: rgba(255, 255, 255, 0.92);
-      --card-bg-elevated: #ffffff;
-      --card-sub: rgba(248, 250, 252, 0.85);
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --card-sub: rgba(248, 250, 252, 0.9);
       
       --border-card: rgba(226, 232, 240, 0.95);
-      --border-card-hover: rgba(203, 213, 225, 1);
-      --card-inset-highlight: 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+      --card-inset-highlight: 0 0 0 1px rgba(255, 255, 255, 0.85) inset;
       
-      /* Shadows */
-      --shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 6px 20px -4px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px -4px rgba(15, 23, 42, 0.09);
       --shadow-lg: 0 14px 34px -6px rgba(15, 23, 42, 0.12);
 
-      /* Faction Colors */
       --blue-primary: #0284c7;
       --blue-bg: rgba(2, 132, 199, 0.09);
       --blue-border: rgba(2, 132, 199, 0.28);
@@ -58,7 +53,6 @@
       --purple-bg: rgba(139, 92, 246, 0.1);
       --purple-border: rgba(139, 92, 246, 0.28);
 
-      /* Typography */
       --text-main: #0f172a;
       --text-secondary: #475569;
       --text-muted: #64748b;
@@ -506,7 +500,7 @@
 
     .step-card.border-blue { border-top: 3.5px solid var(--blue-primary); }
     .step-card.border-purple { border-top: 3.5px solid var(--purple-primary); }
-    .step-card.border-amber { border-top: 3.5px solid var(--amber-primary); }
+    .step-card.border-emerald { border-top: 3.5px solid var(--emerald-primary); }
 
     .step-header {
       display: flex;
@@ -530,7 +524,7 @@
 
     .border-blue .step-digit-badge { background: var(--blue-bg); color: var(--blue-primary); }
     .border-purple .step-digit-badge { background: var(--purple-bg); color: var(--purple-primary); }
-    .border-amber .step-digit-badge { background: var(--amber-bg); color: var(--amber-primary); }
+    .border-emerald .step-digit-badge { background: var(--emerald-bg); color: var(--emerald-primary); }
 
     .step-title-block h4 {
       font-size: 0.92rem;
@@ -580,10 +574,10 @@
       border: 1px solid var(--purple-border);
     }
 
-    .step-badge.amber {
-      background: var(--amber-bg);
-      color: var(--amber-primary);
-      border: 1px solid var(--amber-border);
+    .step-badge.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald-primary);
+      border: 1px solid var(--emerald-border);
     }
 
     /* Top Ticker Bar */
@@ -696,7 +690,7 @@
     }
 
     /* ==========================================================================
-       SECTION 3: BOTTOM BANNER (1080 x 640px) — WINUI 3 TACTICAL ARSENAL
+       SECTION 3: BOTTOM BANNER (1080 x 640px) — ACTIONS & 8 WEAPONS WITH ART
        ========================================================================== */
     .banner-bottom-wrapper {
       width: 1080px;
@@ -712,7 +706,7 @@
 
     .bottom-columns-grid {
       display: grid;
-      grid-template-columns: 440px 1fr;
+      grid-template-columns: 410px 1fr;
       gap: 18px;
       position: relative;
       z-index: 2;
@@ -728,7 +722,7 @@
       padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       box-shadow: var(--shadow-md), var(--card-inset-highlight);
       text-align: left;
     }
@@ -765,108 +759,119 @@
       border: 1px solid var(--blue-border);
     }
 
+    .panel-headline-badge.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald-primary);
+      border: 1px solid var(--emerald-border);
+    }
+
     .panel-headline-badge.amber {
       background: var(--amber-bg);
       color: var(--amber-primary);
       border: 1px solid var(--amber-border);
     }
 
-    /* 5 Class Cards Row */
-    .class-cards-row {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+    /* Left Panel: Real Actions Container */
+    .actions-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .class-item {
+    .action-box {
       background: #ffffff;
       border: 1px solid var(--border-card);
       border-radius: var(--radius-md);
-      padding: 8px 4px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .class-item-icon {
-      font-size: 1.25rem;
-      line-height: 1;
-    }
-
-    .class-item-name {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .class-item-key {
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      font-weight: 800;
-      background: var(--blue-bg);
-      color: var(--blue-primary);
-      padding: 1px 6px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--blue-border);
-    }
-
-    .class-item-desc {
-      font-size: 0.62rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      line-height: 1.15;
-    }
-
-    /* Chat Commands Container */
-    .commands-container {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .cmd-row {
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #ffffff;
-      border: 1px solid var(--border-card);
-      padding: 6px 12px;
-      border-radius: var(--radius-md);
+      gap: 10px;
       box-shadow: var(--shadow-sm);
     }
 
-    .cmd-keys {
+    .action-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .action-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-main);
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+    }
+
+    .action-desc {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .action-desc b {
+      color: var(--blue-primary);
+    }
+
+    .action-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .action-tag.blue { background: var(--blue-bg); color: var(--blue-primary); border: 1px solid var(--blue-border); }
+    .action-tag.emerald { background: var(--emerald-bg); color: var(--emerald-primary); border: 1px solid var(--emerald-border); }
+    .action-tag.purple { background: var(--purple-bg); color: var(--purple-primary); border: 1px solid var(--purple-border); }
+
+    /* Movement Keys Row */
+    .kbd-keys-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .kbd-chip {
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       background: #f1f5f9;
       color: var(--text-main);
-      padding: 2px 7px;
-      border-radius: 6px;
+      padding: 2px 6px;
+      border-radius: 4px;
       border: 1px solid #cbd5e1;
     }
 
-    .cmd-label {
+    /* Progression Mini Card */
+    .progression-mini-box {
+      background: var(--card-sub);
+      border: 1px dashed var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .progression-mini-box .title {
       font-size: 0.76rem;
-      color: var(--text-secondary);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .progression-mini-box .desc {
+      font-size: 0.68rem;
+      color: var(--text-muted);
       font-weight: 600;
-      text-align: right;
+      line-height: 1.25;
     }
 
-    .cmd-label b {
-      color: var(--blue-primary);
-    }
-
-    /* 8 Tactical Armory Cards Grid */
+    /* 8 Tactical Armory Cards Grid with Dedicated Visual Art */
     .armory-cards-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -885,17 +890,42 @@
       justify-content: space-between;
       box-shadow: var(--shadow-sm);
       text-align: left;
+      position: relative;
+      overflow: hidden;
     }
 
+    /* Weapon Card Top Row (Icon + Art + Price) */
     .armory-item-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .armory-icon-art-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .armory-item-icon {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       line-height: 1;
+    }
+
+    /* Visual Effect Badge Graphic */
+    .weapon-art-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .weapon-art-badge svg {
+      width: 20px;
+      height: 20px;
     }
 
     .armory-price-tag {
@@ -910,14 +940,14 @@
     }
 
     .armory-item-body {
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .armory-item-title {
       font-size: 0.8rem;
       font-weight: 800;
       color: var(--text-main);
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .armory-item-skill {
@@ -930,6 +960,7 @@
     .armory-item.purple .armory-item-skill { color: var(--purple-primary); }
     .armory-item.amber .armory-item-skill { color: var(--amber-primary); }
     .armory-item.red .armory-item-skill { color: var(--red-primary); }
+    .armory-item.emerald .armory-item-skill { color: var(--emerald-primary); }
 
     .armory-item-desc {
       font-size: 0.64rem;
@@ -1101,7 +1132,7 @@
       <div class="studio-brand-icon">⚔️</div>
       <div class="studio-brand-text">
         <h1>TikTok Live Warfare — Banners & Rules Studio</h1>
-        <p>WinUI 3 / Material 3 Light Mode • Exact Game Aesthetic Match</p>
+        <p>WinUI 3 Acrylic Light Mode • Accurate Active Game Rules & Weapon Visuals</p>
       </div>
     </div>
 
@@ -1151,7 +1182,7 @@
             <div class="brand-center-block">
               <div class="brand-mode-pill">⚡ TWO-FACTION SHOWDOWN</div>
               <h2 class="brand-title">TIKTOK LIVE WARFARE</h2>
-              <div class="brand-subtitle">Real-time Mecha Battle</div>
+              <div class="brand-subtitle">Real-time Interactive Battle</div>
             </div>
 
             <!-- Red Faction -->
@@ -1164,9 +1195,9 @@
             </div>
           </div>
 
-          <!-- 3 Steps Grid (Left aligned, clean hierarchy) -->
+          <!-- 3 Steps Grid (Tap, Comment, Share) -->
           <div class="steps-container">
-            <!-- Step 1 -->
+            <!-- Step 1: Tap to Spawn & Shoot -->
             <div class="step-card border-blue">
               <div class="step-header">
                 <div class="step-digit-badge">01</div>
@@ -1181,7 +1212,7 @@
               </div>
             </div>
 
-            <!-- Step 2 -->
+            <!-- Step 2: Comment to Control -->
             <div class="step-card border-purple">
               <div class="step-header">
                 <div class="step-digit-badge">02</div>
@@ -1192,22 +1223,22 @@
               </div>
               <div class="step-body">
                 <p>Move via <span class="step-badge purple">W / A / S / D</span> or <span class="step-badge purple">up / down / left / right</span>.</p>
-                <div class="step-badge purple">Type "shield" (100 team comments = +1200 HP)</div>
+                <div class="step-badge purple">Type "shield" (100 comments = +1200 HP)</div>
               </div>
             </div>
 
-            <!-- Step 3 -->
-            <div class="step-card border-amber">
+            <!-- Step 3: Share Live Stream -->
+            <div class="step-card border-emerald">
               <div class="step-header">
                 <div class="step-digit-badge">03</div>
                 <div class="step-title-block">
-                  <h4>GIFT SUPER WEAPONS</h4>
-                  <span>Combat Skills</span>
+                  <h4>SHARE LIVE STREAM</h4>
+                  <span>Aegis Team Buff</span>
                 </div>
               </div>
               <div class="step-body">
-                <p>Send Roses, Donuts, Perfumes, Corgis to call heavy support.</p>
-                <div class="step-badge amber">Universe = Full Screen Mega Nuke</div>
+                <p>Share stream to cast <b>Aegis Shield & Heal</b> on your ally squad!</p>
+                <div class="step-badge emerald">1 Share = +1,200 Shield & +800 Heal</div>
               </div>
             </div>
           </div>
@@ -1243,205 +1274,246 @@
         <section class="banner-bottom-wrapper" id="bottomBannerElement">
           <div class="bottom-columns-grid">
             
-            <!-- Left Panel: Classes & Movement -->
+            <!-- Left Panel: Real Community Actions & Controls -->
             <div class="panel-card">
               <div class="panel-headline">
                 <div class="panel-headline-title">
-                  <span>🛡️</span>
-                  <span>CLASS EVOLUTIONS</span>
+                  <span>⚡</span>
+                  <span>VIEWER ACTIONS & CONTROLS</span>
                 </div>
-                <span class="panel-headline-badge blue">Unlock at Lv.3</span>
+                <span class="panel-headline-badge blue">Live Squad</span>
               </div>
 
-              <!-- 5 Classes -->
-              <div class="class-cards-row">
-                <div class="class-item">
-                  <div class="class-item-icon">🛡️</div>
-                  <div class="class-item-name">TANK</div>
-                  <div class="class-item-key">Type '1'</div>
-                  <div class="class-item-desc">+75% HP<br>-35% DMG</div>
+              <div class="actions-container">
+                <!-- 1. Like Strike -->
+                <div class="action-box">
+                  <div class="action-info">
+                    <div class="action-title">👆 100 Likes Combo</div>
+                    <div class="action-desc">1 Like = 1 Shot. 100 Likes = <b>Orbital Laser (650 DMG)</b></div>
+                  </div>
+                  <span class="action-tag blue">Combo</span>
                 </div>
 
-                <div class="class-item">
-                  <div class="class-item-icon">🎯</div>
-                  <div class="class-item-name">SNIPER</div>
-                  <div class="class-item-key">Type '2'</div>
-                  <div class="class-item-desc">2.2x DMG<br>Far Sight</div>
+                <!-- 2. Share Live -->
+                <div class="action-box">
+                  <div class="action-info">
+                    <div class="action-title">🔗 Share Live Stream</div>
+                    <div class="action-desc">Casts <b>Aegis Shield (+1,200 HP) & Heal (+800 HP)</b></div>
+                  </div>
+                  <span class="action-tag emerald">+1200 HP</span>
                 </div>
 
-                <div class="class-item">
-                  <div class="class-item-icon">💚</div>
-                  <div class="class-item-name">HEALER</div>
-                  <div class="class-item-key">Type '3'</div>
-                  <div class="class-item-desc">+1000 Shield<br>Aura Heal</div>
-                </div>
-
-                <div class="class-item">
-                  <div class="class-item-icon">💥</div>
-                  <div class="class-item-name">CANNON</div>
-                  <div class="class-item-key">Type '4'</div>
-                  <div class="class-item-desc">2.75x DMG<br>Giant Shell</div>
-                </div>
-
-                <div class="class-item">
-                  <div class="class-item-icon">⚡</div>
-                  <div class="class-item-name">TWIN</div>
-                  <div class="class-item-key">Type '5'</div>
-                  <div class="class-item-desc">Dual Gun<br>2x Fire Rate</div>
+                <!-- 3. Chat Controls -->
+                <div class="action-box">
+                  <div class="action-info">
+                    <div class="action-title">💬 Chat Move & Shield</div>
+                    <div class="action-desc">
+                      <div class="kbd-keys-row" style="margin-top:2px;">
+                        <span class="kbd-chip">W</span><span class="kbd-chip">A</span><span class="kbd-chip">S</span><span class="kbd-chip">D</span>
+                        <span style="font-size:0.68rem; color:var(--text-muted);">or up/down</span>
+                        <span class="kbd-chip" style="background:var(--blue-bg); color:var(--blue-primary); border-color:var(--blue-border);">shield</span>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="action-tag purple">Move/Buff</span>
                 </div>
               </div>
 
-              <!-- Chat Commands -->
-              <div class="panel-headline" style="margin-top: 4px;">
-                <div class="panel-headline-title" style="font-size: 0.88rem;">
-                  <span>⌨️</span>
-                  <span>CHAT COMMANDS</span>
-                </div>
-                <span class="panel-headline-badge amber">Case-Insensitive</span>
-              </div>
-
-              <div class="commands-container">
-                <div class="cmd-row">
-                  <div class="cmd-keys">
-                    <span class="kbd-chip">W</span>
-                    <span class="kbd-chip">A</span>
-                    <span class="kbd-chip">S</span>
-                    <span class="kbd-chip">D</span>
-                    <span style="font-size:0.72rem; color:var(--text-muted); font-weight:600;">or up/down/left/right</span>
-                  </div>
-                  <div class="cmd-label">Move Mecha</div>
-                </div>
-
-                <div class="cmd-row">
-                  <div class="cmd-keys">
-                    <span class="kbd-chip" style="background:var(--blue-bg); color:var(--blue-primary); border-color:var(--blue-border);">shield</span>
-                  </div>
-                  <div class="cmd-label">100 Team Comments = <b>+1200 HP Shield</b></div>
-                </div>
-
-                <div class="cmd-row">
-                  <div class="cmd-keys">
-                    <span class="kbd-chip" style="background:var(--purple-bg); color:var(--purple-primary); border-color:var(--purple-border);">Share Live</span>
-                  </div>
-                  <div class="cmd-label">Triggers <b>Money Gun Cluster Bomb</b> 💣</div>
+              <!-- Progression Mini Summary -->
+              <div class="progression-mini-box">
+                <div class="title">⭐ LEVEL 1 → 100 PROGRESSION</div>
+                <div class="desc">
+                  Lv.15 (Armor) • Lv.45 (1 Drone) • Lv.90 (Laser Bit) • Lv.100 (Max Astral)<br>
+                  <b>XP Rewards:</b> 40% Killer XP + 20-40% Assist XP (deal ≥5% DMG).
                 </div>
               </div>
             </div>
 
-            <!-- Right Panel: Tactical Gift Armory -->
+            <!-- Right Panel: 8 Tactical Gift Weapons with Art -->
             <div class="panel-card">
               <div class="panel-headline">
                 <div class="panel-headline-title">
                   <span>🎁</span>
-                  <span>TACTICAL GIFTS & WEAPONS</span>
+                  <span>TACTICAL GIFT WEAPONS</span>
                 </div>
-                <span class="panel-headline-badge amber">Combat Skills</span>
+                <span class="panel-headline-badge amber">8 Super Skills</span>
               </div>
 
               <div class="armory-cards-grid">
-                <!-- 1. Rose -->
+                
+                <!-- 1. Rose: Sentry Turret -->
                 <div class="armory-item">
                   <div class="armory-item-head">
-                    <span class="armory-item-icon">🌹</span>
+                    <div class="armory-icon-art-group">
+                      <span class="armory-item-icon">🌹</span>
+                      <div class="weapon-art-badge" style="background: rgba(225, 29, 72, 0.1);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="4"></circle>
+                          <line x1="12" y1="2" x2="12" y2="8"></line>
+                          <line x1="12" y1="16" x2="12" y2="22"></line>
+                          <line x1="4.93" y1="4.93" x2="9.17" y2="9.17"></line>
+                          <line x1="14.83" y1="14.83" x2="19.07" y2="19.07"></line>
+                        </svg>
+                      </div>
+                    </div>
                     <span class="armory-price-tag">1 Coin</span>
                   </div>
                   <div class="armory-item-body">
                     <div class="armory-item-title">Rose</div>
                     <div class="armory-item-skill">Auto Turret</div>
-                    <div class="armory-item-desc">6.5s twin turret targeting enemy units</div>
+                    <div class="armory-item-desc">6.5s twin-barrel deployable turret (48 DMG/shot)</div>
                   </div>
                 </div>
 
-                <!-- 2. Donut -->
+                <!-- 2. Donut: Orbital Laser -->
                 <div class="armory-item">
                   <div class="armory-item-head">
-                    <span class="armory-item-icon">🍩</span>
+                    <div class="armory-icon-art-group">
+                      <span class="armory-item-icon">🍩</span>
+                      <div class="weapon-art-badge" style="background: rgba(2, 132, 199, 0.1);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <line x1="12" y1="2" x2="12" y2="22"></line>
+                          <path d="M8 8l4-4 4 4"></path>
+                          <circle cx="12" cy="18" r="3"></circle>
+                        </svg>
+                      </div>
+                    </div>
                     <span class="armory-price-tag">30 Coins</span>
                   </div>
                   <div class="armory-item-body">
                     <div class="armory-item-title">Donut</div>
                     <div class="armory-item-skill">Orbital Laser</div>
-                    <div class="armory-item-desc">Satellite pulse (or free with 100 Likes)</div>
+                    <div class="armory-item-desc">Satellite pulse sweep 650 DMG (or via 100 Likes)</div>
                   </div>
                 </div>
 
-                <!-- 3. Perfume -->
+                <!-- 3. Perfume: Flying Swarm -->
                 <div class="armory-item">
                   <div class="armory-item-head">
-                    <span class="armory-item-icon">🧴</span>
+                    <div class="armory-icon-art-group">
+                      <span class="armory-item-icon">🧴</span>
+                      <div class="weapon-art-badge" style="background: rgba(16, 185, 129, 0.1);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                      </div>
+                    </div>
                     <span class="armory-price-tag">20 Coins</span>
                   </div>
                   <div class="armory-item-body">
                     <div class="armory-item-title">Perfume</div>
                     <div class="armory-item-skill">Swarm Drones</div>
-                    <div class="armory-item-desc">Deploys 16 drones harassing enemies</div>
+                    <div class="armory-item-desc">16 hunting drones attacking enemies for 30s</div>
                   </div>
                 </div>
 
-                <!-- 4. Hand Heart -->
+                <!-- 4. Hand Heart: Clone Army -->
                 <div class="armory-item purple">
                   <div class="armory-item-head">
-                    <span class="armory-item-icon">🫶</span>
+                    <div class="armory-icon-art-group">
+                      <span class="armory-item-icon">🫶</span>
+                      <div class="weapon-art-badge" style="background: rgba(139, 92, 246, 0.1);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                          <circle cx="9" cy="7" r="4"></circle>
+                          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                      </div>
+                    </div>
                     <span class="armory-price-tag">100 Coins</span>
                   </div>
                   <div class="armory-item-body">
                     <div class="armory-item-title">Hand Heart</div>
                     <div class="armory-item-skill">Clone Army</div>
-                    <div class="armory-item-desc">Summons 8 armored clone soldiers</div>
+                    <div class="armory-item-desc">Summons 8 armored clone minion soldiers</div>
                   </div>
                 </div>
 
-                <!-- 5. Sunglasses -->
+                <!-- 5. Sunglasses: Ground Slam -->
                 <div class="armory-item purple">
                   <div class="armory-item-head">
-                    <span class="armory-item-icon">🕶️</span>
+                    <div class="armory-icon-art-group">
+                      <span class="armory-item-icon">🕶️</span>
+                      <div class="weapon-art-badge" style="background: rgba(139, 92, 246, 0.1);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="9"></circle>
+                          <line x1="12" y1="8" x2="12" y2="16"></line>
+                          <line x1="8" y1="12" x2="16" y2="12"></line>
+                          <path d="M7 7l10 10"></path>
+                        </svg>
+                      </div>
+                    </div>
                     <span class="armory-price-tag">199 Coins</span>
                   </div>
                   <div class="armory-item-body">
                     <div class="armory-item-title">Sunglasses</div>
                     <div class="armory-item-skill">Ground Slam</div>
-                    <div class="armory-item-desc">Leaps up to slam ground with stun spikes</div>
+                    <div class="armory-item-desc">14 earth shockwave spikes, 1200ms Stun</div>
                   </div>
                 </div>
 
-                <!-- 6. Corgi -->
+                <!-- 6. Corgi: Flame Breath -->
                 <div class="armory-item amber">
                   <div class="armory-item-head">
-                    <span class="armory-item-icon">🐶</span>
+                    <div class="armory-icon-art-group">
+                      <span class="armory-item-icon">🐶</span>
+                      <div class="weapon-art-badge" style="background: rgba(245, 158, 11, 0.1);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                        </svg>
+                      </div>
+                    </div>
                     <span class="armory-price-tag">299 Coins</span>
                   </div>
                   <div class="armory-item-body">
                     <div class="armory-item-title">Corgi</div>
                     <div class="armory-item-skill">Flame Breath</div>
-                    <div class="armory-item-desc">540px fire breath + burning pool DoT</div>
+                    <div class="armory-item-desc">540px fire cone breath + burning pool DoT</div>
                   </div>
                 </div>
 
-                <!-- 7. Team Bracelet -->
+                <!-- 7. Team Bracelet: Crescent Blade -->
                 <div class="armory-item red">
                   <div class="armory-item-head">
-                    <span class="armory-item-icon">📿</span>
+                    <div class="armory-icon-art-group">
+                      <span class="armory-item-icon">📿</span>
+                      <div class="weapon-art-badge" style="background: rgba(225, 29, 72, 0.1);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                        </svg>
+                      </div>
+                    </div>
                     <span class="armory-price-tag">Bracelet</span>
                   </div>
                   <div class="armory-item-body">
-                    <div class="armory-item-title">Team Bracelet</div>
-                    <div class="armory-item-skill">Blade Wave</div>
-                    <div class="armory-item-desc">300px crescent sonic blade wave</div>
+                    <div class="armory-item-title">Bracelet</div>
+                    <div class="armory-item-skill">Crescent Wave</div>
+                    <div class="armory-item-desc">300px sonic blade wave sweeps battlefield</div>
                   </div>
                 </div>
 
-                <!-- 8. Universe -->
+                <!-- 8. Rocket: Rose Missile Barrage (Replaces non-implemented Universe) -->
                 <div class="armory-item red">
                   <div class="armory-item-head">
-                    <span class="armory-item-icon">👑</span>
-                    <span class="armory-price-tag" style="background:var(--red-bg); color:var(--red-primary); border-color:var(--red-border);">Universe</span>
+                    <div class="armory-icon-art-group">
+                      <span class="armory-item-icon">🚀</span>
+                      <div class="weapon-art-badge" style="background: rgba(225, 29, 72, 0.1);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
+                          <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
+                        </svg>
+                      </div>
+                    </div>
+                    <span class="armory-price-tag" style="background:var(--red-bg); color:var(--red-primary); border-color:var(--red-border);">Tier S</span>
                   </div>
                   <div class="armory-item-body">
-                    <div class="armory-item-title">Universe</div>
-                    <div class="armory-item-skill">Mega Nuke</div>
-                    <div class="armory-item-desc">Thermonuclear strike clears enemy lane</div>
+                    <div class="armory-item-title">Rocket</div>
+                    <div class="armory-item-skill">Missile Barrage</div>
+                    <div class="armory-item-desc">4 homing missiles with wide AoE (1200 DMG)</div>
                   </div>
                 </div>
+
               </div>
             </div>
 
@@ -1474,9 +1546,9 @@
 
         <div class="tt-chat-safezone">
           <div class="tt-chat-pill"><span class="u-name">@alex_gamer:</span> shield</div>
-          <div class="tt-chat-pill"><span class="u-name">@lisa_pro:</span> 2</div>
           <div class="tt-chat-pill"><span class="u-name">@sarah_tt:</span> sent 🌹 Rose</div>
-          <div class="tt-chat-pill"><span class="u-name">@jason_99:</span> up up</div>
+          <div class="tt-chat-pill"><span class="u-name">@jason_99:</span> shared the live!</div>
+          <div class="tt-chat-pill"><span class="u-name">@lisa_pro:</span> up up</div>
         </div>
       </div>
 
@@ -1499,12 +1571,12 @@
     <aside class="studio-sidebar">
       <div class="info-card">
         <h3>OBS & Studio Layout Specs</h3>
-        <p>Built with <b>WinUI 3 / Material 3 Acrylic Glass</b> matching the exact visual identity of the live game canvas.</p>
+        <p>Built with <b>WinUI 3 / Material 3 Acrylic Glass</b> matching active game mechanics.</p>
         
         <ul class="specs-list">
           <li>
             <span>Top Banner</span>
-            <div>1080 × 420 px (Header, Faction Pills, 3-Step Guide).</div>
+            <div>1080 × 420 px (Header, Factions, 3 Steps: Like / Comment / Share).</div>
           </li>
           <li>
             <span>Middle Game</span>
@@ -1512,21 +1584,17 @@
           </li>
           <li>
             <span>Bottom Banner</span>
-            <div>1080 × 640 px (5 Evolutions, Key Commands, 8 Weapons).</div>
+            <div>1080 × 640 px (Community Controls + 8 Gift Weapons with SVG Art).</div>
           </li>
         </ul>
       </div>
 
       <div class="info-card">
-        <h3>Design Language Match</h3>
+        <h3>Active Weapons Summary</h3>
         <ul class="specs-list">
           <li>
-            <span>Acrylic Mica</span>
-            <div>Semi-translucent white cards (`rgba(255,255,255,0.92)`), inner highlight insets, and Diep.io light grid.</div>
-          </li>
-          <li>
-            <span>Faction Accents</span>
-            <div>Matches `#0284c7` Azure Vanguard and `#e11d48` Crimson Legion.</div>
+            <span>8 Weapons</span>
+            <div>Rose (Turret), Donut (Laser), Perfume (Swarm), Hand Heart (Clones), Sunglasses (Slam), Corgi (Flame), Bracelet (Wave), Rocket (Missiles).</div>
           </li>
         </ul>
       </div>

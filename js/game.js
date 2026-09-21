@@ -756,6 +756,9 @@ class TikTokWarfareGame {
     }
 
     // Bắn phát đầu tiên ngay lập tức (phát ra âm thanh playShoot tiếng pháo Diep.io)
+    const now = Date.now();
+    unit.lastLikeFireTime = now;
+    unit.lastLikeActivityTime = now;
     const firstBullet = unit.manualFire(target);
     if (Array.isArray(firstBullet)) this.bullets.push(...firstBullet);
     else if (firstBullet) this.bullets.push(firstBullet);

@@ -1023,10 +1023,11 @@ class Unit {
 
     const now = Date.now();
 
-    // 1. 1 Like = 1 Fire Cannon: Xả đạn pháo chiến đấu từ hàng đợi Like (Co giãn quán tính thông minh - Elastic Decay)
+    // 1. 1 Like = 1 Fire Cannon: Xả đạn pháo chiến đấu từ hàng đợi Like (Co giãn quán tính thực nghiệm - Empirical Cadence)
     const curLikeInterval = this.getDynamicLikeInterval();
     if (this.likeQueue > 0 && now - this.lastLikeFireTime >= curLikeInterval) {
       this.lastLikeFireTime = now;
+      this.lastLikeActivityTime = now;
       this.likeQueue--;
       const likeTarget = (target && target.isAlive) ? target : ((enemies && enemies.length > 0) ? enemies[0] : {
         x: this.team === "LEFT" ? width * 0.85 : width * 0.15,
@@ -1041,8 +1042,12 @@ class Unit {
       return likeBullet;
     }
 
-    // 2. Tự động bắn nếu có mục tiêu trong tầm (Boss ở Phase Cuồng Nộ bắn nhanh hơn)
-    const curAttackInterval = (this.isTitanBoss && this.isEnraged) ? 620 : this.attackInterval;
+    // 2. Tự động bắn nếu có mục tiêu trong tầm (Seamless Combat Bridge: Nếu vừa thả tim trong vòng 2.5s, duy trì nhịp bắn 380ms)
+    let curAttackInterval = (this.isTitanBoss && this.isEnraged) ? 620 : this.attackInterval;
+    if (this.lastLikeActivityTime && (now - this.lastLikeActivityTime < 2500)) {
+      curAttackInterval = Math.min(380, curAttackInterval);
+    }
+
     if (!this.isStunned && target && targetDistSq <= this.attackRange * this.attackRange && now - this.lastAttackTime >= curAttackInterval) {
       this.lastAttackTime = now;
       return this.manualFire(target);
@@ -1051,13 +1056,12 @@ class Unit {
     return null;
   }
 
-  // Lấy khoảng thời gian xả đạn động theo quán tính (Decay Interpolation / Elastic Cadence)
-  // Xóa bỏ khoảng lặng ngắt quãng giật cục giữa các đợt 15 tim khi người xem nghỉ tay
+  // Lấy khoảng thời gian xả đạn động theo dữ liệu thực nghiệm (Empirical Cadence: 15 tim ~ 1.73s ăn khớp 100% với tốc độ spam 1.6s - 1.8s)
   getDynamicLikeInterval() {
-    if (this.likeQueue > 20) return 30; // Bão tim dồn dập (> 20 viên): xả siêu tốc 33 phát/giây
-    if (this.likeQueue > 8) return 50;  // Nửa đầu batch 15 (9-15 viên): bắn nhanh uy lực 20 phát/giây
-    if (this.likeQueue > 2) return 85;  // Nửa sau batch 15 (3-8 viên): nhịp đạn chắc đều 12 phát/giây
-    return 180;                         // 1-2 viên cuối: giãn nhịp 180ms để giữ nhịp, chờ đợt tim tiếp theo đến nối liền
+    if (this.likeQueue >= 25) return 70;  // Bão tim nhiều người (> 25 viên): xả siêu tốc 14.3 phát/giây
+    if (this.likeQueue >= 10) return 100; // Đợt đầu batch 15 (10-15 viên): 10 phát/giây dồn dập
+    if (this.likeQueue >= 4) return 125;  // Đợt giữa batch 15 (4-9 viên): 8 phát/giây chắc nhịp
+    return 160;                           // 3 viên cuối (1-3 viên): 160ms giữ nhịp mượt để đón batch tiếp theo (1.6s-1.8s) nối liền 100%
   }
 
   // Vẽ phụ kiện cơ khí nâng cấp theo 7 mốc Level (Modular Attachments)

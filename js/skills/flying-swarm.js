@@ -46,6 +46,7 @@ class FlyingCreature {
     this.burstAngle = baseAngle + spreadOffset;
     this.targetUnit = null;
     this.biteTimer = Math.random() * 150;
+    this.lungeTimer = 0;
     this.alpha = 1.0;
     this.isAlive = true;
 
@@ -111,9 +112,9 @@ class FlyingCreature {
       }
 
       case "SWOOP": {
-        // Giai đoạn 2: Lượn sóng nhấp nhô tìm kiếm và lao nhanh vào mục tiêu (Ưu tiên địch, sau đó đến khối shapes)
-        if (!this.targetUnit || !this.targetUnit.isAlive) {
-          this.targetUnit = this.swarm.getBestTarget(this.x, this.y, enemies, shapes);
+        // Giai đoạn 2: Lượn sóng nhấp nhô tìm kiếm và lao nhanh vào mục tiêu (TUYỆT ĐỐI ƯU TIÊN ĐỊCH)
+        if (!this.targetUnit || !this.targetUnit.isAlive || this.targetUnit.hp <= 0 || (this.swarm._sharedBestTarget && this.targetUnit !== this.swarm._sharedBestTarget)) {
+          this.targetUnit = this.swarm._sharedBestTarget;
         }
 
         // Nếu không còn mục tiêu nào (hết địch và hết cả khối tài nguyên): Giải tán bay lên trời
@@ -125,7 +126,6 @@ class FlyingCreature {
 
         let targetX = this.x + Math.cos(this.baseAngle) * 200;
         let targetY = this.y + Math.sin(this.baseAngle) * 200;
-        let dist = 9999;
 
         if (this.targetUnit && this.targetUnit.isAlive) {
           targetX = this.targetUnit.x;
@@ -134,7 +134,7 @@ class FlyingCreature {
           const dy = targetY - this.y;
           const distSq = dx * dx + dy * dy;
 
-          // Chuyển sang bu kín khi đã tiếp cận mục tiêu trong cự ly (so sánh bình phương bán kính)
+          // Chuyển sang bu kín khi đã tiếp cận mục tiêu trong cự ly
           const contactRadius = (this.targetUnit.radius || 15) + 18;
           if (distSq <= contactRadius * contactRadius) {
             this.state = "SMOTHER";
@@ -166,8 +166,16 @@ class FlyingCreature {
       }
 
       case "SMOTHER": {
-        // Giai đoạn 3: Phủ kín kẻ địch / khối tài nguyên, quấy rối, rỉa máu và làm chậm
+        // Giai đoạn 3: Phủ kín mục tiêu, quấy rối, rỉa máu và làm chậm
         const target = this.targetUnit;
+
+        // Nếu đang bu vào khối Shape mà phát hiện tướng địch xuất hiện -> Rời bỏ shape ngay lập tức để chuyển sang tướng địch!
+        if (target && !target.team && this.swarm._sharedBestTarget && this.swarm._sharedBestTarget.team) {
+          this.targetUnit = this.swarm._sharedBestTarget;
+          this.state = "SWOOP";
+          this.stateTimer = 0;
+          break;
+        }
 
         // Nếu mục tiêu đã chết: Kích hoạt hiệu ứng "bị nuốt chửng" -> Tản bung ra để lộ xác địch / khối vỡ!
         if (!target || !target.isAlive || target.hp <= 0) {
@@ -182,13 +190,22 @@ class FlyingCreature {
         this.flapSpeed = 0.52;
         this.orbitAngle += this.orbitSpeed * (dt / 16.66);
 
+        // Snap-Lunge: Bổ nhào cắn giật tâm mục tiêu rồi nảy ra quỹ đạo
+        let lungeOffset = 0;
+        if (this.lungeTimer > 0) {
+          this.lungeTimer -= dt;
+          const lungeProgress = this.lungeTimer / 80;
+          lungeOffset = Math.sin(lungeProgress * Math.PI) * 7.5; // Lunge 7.5px sâu vào tâm mục tiêu
+        }
+
         // Vị trí bám kín xoay quanh mục tiêu
-        const targetOrbitX = target.x + Math.cos(this.orbitAngle) * this.orbitRadius + this.noiseX * 0.4;
-        const targetOrbitY = target.y + Math.sin(this.orbitAngle) * (this.orbitRadius * 0.85) + this.noiseY * 0.4;
+        const curRadius = Math.max(2, this.orbitRadius - lungeOffset);
+        const targetOrbitX = target.x + Math.cos(this.orbitAngle) * curRadius + this.noiseX * 0.4;
+        const targetOrbitY = target.y + Math.sin(this.orbitAngle) * (curRadius * 0.85) + this.noiseY * 0.4;
 
         // Bám dính sát mục tiêu
-        this.x += (targetOrbitX - this.x) * Math.min(1, 0.28 * (dt / 16.66));
-        this.y += (targetOrbitY - this.y) * Math.min(1, 0.28 * (dt / 16.66));
+        this.x += (targetOrbitX - this.x) * Math.min(1, 0.32 * (dt / 16.66));
+        this.y += (targetOrbitY - this.y) * Math.min(1, 0.32 * (dt / 16.66));
         this.angle = this.orbitAngle + Math.PI / 2;
 
         // Làm chậm tướng địch bị bu kín (Slow 20%)
@@ -200,6 +217,9 @@ class FlyingCreature {
         this.biteTimer += dt;
         if (this.biteTimer >= this.swarm.attackInterval) {
           this.biteTimer = 0;
+          this.lungeTimer = 80; // Kích hoạt snap-lunge 80ms
+          this.flashWhiteTimer = 45; // Nháy sáng dơi khi tung đòn cắn
+
           const targetMaxHp = target.maxHp || target.hp || 1000;
           const isBoss = !!(target.isTitanBoss || target.isAlpha);
           const percentCap = isBoss ? this.swarm.bossPercentCap : this.swarm.normalPercentCap;
@@ -208,8 +228,16 @@ class FlyingCreature {
 
           target.takeDamage(totalDmg, this.swarm.owner);
 
-          // Nháy trắng nhẹ & tia sáng rỉa máu
-          if (Math.random() < 0.25 && window.fxManager) {
+          // Hiệu ứng cắn xé sắc bén (Bite Slash FX) & Cyber Gore
+          if (window.fxManager && window.fxManager.spawnBiteSlash) {
+            const slashAngle = this.orbitAngle + Math.PI + (Math.random() - 0.5) * 0.6;
+            window.fxManager.spawnBiteSlash(
+              (this.x + target.x) * 0.5,
+              (this.y + target.y) * 0.5,
+              slashAngle,
+              this.swarm.accentColor || "#f43f5e"
+            );
+          } else if (window.fxManager) {
             window.fxManager.spawnParticle(this.x, this.y, (Math.random() - 0.5) * 2, -1, 3, "#f43f5e", 0.08, "spark");
           }
         }
@@ -249,14 +277,7 @@ class FlyingCreature {
     ctx.save();
     ctx.globalAlpha = this.alpha;
 
-    // 1. Bóng đổ mặt đất (Ground Shadow) tạo chiều sâu 3D trên không trung
-    const shadowY = this.y + 20;
-    ctx.beginPath();
-    ctx.ellipse(this.x, shadowY, 6, 2.5, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
-    ctx.fill();
-
-    // 2. Chuyển hệ tọa độ tới thân sinh vật bay
+    // Chuyển hệ tọa độ tới thân sinh vật bay
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
 
@@ -353,6 +374,8 @@ class FlyingSwarm {
     this.isAlive = true;
     this.lastDevourTarget = null;
     this.flapAudioCooldown = 0;
+    this._targetCacheTimer = 0;
+    this._sharedBestTarget = null;
 
     const baseAngle = team === "LEFT" ? 0 : Math.PI;
 
@@ -369,43 +392,41 @@ class FlyingSwarm {
   }
 
   getBestTarget(x, y, enemies, shapes = []) {
-    // 1. Ưu tiên quét các tướng địch còn sống
-    let bestTarget = null;
-    let bestScore = -Infinity;
-    const forwardDir = this.team === "LEFT" ? 1 : -1;
-
+    // 1. TUYỆT ĐỐI ƯU TIÊN TƯỚNG ĐỊCH TOÀN BẢN ĐỒ
     if (enemies && enemies.length > 0) {
+      let bestEnemy = null;
+      let minEnemyDistSq = Infinity;
+
       for (let i = 0; i < enemies.length; i++) {
         const e = enemies[i];
-        if (!e.isAlive || e.hp <= 0) continue;
+        if (!e || !e.isAlive || (e.hp !== undefined && e.hp <= 0)) continue;
 
         const dx = e.x - x;
         const dy = e.y - y;
         const distSq = dx * dx + dy * dy;
 
-        // Điểm ưu tiên: Đứng phía trước hướng tiến công + khoảng cách gần + máu thấp dễ nuốt chửng
-        const forwardBonus = (dx * forwardDir > 0) ? 300 : 0;
-        const hpBonus = (1 - (e.hp / (e.maxHp || 1000))) * 200;
-        const score = forwardBonus + hpBonus - (distSq * 0.001);
+        // Ưu tiên tướng địch gần bầy nhất (hoặc Titan Boss)
+        const bossBonus = e.isTitanBoss ? 500 : 0;
+        const effectiveDistSq = Math.max(0, distSq - bossBonus * bossBonus);
 
-        if (score > bestScore) {
-          bestScore = score;
-          bestTarget = e;
+        if (effectiveDistSq < minEnemyDistSq) {
+          minEnemyDistSq = effectiveDistSq;
+          bestEnemy = e;
         }
       }
+
+      // Nếu còn bất kỳ tướng địch nào sống trên toàn map, bắt buộc tấn công tướng địch!
+      if (bestEnemy) return bestEnemy;
     }
 
-    // Nếu còn tướng địch sống, trả về tướng địch
-    if (bestTarget) return bestTarget;
-
-    // 2. Khi hết sạch kẻ địch: Bầy dơi tự động đi vét tài nguyên (các khối Diep.io) giữa map
+    // 2. CHỈ KHI HẾT SẠCH KẺ ĐỊCH TRÊN MAP: Bầy dơi mới đi farm các khối tài nguyên / chướng ngại vật ở giữa map
     if (shapes && shapes.length > 0) {
       let closestShape = null;
       let closestDistSq = Infinity;
 
       for (let i = 0; i < shapes.length; i++) {
         const s = shapes[i];
-        if (!s || !s.isAlive || s.hp <= 0) continue;
+        if (!s || !s.isAlive || (s.hp !== undefined && s.hp <= 0)) continue;
 
         const dx = s.x - x;
         const dy = s.y - y;
@@ -413,7 +434,7 @@ class FlyingSwarm {
 
         // Khối Alpha / Pentagon hoặc khối gần nhất
         const priorityBonus = s.isAlpha ? 150 : (s.sides === 5 ? 80 : 0);
-        const effectiveDistSq = distSq - priorityBonus * priorityBonus;
+        const effectiveDistSq = Math.max(0, distSq - priorityBonus * priorityBonus);
 
         if (effectiveDistSq < closestDistSq) {
           closestDistSq = effectiveDistSq;
@@ -433,9 +454,13 @@ class FlyingSwarm {
     if (this.lastDevourTarget === target) return;
     this.lastDevourTarget = target;
 
-    // Hiệu ứng "BỊ NUỐT CHỬNG!"
+    // Hiệu ứng "BỊ NUỐT CHỬNG!" kết liễu hoa thị sắc bén
     if (window.fxManager) {
-      window.fxManager.spawnShockwave(x, y, 70, "#f43f5e", 7);
+      if (window.fxManager.spawnDevourRadialBurst) {
+        window.fxManager.spawnDevourRadialBurst(x, y, this.accentColor || "#f43f5e");
+      } else {
+        window.fxManager.spawnShockwave(x, y, 70, "#f43f5e", 7);
+      }
       window.fxManager.spawnExplosion(x, y, 16, "#1e293b", [2.5, 5]);
       window.fxManager.spawnText(x, y - 28, "🦇 NUỐT CHỬNG!", "#f43f5e", 15, true);
     }
@@ -444,17 +469,62 @@ class FlyingSwarm {
     }
   }
 
+  forceExpire() {
+    this.isAlive = false;
+    if (this.creatures) {
+      for (let i = 0; i < this.creatures.length; i++) {
+        if (this.creatures[i].isAlive) {
+          this.creatures[i].state = "DISPERSE";
+          this.creatures[i].alpha = 0;
+          this.creatures[i].isAlive = false;
+        }
+      }
+    }
+  }
+
   update(dt, enemies, shapes) {
     if (!this.isAlive) return;
 
     this.lifeTime += dt;
 
-    // Phát âm thanh vỗ cánh bầy đàn rào rào định kỳ mỗi 800ms
+    // Cập nhật mục tiêu chung của cả đàn
+    this._targetCacheTimer -= dt;
+    const isTargetingShape = this._sharedBestTarget && !this._sharedBestTarget.team;
+    const hasLivingEnemies = enemies && enemies.some(e => e && e.isAlive && (e.hp === undefined || e.hp > 0));
+
+    // Nếu đang nhắm shape mà có tướng địch xuất hiện -> Cập nhật mục tiêu ngay không chờ timer!
+    if (this._targetCacheTimer <= 0 || !this._sharedBestTarget || !this._sharedBestTarget.isAlive || (this._sharedBestTarget.hp !== undefined && this._sharedBestTarget.hp <= 0) || (isTargetingShape && hasLivingEnemies)) {
+      let avgX = this.startX;
+      let avgY = this.startY;
+      let aliveCount = 0;
+      if (this.creatures) {
+        for (let i = 0; i < this.creatures.length; i++) {
+          if (this.creatures[i].isAlive) {
+            avgX += this.creatures[i].x;
+            avgY += this.creatures[i].y;
+            aliveCount++;
+          }
+        }
+        if (aliveCount > 0) {
+          avgX /= (aliveCount + 1);
+          avgY /= (aliveCount + 1);
+        }
+      }
+
+      this._sharedBestTarget = this.getBestTarget(avgX, avgY, enemies, shapes);
+      this._targetCacheTimer = 180;
+    }
+
+    // Phát âm thanh vỗ cánh bầy đàn rào rào định kỳ (chia sẻ nhịp tối thiểu 350ms giữa các bầy để không nghẽn audio)
     this.flapAudioCooldown -= dt;
     if (this.flapAudioCooldown <= 0) {
       this.flapAudioCooldown = 750 + Math.random() * 200;
-      if (window.soundEngine && window.soundEngine.playSwarmFlap) {
-        window.soundEngine.playSwarmFlap();
+      const now = Date.now();
+      if (!FlyingSwarm._lastFlapAudioTime || now - FlyingSwarm._lastFlapAudioTime >= 350) {
+        FlyingSwarm._lastFlapAudioTime = now;
+        if (window.soundEngine && window.soundEngine.playSwarmFlap) {
+          window.soundEngine.playSwarmFlap();
+        }
       }
     }
 
@@ -484,6 +554,22 @@ class FlyingSwarm {
 
   draw(ctx) {
     if (!this.isAlive) return;
+
+    // 1. Batch render bóng đổ mặt đất (Ground Shadows) của cả đàn dơi trong 1 lần fill duy nhất
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
+    ctx.beginPath();
+    for (let i = 0; i < this.creatures.length; i++) {
+      const c = this.creatures[i];
+      if (c.isAlive && c.alpha > 0) {
+        ctx.moveTo(c.x + 6, c.y + 20);
+        ctx.ellipse(c.x, c.y + 20, 6, 2.5, 0, 0, Math.PI * 2);
+      }
+    }
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Render từng cá thể dơi
     for (let i = 0; i < this.creatures.length; i++) {
       this.creatures[i].draw(ctx);
     }

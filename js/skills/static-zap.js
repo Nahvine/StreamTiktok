@@ -25,7 +25,7 @@ class StaticZap {
     this.glowColor = "#06b6d4";
 
     this.damage = damage || 110;
-    this.range = 460; // Tầm bắn tầm trung
+    this.range = Infinity; // Toàn bộ chiến trường (Global Full Map Range)
     this.isAlive = true;
 
     // Giai đoạn: 0: Charge tụ sáng (100ms), 1: Zap phóng điện (140ms), 2: Fade dư ảnh (120ms)
@@ -39,8 +39,8 @@ class StaticZap {
     this.targetX = 0;
     this.targetY = 0;
 
-    // Phân nhánh phụ (30% cơ hội liếm sang mục tiêu thứ 2 sát bên)
-    this.hasFork = Math.random() < 0.30;
+    // Phân nhánh phụ lan truyền toàn map (Global Chain Arc)
+    this.hasFork = true;
     this.forkTarget = null;
     this.forkTargetX = 0;
     this.forkTargetY = 0;
@@ -70,12 +70,12 @@ class StaticZap {
     }
   }
 
-  // Tìm mục tiêu địch gần nhất trong tầm
+  // Tìm mục tiêu theo quy tắc: so sánh khoảng cách giữa địch gần nhất và vật cản gần nhất trên toàn bản đồ
   findTarget(enemies = [], shapes = [], enemySwarms = [], enemyClones = []) {
-    let closest = null;
-    let closestDistSq = this.range * this.range;
+    let closestEnemy = null;
+    let minEnemyDistSq = Infinity;
 
-    const checkList = (list) => {
+    const checkEnemyList = (list) => {
       if (!list || list.length === 0) return;
       for (let i = 0; i < list.length; i++) {
         const e = list[i];
@@ -83,23 +83,47 @@ class StaticZap {
         const dx = e.x - this.startX;
         const dy = e.y - this.startY;
         const dSq = dx * dx + dy * dy;
-        if (dSq < closestDistSq) {
-          closestDistSq = dSq;
-          closest = e;
+        if (dSq < minEnemyDistSq) {
+          minEnemyDistSq = dSq;
+          closestEnemy = e;
         }
       }
     };
 
-    checkList(enemies);
-    checkList(enemyClones);
+    checkEnemyList(enemies);
+    checkEnemyList(enemyClones);
     if (enemySwarms && enemySwarms.length > 0) {
-      enemySwarms.forEach(s => {
-        if (s && s.isAlive && s.creatures) checkList(s.creatures);
-      });
+      for (let sIdx = 0; sIdx < enemySwarms.length; sIdx++) {
+        const s = enemySwarms[sIdx];
+        if (s && s.isAlive && s.creatures) checkEnemyList(s.creatures);
+      }
     }
-    checkList(shapes);
 
-    return closest;
+    let closestShape = null;
+    let minShapeDistSq = Infinity;
+    if (shapes && shapes.length > 0) {
+      for (let i = 0; i < shapes.length; i++) {
+        const s = shapes[i];
+        if (!s || !s.isAlive) continue;
+        const dx = s.x - this.startX;
+        const dy = s.y - this.startY;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < minShapeDistSq) {
+          minShapeDistSq = dSq;
+          closestShape = s;
+        }
+      }
+    }
+
+    // Nếu vật cản ở gần hơn kẻ địch (hoặc chỉ có vật cản): ưu tiên giật vật cản trước
+    if (closestShape && minShapeDistSq < minEnemyDistSq) {
+      return closestShape;
+    }
+    // Ngược lại nếu có kẻ địch: ưu tiên kẻ địch
+    if (closestEnemy) {
+      return closestEnemy;
+    }
+    return closestShape;
   }
 
   // Tạo các đốt zic-zac phóng điện sắc nét
@@ -108,7 +132,7 @@ class StaticZap {
     const dx = x2 - x1;
     const dy = y2 - y1;
     const dist = Math.hypot(dx, dy);
-    const steps = Math.max(4, Math.min(10, Math.floor(dist / 35)));
+    const steps = Math.max(4, Math.min(24, Math.floor(dist / 40)));
 
     const nx = -dy / (dist || 1);
     const ny = dx / (dist || 1);
@@ -155,31 +179,69 @@ class StaticZap {
         } else {
           // Nếu không có địch trong tầm, phóng 1 tia ngắn ra phía trước nòng súng
           const aimAngle = this.owner ? this.owner.turretAngle : 0;
-          this.targetX = this.startX + Math.cos(aimAngle) * 260;
-          this.targetY = this.startY + Math.sin(aimAngle) * 260;
+          this.targetX = this.startX + Math.cos(aimAngle) * 320;
+          this.targetY = this.startY + Math.sin(aimAngle) * 320;
         }
 
         this.segments = this.generateSegments(this.startX, this.startY, this.targetX, this.targetY, 14);
 
-        // Xử lý nhánh rẽ phụ (30% cơ hội)
+        // Xử lý nhánh rẽ phụ lan truyền toàn map:
+        // - Nếu mục tiêu chính là chướng ngại vật: ưu tiên lan sang kẻ địch gần đó
+        // - Nếu mục tiêu chính là kẻ địch: ưu tiên lan sang kẻ địch khác gần đó
         if (this.hasFork && this.target) {
           let secondTarget = null;
-          let secondDistSq = 160 * 160; // Chỉ liếm sang địch trong phạm vi 160px
-          const checkSecond = (list) => {
-            if (!list) return;
+          let secondDistSq = Infinity;
+
+          const isPrimaryShape = shapes && shapes.includes(this.target);
+
+          const findClosestInList = (list) => {
+            if (!list || list.length === 0) return null;
+            let best = null;
+            let bestD2 = secondDistSq;
             for (let i = 0; i < list.length; i++) {
               const e = list[i];
               if (!e || !e.isAlive || e === this.target) continue;
               const d2 = (e.x - this.targetX) ** 2 + (e.y - this.targetY) ** 2;
-              if (d2 < secondDistSq) {
-                secondDistSq = d2;
-                secondTarget = e;
+              if (d2 < bestD2) {
+                bestD2 = d2;
+                best = e;
               }
             }
+            if (best) secondDistSq = bestD2;
+            return best;
           };
-          checkSecond(enemies);
-          checkSecond(enemyClones);
-          checkSecond(shapes);
+
+          const findEnemyNearTarget = () => {
+            let res = findClosestInList(enemies);
+            const cRes = findClosestInList(enemyClones);
+            if (cRes) res = cRes;
+            if (enemySwarms && enemySwarms.length > 0) {
+              for (let sIdx = 0; sIdx < enemySwarms.length; sIdx++) {
+                const s = enemySwarms[sIdx];
+                if (s && s.isAlive && s.creatures) {
+                  const swRes = findClosestInList(s.creatures);
+                  if (swRes) res = swRes;
+                }
+              }
+            }
+            return res;
+          };
+
+          if (isPrimaryShape) {
+            // Mục tiêu 1 là chướng ngại vật -> Ưu tiên lan sang kẻ địch
+            secondTarget = findEnemyNearTarget();
+            if (!secondTarget) {
+              // Nếu không có địch gần đó, lan sang chướng ngại vật khác
+              secondTarget = findClosestInList(shapes);
+            }
+          } else {
+            // Mục tiêu 1 là kẻ địch -> Ưu tiên lan sang kẻ địch khác
+            secondTarget = findEnemyNearTarget();
+            if (!secondTarget) {
+              // Nếu không có địch khác, lan sang chướng ngại vật
+              secondTarget = findClosestInList(shapes);
+            }
+          }
 
           if (secondTarget) {
             this.forkTarget = secondTarget;

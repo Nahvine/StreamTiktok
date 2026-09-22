@@ -8,6 +8,7 @@
 class Particle {
   constructor() {
     this.active = false;
+    this._activeSlot = -1;
     this.x = 0;
     this.y = 0;
     this.vx = 0;
@@ -72,7 +73,11 @@ class Particle {
       ctx.translate(this.x, this.y);
       ctx.rotate(this.angle || 0);
       ctx.beginPath();
-      ctx.ellipse(0, 0, this.size * 1.6, this.size * 0.9, 0, 0, Math.PI * 2);
+      if (ctx.ellipse) {
+        ctx.ellipse(0, 0, this.size * 1.6, this.size * 0.9, 0, 0, Math.PI * 2);
+      } else {
+        ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+      }
       ctx.fillStyle = this.color;
       ctx.fill();
       ctx.restore();
@@ -94,6 +99,7 @@ class Particle {
 class FloatingText {
   constructor() {
     this.active = false;
+    this._activeSlot = -1;
     this.x = 0;
     this.y = 0;
     this.text = "";
@@ -145,6 +151,7 @@ class FloatingText {
 class SpeechBubble {
   constructor() {
     this.active = false;
+    this._activeSlot = -1;
     this.targetUnit = null;
     this.text = "";
     this.alpha = 1;
@@ -238,6 +245,7 @@ class SpeechBubble {
 class CombatIndicator {
   constructor() {
     this.active = false;
+    this._activeSlot = -1;
     this.x = 0;
     this.y = 0;
     this.text = "";
@@ -346,9 +354,104 @@ class CombatIndicator {
   }
 }
 
+/**
+ * Thông báo cường hóa kỹ năng / buff trên đầu tướng (kéo dài ~3s),
+ * bám dính theo vị trí tướng khi di chuyển.
+ */
+class BuffNotification {
+  constructor() {
+    this.active = false;
+    this._activeSlot = -1;
+    this.x = 0;
+    this.y = 0;
+    this.targetUnit = null;
+    this.text = "";
+    this.color = "#fb7185";
+    this.alpha = 1;
+    this.scale = 1;
+    this.life = 0;
+    this.maxLife = 3000; // 3.0 giây
+  }
+
+  init(targetUnit, text, color = "#fb7185", durationMs = 3000) {
+    this.targetUnit = targetUnit;
+    this.x = targetUnit ? targetUnit.x : 0;
+    this.y = targetUnit ? (targetUnit.y - (targetUnit.radius || 26) - 38) : 0;
+    this.text = text;
+    this.color = color;
+    this.alpha = 1;
+    this.scale = 1.25;
+    this.life = 0;
+    this.maxLife = durationMs;
+    this.active = true;
+  }
+
+  update(dt) {
+    if (!this.active) return;
+    if (this.targetUnit && this.targetUnit.isAlive) {
+      this.x = this.targetUnit.x;
+      this.y = this.targetUnit.y - (this.targetUnit.radius || 26) - 38;
+    }
+    this.life += dt;
+    const progress = this.life / this.maxLife;
+    if (progress >= 1) {
+      this.active = false;
+      return;
+    }
+
+    if (this.life < 140) {
+      this.scale = 1.25 - (this.life / 140) * 0.25;
+    } else {
+      this.scale = 1.0;
+    }
+
+    if (progress > 0.7) {
+      this.alpha = 1 - (progress - 0.7) / 0.3;
+    } else {
+      this.alpha = 1;
+    }
+  }
+
+  draw(ctx) {
+    if (!this.active || this.alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, this.alpha);
+    ctx.translate(this.x, this.y);
+    ctx.scale(this.scale, this.scale);
+
+    ctx.font = "bold 11px 'Inter', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    const textWidth = ctx.measureText(this.text).width;
+    const padX = 10;
+    const padY = 4;
+    const bw = textWidth + padX * 2;
+    const bh = 22;
+    const bx = -bw / 2;
+    const by = -bh / 2;
+
+    // Badge Material 3
+    ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+    if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 6);
+    else ctx.fillRect(bx, by, bw, bh);
+
+    ctx.strokeStyle = this.color;
+    ctx.lineWidth = 1.5;
+    if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 6);
+    else ctx.strokeRect(bx, by, bw, bh);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(this.text, 0, 0);
+
+    ctx.restore();
+  }
+}
+
 class Shockwave {
   constructor() {
     this.active = false;
+    this._activeSlot = -1;
     this.x = 0;
     this.y = 0;
     this.radius = 0;
@@ -393,9 +496,89 @@ class Shockwave {
   }
 }
 
+class SlashEffect {
+  constructor() {
+    this.active = false;
+    this._activeSlot = -1;
+    this.x = 0;
+    this.y = 0;
+    this.angle = 0;
+    this.length = 24;
+    this.color = "#f43f5e";
+    this.coreColor = "#ffffff";
+    this.life = 0;
+    this.maxLife = 140; // 140ms
+    this.arcSpread = 0.35;
+  }
+
+  init(x, y, angle = 0, length = 22, color = "#f43f5e", durationMs = 140) {
+    this.x = x;
+    this.y = y;
+    this.angle = angle;
+    this.length = length;
+    this.color = color;
+    this.coreColor = "#ffffff";
+    this.life = 0;
+    this.maxLife = durationMs;
+    this.arcSpread = 0.32 + Math.random() * 0.15;
+    this.active = true;
+  }
+
+  update(dt) {
+    if (!this.active) return;
+    this.life += dt;
+    if (this.life >= this.maxLife) {
+      this.active = false;
+    }
+  }
+
+  draw(ctx) {
+    if (!this.active) return;
+    const progress = Math.min(1, this.life / this.maxLife);
+    const alpha = Math.max(0, 1 - Math.pow(progress, 1.8));
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle);
+    ctx.globalAlpha = alpha;
+
+    const len = this.length * (0.85 + progress * 0.3);
+    const halfLen = len / 2;
+
+    // Vết chém xé vector hiện đại (Vết cào/răng nanh neon)
+    // 1. Thân chém chính viền neon
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.moveTo(-halfLen, -2);
+    ctx.quadraticCurveTo(0, this.arcSpread * halfLen, halfLen, 0);
+    ctx.quadraticCurveTo(0, -this.arcSpread * halfLen * 0.4, -halfLen, -2);
+    ctx.fill();
+
+    // 2. Lõi sáng trắng siêu nét (Minimal Neon Core) & vệt cào phụ
+    ctx.strokeStyle = this.coreColor;
+    ctx.lineWidth = Math.max(0.7, 1.6 * (1 - progress));
+    ctx.beginPath();
+    ctx.moveTo(-halfLen * 0.75, -0.5);
+    ctx.quadraticCurveTo(0, this.arcSpread * halfLen * 0.5, halfLen * 0.75, 0);
+    ctx.stroke();
+
+    // 3. Vết cào phụ song song (Double-fang slash)
+    ctx.strokeStyle = this.color;
+    ctx.lineWidth = Math.max(0.6, 1.1 * (1 - progress));
+    ctx.beginPath();
+    ctx.moveTo(-halfLen * 0.6, 3.5);
+    ctx.quadraticCurveTo(0, 3.5 + this.arcSpread * halfLen * 0.4, halfLen * 0.6, 4.5);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+
 class FloatingHeart {
   constructor() {
     this.active = false;
+    this._activeSlot = -1;
     this.x = 0;
     this.y = 0;
     this.vx = 0;
@@ -541,37 +724,136 @@ class FXManager {
   constructor() {
     this.particlePoolSize = 900;
     this.particles = Array.from({ length: this.particlePoolSize }, () => new Particle());
+    this.activeParticles = new Int32Array(this.particlePoolSize);
+    this.activeParticleCount = 0;
     this.nextParticleIdx = 0;
 
     this.textPoolSize = 150;
     this.texts = Array.from({ length: this.textPoolSize }, () => new FloatingText());
+    this.activeTexts = new Int32Array(this.textPoolSize);
+    this.activeTextCount = 0;
     this.nextTextIdx = 0;
 
     this.combatFloatPoolSize = 40;
     this.combatFloats = Array.from({ length: this.combatFloatPoolSize }, () => new CombatIndicator());
+    this.activeCombatFloats = new Int32Array(this.combatFloatPoolSize);
+    this.activeCombatFloatCount = 0;
     this.nextCombatFloatIdx = 0;
 
     this.bubblePoolSize = 40;
     this.bubbles = Array.from({ length: this.bubblePoolSize }, () => new SpeechBubble());
+    this.activeBubbles = new Int32Array(this.bubblePoolSize);
+    this.activeBubbleCount = 0;
     this.nextBubbleIdx = 0;
 
     this.shockwavePoolSize = 30;
     this.shockwaves = Array.from({ length: this.shockwavePoolSize }, () => new Shockwave());
+    this.activeShockwaves = new Int32Array(this.shockwavePoolSize);
+    this.activeShockwaveCount = 0;
     this.nextShockwaveIdx = 0;
 
     this.heartPoolSize = 64;
     this.hearts = Array.from({ length: this.heartPoolSize }, () => new FloatingHeart());
+    this.activeHearts = new Int32Array(this.heartPoolSize);
+    this.activeHeartCount = 0;
     this.nextHeartIdx = 0;
+
+    this.slashPoolSize = 60;
+    this.slashes = Array.from({ length: this.slashPoolSize }, () => new SlashEffect());
+    this.activeSlashes = new Int32Array(this.slashPoolSize);
+    this.activeSlashCount = 0;
+    this.nextSlashIdx = 0;
+
+    this.buffNotificationPoolSize = 30;
+    this.buffNotifications = Array.from({ length: this.buffNotificationPoolSize }, () => new BuffNotification());
+    this.activeBuffNotifications = new Int32Array(this.buffNotificationPoolSize);
+    this.activeBuffNotificationCount = 0;
+    this.nextBuffNotificationIdx = 0;
 
     this.shakeDuration = 0;
     this.shakeIntensity = 0;
     this.shakeOffset = { x: 0, y: 0 };
   }
 
+  _activateParticle(idx) {
+    const p = this.particles[idx];
+    if (p._activeSlot === -1) {
+      p._activeSlot = this.activeParticleCount;
+      this.activeParticles[this.activeParticleCount++] = idx;
+    }
+  }
+
+  _activateText(idx) {
+    const t = this.texts[idx];
+    if (t._activeSlot === -1) {
+      t._activeSlot = this.activeTextCount;
+      this.activeTexts[this.activeTextCount++] = idx;
+    }
+  }
+
+  _activateCombatFloat(idx) {
+    const cf = this.combatFloats[idx];
+    if (cf._activeSlot === -1) {
+      cf._activeSlot = this.activeCombatFloatCount;
+      this.activeCombatFloats[this.activeCombatFloatCount++] = idx;
+    }
+  }
+
+  _activateBuffNotification(idx) {
+    const bn = this.buffNotifications[idx];
+    if (bn._activeSlot === -1) {
+      bn._activeSlot = this.activeBuffNotificationCount;
+      this.activeBuffNotifications[this.activeBuffNotificationCount++] = idx;
+    }
+  }
+
+  _activateBubble(idx) {
+    const b = this.bubbles[idx];
+    if (b._activeSlot === -1) {
+      b._activeSlot = this.activeBubbleCount;
+      this.activeBubbles[this.activeBubbleCount++] = idx;
+    }
+  }
+
+  _activateShockwave(idx) {
+    const sw = this.shockwaves[idx];
+    if (sw._activeSlot === -1) {
+      sw._activeSlot = this.activeShockwaveCount;
+      this.activeShockwaves[this.activeShockwaveCount++] = idx;
+    }
+  }
+
+  _activateHeart(idx) {
+    const h = this.hearts[idx];
+    if (h._activeSlot === -1) {
+      h._activeSlot = this.activeHeartCount;
+      this.activeHearts[this.activeHeartCount++] = idx;
+    }
+  }
+
+  _activateSlash(idx) {
+    const sl = this.slashes[idx];
+    if (sl._activeSlot === -1) {
+      sl._activeSlot = this.activeSlashCount;
+      this.activeSlashes[this.activeSlashCount++] = idx;
+    }
+  }
+
+  // Thông báo buff nhỏ gọn trên đầu tướng kéo dài 3s
+  spawnBuffNotification(targetUnit, text, color = "#fb7185", durationMs = 3000) {
+    const idx = this.nextBuffNotificationIdx;
+    const bn = this.buffNotifications[idx];
+    bn.init(targetUnit, text, color, durationMs);
+    this._activateBuffNotification(idx);
+    this.nextBuffNotificationIdx = (idx + 1) % this.buffNotificationPoolSize;
+  }
+
   spawnParticle(x, y, vx, vy, size, color, decay, shape = "circle") {
-    const p = this.particles[this.nextParticleIdx];
+    const idx = this.nextParticleIdx;
+    const p = this.particles[idx];
     p.init(x, y, vx, vy, size, color, decay, shape);
-    this.nextParticleIdx = (this.nextParticleIdx + 1) % this.particlePoolSize;
+    this._activateParticle(idx);
+    this.nextParticleIdx = (idx + 1) % this.particlePoolSize;
   }
 
   spawnExplosion(x, y, count = 25, color = "#ea580c", sizeRange = [2, 6]) {
@@ -597,10 +879,12 @@ class FXManager {
     const speed = Math.random() * 1.5 + 0.5;
     const vx = Math.cos(angle) * speed;
     const vy = Math.sin(angle) * speed + 0.6; // Bay lượn rơi nhẹ xuống
-    const p = this.particles[this.nextParticleIdx];
+    const idx = this.nextParticleIdx;
+    const p = this.particles[idx];
     p.init(x, y, vx, vy, Math.random() * 3 + 3, color, 0.035, "petal");
     p.angle = Math.random() * Math.PI * 2;
-    this.nextParticleIdx = (this.nextParticleIdx + 1) % this.particlePoolSize;
+    this._activateParticle(idx);
+    this.nextParticleIdx = (idx + 1) % this.particlePoolSize;
   }
 
   spawnRoseBlossomExplosion(x, y, damage = 350) {
@@ -616,10 +900,12 @@ class FXManager {
       const vx = Math.cos(a) * spd;
       const vy = Math.sin(a) * spd;
       const c = petalColors[Math.floor(Math.random() * petalColors.length)];
-      const p = this.particles[this.nextParticleIdx];
+      const idx = this.nextParticleIdx;
+      const p = this.particles[idx];
       p.init(x, y, vx, vy, Math.random() * 4 + 3.5, c, 0.02, "petal");
       p.angle = a;
-      this.nextParticleIdx = (this.nextParticleIdx + 1) % this.particlePoolSize;
+      this._activateParticle(idx);
+      this.nextParticleIdx = (idx + 1) % this.particlePoolSize;
     }
 
     // 3. Tia lửa vàng kim lấp lánh
@@ -646,42 +932,54 @@ class FXManager {
     const a = ejectAngle + spread;
     const vx = Math.cos(a) * speed;
     const vy = Math.sin(a) * speed - 1.2; // Độ nảy nhẹ lên trên
-    const p = this.particles[this.nextParticleIdx];
+    const idx = this.nextParticleIdx;
+    const p = this.particles[idx];
     p.init(x, y, vx, vy, 4, color, 0.024, "casing");
     p.angle = Math.random() * Math.PI * 2;
     p.spin = (Math.random() - 0.5) * 0.4 + (Math.random() > 0.5 ? 0.25 : -0.25);
-    this.nextParticleIdx = (this.nextParticleIdx + 1) % this.particlePoolSize;
+    this._activateParticle(idx);
+    this.nextParticleIdx = (idx + 1) % this.particlePoolSize;
   }
 
   spawnText(x, y, text, color = "#0f172a", fontSize = 14, isBig = false) {
-    const t = this.texts[this.nextTextIdx];
+    const idx = this.nextTextIdx;
+    const t = this.texts[idx];
     t.init(x, y, text, color, fontSize, isBig);
-    this.nextTextIdx = (this.nextTextIdx + 1) % this.textPoolSize;
+    this._activateText(idx);
+    this.nextTextIdx = (idx + 1) % this.textPoolSize;
   }
 
   // Thông báo di chuyển nhanh Free Fire 0.5s (Turn Up, Turn Down, Turn Left, Turn Right)
   spawnDirectionBadge(x, y, direction, color = "#0284c7") {
-    const cf = this.combatFloats[this.nextCombatFloatIdx];
+    const idx = this.nextCombatFloatIdx;
+    const cf = this.combatFloats[idx];
     cf.init(x, y, direction, color);
-    this.nextCombatFloatIdx = (this.nextCombatFloatIdx + 1) % this.combatFloatPoolSize;
+    this._activateCombatFloat(idx);
+    this.nextCombatFloatIdx = (idx + 1) % this.combatFloatPoolSize;
   }
 
   spawnSpeechBubble(targetUnit, text) {
-    const b = this.bubbles[this.nextBubbleIdx];
+    const idx = this.nextBubbleIdx;
+    const b = this.bubbles[idx];
     b.init(targetUnit, text);
-    this.nextBubbleIdx = (this.nextBubbleIdx + 1) % this.bubblePoolSize;
+    this._activateBubble(idx);
+    this.nextBubbleIdx = (idx + 1) % this.bubblePoolSize;
   }
 
   spawnShockwave(x, y, maxRadius, color = "#0284c7", speed = 8) {
-    const sw = this.shockwaves[this.nextShockwaveIdx];
+    const idx = this.nextShockwaveIdx;
+    const sw = this.shockwaves[idx];
     sw.init(x, y, maxRadius, color, speed);
-    this.nextShockwaveIdx = (this.nextShockwaveIdx + 1) % this.shockwavePoolSize;
+    this._activateShockwave(idx);
+    this.nextShockwaveIdx = (idx + 1) % this.shockwavePoolSize;
   }
 
   spawnFloatingHeart(x, y, team = "LEFT") {
-    const h = this.hearts[this.nextHeartIdx];
+    const idx = this.nextHeartIdx;
+    const h = this.hearts[idx];
     h.init(x, y, team);
-    this.nextHeartIdx = (this.nextHeartIdx + 1) % this.heartPoolSize;
+    this._activateHeart(idx);
+    this.nextHeartIdx = (idx + 1) % this.heartPoolSize;
 
     // 1-2 hạt lấp lánh (sparkles) bay tỏa xung quanh trái tim
     const sparkColor = team === "LEFT" ? "#7dd3fc" : "#fda4af";
@@ -697,6 +995,126 @@ class FXManager {
     );
   }
 
+  // Hiệu ứng cắn xé (Bite Slash FX) cho Perfume / Flying Swarm
+  spawnBiteSlash(x, y, angle = 0, color = "#f43f5e") {
+    // 1. Vết chém xé chính
+    const idx = this.nextSlashIdx;
+    const sl = this.slashes[idx];
+    const slashAngle = angle + (Math.random() - 0.5) * 0.4;
+    sl.init(x, y, slashAngle, 20 + Math.random() * 8, color, 130 + Math.random() * 40);
+    this._activateSlash(idx);
+    this.nextSlashIdx = (idx + 1) % this.slashPoolSize;
+
+    // 2. Mảnh văng năng lượng sắc cạnh (Cyber gore / energy sparks)
+    for (let i = 0; i < 2; i++) {
+      const spd = Math.random() * 3.5 + 1.5;
+      const sparkAngle = slashAngle + Math.PI / 2 + (Math.random() - 0.5) * 1.2;
+      this.spawnParticle(
+        x + (Math.random() - 0.5) * 6,
+        y + (Math.random() - 0.5) * 6,
+        Math.cos(sparkAngle) * spd,
+        Math.sin(sparkAngle) * spd,
+        Math.random() * 1.8 + 1.2,
+        Math.random() > 0.4 ? "#ffffff" : color,
+        0.055,
+        "spark"
+      );
+    }
+  }
+
+  // Hiệu ứng va chạm đạn tối giản, tinh tế, nảy tia phản xạ siêu nhẹ (Vector Reflection Sparks & Micro Shockwave)
+  spawnBulletHit(x, y, bulletAngle, color = "#0284c7", isRose = false, isPlasma = false) {
+    const reflectAngle = bulletAngle + Math.PI;
+
+    // 1. Vòng sóng va chạm siêu nhỏ (Micro Impact Ripple: 12px, tắt nhanh 3-4 frame)
+    this.spawnShockwave(x, y, 12, color || "#0284c7", 3.2);
+
+    // 2. Tia lửa phản xạ sắc nhọn nảy nhẹ ngược hướng đạn (LOD tự thích ứng khi mật độ chiến trường đông > 150 đơn vị)
+    const isCrowded = (typeof window !== "undefined" && window.game && window.game.units && window.game.units.length > 150);
+    const sparkCount = isPlasma ? (isCrowded ? 2 : 3) : (isRose ? (isCrowded ? 1 : 2) : (isCrowded ? 1 : 2));
+    for (let i = 0; i < sparkCount; i++) {
+      const a = reflectAngle + (Math.random() - 0.5) * 0.65;
+      const spd = Math.random() * 0.9 + 0.5; // Nảy nhẹ, phạm vi ngắn gọn
+      const isCore = (i === 0);
+      this.spawnParticle(
+        x,
+        y,
+        Math.cos(a) * spd,
+        Math.sin(a) * spd,
+        isCore ? 1.2 : 0.9,
+        isCore ? "#ffffff" : (color || "#38bdf8"),
+        0.08,
+        "spark"
+      );
+    }
+
+    // 3. Vụn cánh hoa rơi nhẹ đặc trưng cho trụ Rose Turret theo màu chiến đội
+    if (isRose) {
+      const pAngle = reflectAngle + (Math.random() - 0.5) * 1.0;
+      const pSpd = Math.random() * 0.8 + 0.5;
+      const idx = this.nextParticleIdx;
+      const p = this.particles[idx];
+      p.init(x, y, Math.cos(pAngle) * pSpd, Math.sin(pAngle) * pSpd + 0.2, 2.2, color || "#00d2ff", 0.055, "petal");
+      p.angle = Math.random() * Math.PI * 2;
+      this._activateParticle(idx);
+      this.nextParticleIdx = (idx + 1) % this.particlePoolSize;
+    }
+  }
+
+  // Hiệu ứng vòng cung vung kiếm xuất chiêu (Blade Cast Slash Arc)
+  spawnBladeCastArc(x, y, angle = 0, color = "#0284c7", glowColor = "#67e8f9") {
+    // 1. Vết chém vòng cung chính quét nhanh trước mặt
+    const idx = this.nextSlashIdx;
+    const sl = this.slashes[idx];
+    sl.init(x, y, angle, 65, glowColor, 120);
+    this._activateSlash(idx);
+    this.nextSlashIdx = (idx + 1) % this.slashPoolSize;
+
+    // 2. Vệt chém đôi đối xứng tạo cảm giác vung tay có lực
+    const idx2 = this.nextSlashIdx;
+    const sl2 = this.slashes[idx2];
+    sl2.init(x - Math.cos(angle) * 8, y - Math.sin(angle) * 8, angle + 0.15, 80, color, 140);
+    this._activateSlash(idx2);
+    this.nextSlashIdx = (idx + 1) % this.slashPoolSize;
+
+    // 3. Tia lửa khí vung chém
+    for (let i = 0; i < 4; i++) {
+      const spd = Math.random() * 4.5 + 2.5;
+      const sparkAngle = angle + (Math.random() - 0.5) * 0.9;
+      this.spawnParticle(
+        x + Math.cos(angle) * 12,
+        y + Math.sin(angle) * 12,
+        Math.cos(sparkAngle) * spd,
+        Math.sin(sparkAngle) * spd,
+        Math.random() * 2.5 + 1.5,
+        glowColor,
+        0.045,
+        "spark"
+      );
+    }
+  }
+
+  // Hiệu ứng nuốt chửng kết liễu hoa thị (Radial Devour Slash Burst)
+  spawnDevourRadialBurst(x, y, color = "#f43f5e") {
+    const slashCount = 5;
+    for (let i = 0; i < slashCount; i++) {
+      const angle = (i / slashCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+      const idx = this.nextSlashIdx;
+      const sl = this.slashes[idx];
+      sl.init(
+        x + Math.cos(angle) * 8,
+        y + Math.sin(angle) * 8,
+        angle + Math.PI / 2,
+        26 + Math.random() * 8,
+        color,
+        170 + Math.random() * 40
+      );
+      this._activateSlash(idx);
+      this.nextSlashIdx = (idx + 1) % this.slashPoolSize;
+    }
+    this.spawnShockwave(x, y, 65, color, 7.5);
+  }
+
   spawnDamageNumber(x, y, amount) {
     this.spawnText(x, y - 20, `-${Math.round(amount)}`, "#e11d48", 16, true);
   }
@@ -707,23 +1125,132 @@ class FXManager {
   }
 
   update(dt) {
-    for (let i = 0; i < this.particlePoolSize; i++) {
-      if (this.particles[i].active) this.particles[i].update(dt);
+    // 1. Particles (Dense active list)
+    for (let k = 0; k < this.activeParticleCount; k++) {
+      const idx = this.activeParticles[k];
+      const p = this.particles[idx];
+      p.update(dt);
+      if (!p.active) {
+        p._activeSlot = -1;
+        const lastIdx = this.activeParticles[--this.activeParticleCount];
+        if (k < this.activeParticleCount) {
+          this.activeParticles[k] = lastIdx;
+          this.particles[lastIdx]._activeSlot = k;
+          k--;
+        }
+      }
     }
-    for (let i = 0; i < this.textPoolSize; i++) {
-      if (this.texts[i].active) this.texts[i].update(dt);
+
+    // 2. Texts
+    for (let k = 0; k < this.activeTextCount; k++) {
+      const idx = this.activeTexts[k];
+      const t = this.texts[idx];
+      t.update(dt);
+      if (!t.active) {
+        t._activeSlot = -1;
+        const lastIdx = this.activeTexts[--this.activeTextCount];
+        if (k < this.activeTextCount) {
+          this.activeTexts[k] = lastIdx;
+          this.texts[lastIdx]._activeSlot = k;
+          k--;
+        }
+      }
     }
-    for (let i = 0; i < this.combatFloatPoolSize; i++) {
-      if (this.combatFloats[i].active) this.combatFloats[i].update(dt);
+
+    // 3. Combat Indicators
+    for (let k = 0; k < this.activeCombatFloatCount; k++) {
+      const idx = this.activeCombatFloats[k];
+      const cf = this.combatFloats[idx];
+      cf.update(dt);
+      if (!cf.active) {
+        cf._activeSlot = -1;
+        const lastIdx = this.activeCombatFloats[--this.activeCombatFloatCount];
+        if (k < this.activeCombatFloatCount) {
+          this.activeCombatFloats[k] = lastIdx;
+          this.combatFloats[lastIdx]._activeSlot = k;
+          k--;
+        }
+      }
     }
-    for (let i = 0; i < this.bubblePoolSize; i++) {
-      if (this.bubbles[i].active) this.bubbles[i].update(dt);
+
+    // 4. Bubbles
+    for (let k = 0; k < this.activeBubbleCount; k++) {
+      const idx = this.activeBubbles[k];
+      const b = this.bubbles[idx];
+      b.update(dt);
+      if (!b.active) {
+        b._activeSlot = -1;
+        const lastIdx = this.activeBubbles[--this.activeBubbleCount];
+        if (k < this.activeBubbleCount) {
+          this.activeBubbles[k] = lastIdx;
+          this.bubbles[lastIdx]._activeSlot = k;
+          k--;
+        }
+      }
     }
-    for (let i = 0; i < this.shockwavePoolSize; i++) {
-      if (this.shockwaves[i].active) this.shockwaves[i].update(dt);
+
+    // 5. Shockwaves
+    for (let k = 0; k < this.activeShockwaveCount; k++) {
+      const idx = this.activeShockwaves[k];
+      const sw = this.shockwaves[idx];
+      sw.update(dt);
+      if (!sw.active) {
+        sw._activeSlot = -1;
+        const lastIdx = this.activeShockwaves[--this.activeShockwaveCount];
+        if (k < this.activeShockwaveCount) {
+          this.activeShockwaves[k] = lastIdx;
+          this.shockwaves[lastIdx]._activeSlot = k;
+          k--;
+        }
+      }
     }
-    for (let i = 0; i < this.heartPoolSize; i++) {
-      if (this.hearts[i].active) this.hearts[i].update(dt);
+
+    // 6. Hearts
+    for (let k = 0; k < this.activeHeartCount; k++) {
+      const idx = this.activeHearts[k];
+      const h = this.hearts[idx];
+      h.update(dt);
+      if (!h.active) {
+        h._activeSlot = -1;
+        const lastIdx = this.activeHearts[--this.activeHeartCount];
+        if (k < this.activeHeartCount) {
+          this.activeHearts[k] = lastIdx;
+          this.hearts[lastIdx]._activeSlot = k;
+          k--;
+        }
+      }
+    }
+
+    // 7. Slashes (Bite Slash effects)
+    for (let k = 0; k < this.activeSlashCount; k++) {
+      const idx = this.activeSlashes[k];
+      const sl = this.slashes[idx];
+      sl.update(dt);
+      if (!sl.active) {
+        sl._activeSlot = -1;
+        const lastIdx = this.activeSlashes[--this.activeSlashCount];
+        if (k < this.activeSlashCount) {
+          this.activeSlashes[k] = lastIdx;
+          this.slashes[lastIdx]._activeSlot = k;
+          k--;
+        }
+      }
+    }
+
+    // 8. Buff Notifications (~3s floating pill HUD)
+    for (let k = 0; k < this.activeBuffNotificationCount; k++) {
+      const idx = this.activeBuffNotifications[k];
+      const bn = this.buffNotifications[idx];
+      bn.update(dt);
+      if (!bn.active) {
+        bn._activeSlot = -1;
+        const lastIdx = this.activeBuffNotifications[--this.activeBuffNotificationCount];
+        if (k < this.activeBuffNotificationCount) {
+          this.activeBuffNotifications[k] = lastIdx;
+          this.buffNotifications[lastIdx]._activeSlot = k;
+          k--;
+        }
+      }
     }
 
     if (this.shakeDuration > 0) {
@@ -740,23 +1267,29 @@ class FXManager {
 
   draw(ctx) {
     ctx.save();
-    for (let i = 0; i < this.shockwavePoolSize; i++) {
-      if (this.shockwaves[i].active) this.shockwaves[i].draw(ctx);
+    for (let k = 0; k < this.activeShockwaveCount; k++) {
+      this.shockwaves[this.activeShockwaves[k]].draw(ctx);
     }
-    for (let i = 0; i < this.particlePoolSize; i++) {
-      if (this.particles[i].active) this.particles[i].draw(ctx);
+    for (let k = 0; k < this.activeParticleCount; k++) {
+      this.particles[this.activeParticles[k]].draw(ctx);
     }
-    for (let i = 0; i < this.textPoolSize; i++) {
-      if (this.texts[i].active) this.texts[i].draw(ctx);
+    for (let k = 0; k < this.activeSlashCount; k++) {
+      this.slashes[this.activeSlashes[k]].draw(ctx);
     }
-    for (let i = 0; i < this.combatFloatPoolSize; i++) {
-      if (this.combatFloats[i].active) this.combatFloats[i].draw(ctx);
+    for (let k = 0; k < this.activeTextCount; k++) {
+      this.texts[this.activeTexts[k]].draw(ctx);
     }
-    for (let i = 0; i < this.bubblePoolSize; i++) {
-      if (this.bubbles[i].active) this.bubbles[i].draw(ctx);
+    for (let k = 0; k < this.activeCombatFloatCount; k++) {
+      this.combatFloats[this.activeCombatFloats[k]].draw(ctx);
     }
-    for (let i = 0; i < this.heartPoolSize; i++) {
-      if (this.hearts[i].active) this.hearts[i].draw(ctx);
+    for (let k = 0; k < this.activeBubbleCount; k++) {
+      this.bubbles[this.activeBubbles[k]].draw(ctx);
+    }
+    for (let k = 0; k < this.activeHeartCount; k++) {
+      this.hearts[this.activeHearts[k]].draw(ctx);
+    }
+    for (let k = 0; k < this.activeBuffNotificationCount; k++) {
+      this.buffNotifications[this.activeBuffNotifications[k]].draw(ctx);
     }
     ctx.restore();
   }

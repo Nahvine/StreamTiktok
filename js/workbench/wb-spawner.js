@@ -443,10 +443,88 @@ window.initWorkbenchSpawner = function(game) {
         document.getElementById("evolveTwinBtn").onclick = () => {
           const u = getSelectedOrFirstUnit();
           if (u) {
-            u.level = Math.max(u.level, 3);
-            u.evolveToClass("twin");
+            u.level = Math.max(u.level, 15);
+            u.evolveToClass("striker");
           }
         };
+
+        const evGatling = document.getElementById("evolveGatlingBtn");
+        if (evGatling) {
+          evGatling.onclick = () => {
+            const u = getSelectedOrFirstUnit();
+            if (u) {
+              u.level = Math.max(u.level, 45);
+              if (u.classType !== "striker") u.evolveToClass("striker");
+              u.evolveToBranch("gatling_gunner");
+            }
+          };
+        }
+
+        const evBlade = document.getElementById("evolveBladeBtn");
+        if (evBlade) {
+          evBlade.onclick = () => {
+            const u = getSelectedOrFirstUnit();
+            if (u) {
+              u.level = Math.max(u.level, 45);
+              if (u.classType !== "striker") u.evolveToClass("striker");
+              u.evolveToBranch("blade_skirmisher");
+            }
+          };
+        }
+
+        const trigOverdrive = document.getElementById("triggerOverdriveBtn");
+        if (trigOverdrive) {
+          trigOverdrive.onclick = () => {
+            const u = getSelectedOrFirstUnit();
+            if (u && window.GatlingGunner) {
+              u.overdriveCdTimer = 0;
+              window.GatlingGunner.triggerOverdrive(u);
+            }
+          };
+        }
+
+        const trigDash = document.getElementById("triggerDashBtn");
+        if (trigDash) {
+          trigDash.onclick = () => {
+            const u = getSelectedOrFirstUnit();
+            if (u && window.BladeSkirmisher) {
+              u.dashCdTimer = 0;
+              window.BladeSkirmisher.triggerStrafeDash(u);
+            }
+          };
+        }
+
+        const fillRage = document.getElementById("fillRageBtn");
+        if (fillRage) {
+          fillRage.onclick = () => {
+            const u = getSelectedOrFirstUnit();
+            if (u) {
+              u.level = Math.max(u.level, 75);
+              u.rageUnlocked = true;
+              u.rageMeter = 100;
+              u.ultimateReady = true;
+              window.fxManager?.spawnText(u.x, u.y - u.radius - 28, "⚡ 100% RAGE FILLED!", "#fbbf24", 15, true);
+            }
+          };
+        }
+
+        const trigUlt = document.getElementById("triggerUltBtn");
+        if (trigUlt) {
+          trigUlt.onclick = () => {
+            const u = getSelectedOrFirstUnit();
+            if (u) {
+              u.level = Math.max(u.level, 75);
+              u.rageUnlocked = true;
+              u.ultimateReady = true;
+              if (u.tier3Branch === "blade_skirmisher" && window.BladeSkirmisher) {
+                const enemies = u.team === "LEFT" ? game.unitsRight : game.unitsLeft;
+                window.BladeSkirmisher.triggerUltimate(u, enemies, game);
+              } else if (window.GatlingGunner) {
+                window.GatlingGunner.triggerUltimate(u);
+              }
+            }
+          };
+        }
 
 
         // =============================================================

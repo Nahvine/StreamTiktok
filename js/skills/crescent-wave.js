@@ -22,18 +22,32 @@ class CrescentWave {
     this.bossPercentCap = cfg.bossPercentCap !== undefined ? cfg.bossPercentCap : 750;
     this.damage = this.baseDamage;
 
-    this.speed = 16.0;
-    this.span = 300; // Độ sải cánh cung kiếm khí siêu rộng 300px quét cả nửa bản đồ
-    this.thickness = 48; // Thân kiếm khí dày dặn, uy lực chém rách không gian
-    this.radius = 150; // Bán kính va chạm quét toàn diện
+    this.maxSpeed = 17.0;
+    this.initialSpeed = 4.0;
+    this.speed = this.initialSpeed;
+    this.targetSpan = 320; // Độ sải cánh cung kiếm khí siêu rộng 320px
+    this.initialSpan = 25; // Khởi đầu từ một tia kiếm nhỏ ở mũi vũ khí
+    this.span = this.initialSpan;
+    this.targetThickness = 50;
+    this.initialThickness = 8;
+    this.thickness = this.initialThickness;
+    this.radius = 150;
     this.traveledDist = 0;
-    this.maxRange = 4500; // Bay xuyên suốt toàn bộ chiều dài bản đồ
+    this.maxRange = 4500;
     this.isAlive = true;
     this.hitEnemyIds = new Set();
-    this.maxTrail = 20;
+    this.lifeTime = 0;
+    this.expandDuration = 220; // 220ms: Quãng thời gian vung kiếm chém từ trên xuống rồi phóng bay thẳng
+
+    // Góc chém vung kiếm xoay vòng (Arc Swing Rotation)
+    // Team LEFT vung chém từ góc nghiêng -45° vuốt thẳng về 0°, RIGHT từ 135° vuốt về 180°
+    this.swingOffsetAngle = (this.angle === 0 ? -0.75 : 0.75); // ~ -43 độ
+    this.currentDrawAngle = this.angle + this.swingOffsetAngle;
+
+    this.maxTrail = 22;
     this.trailBuf = new Array(this.maxTrail);
     for (let i = 0; i < this.maxTrail; i++) {
-      this.trailBuf[i] = { x: 0, y: 0, angle: 0 };
+      this.trailBuf[i] = { x: 0, y: 0, angle: this.currentDrawAngle, span: this.span, thickness: this.thickness };
     }
     this.trailHead = 0;
     this.trailCount = 0;
@@ -44,13 +58,11 @@ class CrescentWave {
     }
   }
 
-  get trail() {
-    const list = [];
+  forEachTrail(cb) {
     for (let i = 0; i < this.trailCount; i++) {
       const idx = (this.trailHead - 1 - i + this.maxTrail) % this.maxTrail;
-      list.push(this.trailBuf[idx]);
+      cb(this.trailBuf[idx], i, this.trailCount);
     }
-    return list;
   }
 
   update(dt, enemies, shapes = [], enemySwarms = [], enemyClones = []) {
@@ -62,11 +74,36 @@ class CrescentWave {
       return;
     }
 
+    this.lifeTime += dt;
+
+    // Giai đoạn 1: Động tác chém vung tay (Arc Swing Motion & Expansion)
+    if (this.lifeTime <= this.expandDuration) {
+      const progress = Math.min(1, this.lifeTime / this.expandDuration);
+      // Ease-out cubic
+      const ease = 1 - Math.pow(1 - progress, 3);
+      this.span = this.initialSpan + (this.targetSpan - this.initialSpan) * ease;
+      this.thickness = this.initialThickness + (this.targetThickness - this.initialThickness) * ease;
+      this.speed = this.initialSpeed + (this.maxSpeed - this.initialSpeed) * ease;
+      this.radius = this.span * 0.5;
+
+      // Xoay góc vung chém quét hình vòng cung cực mượt về hướng bay chính
+      const curSwingOffset = this.swingOffsetAngle * (1 - ease);
+      this.currentDrawAngle = this.angle + curSwingOffset;
+    } else {
+      this.span = this.targetSpan;
+      this.thickness = this.targetThickness;
+      this.speed = this.maxSpeed;
+      this.radius = 160;
+      this.currentDrawAngle = this.angle;
+    }
+
     // Ghi nhận vệt trail mờ dần phía sau (ring buffer không sinh rác GC)
     const slot = this.trailBuf[this.trailHead];
     slot.x = this.x;
     slot.y = this.y;
-    slot.angle = this.angle;
+    slot.angle = this.currentDrawAngle;
+    slot.span = this.span;
+    slot.thickness = this.thickness;
     this.trailHead = (this.trailHead + 1) % this.maxTrail;
     if (this.trailCount < this.maxTrail) {
       this.trailCount++;
@@ -82,17 +119,17 @@ class CrescentWave {
       return;
     }
 
-    // Bụi kiếm khí lấp lánh dọc theo toàn bộ sải cánh kiếm khí rộng 300px
-    if (Math.random() < 0.35) {
+    // Bụi kiếm khí lấp lánh dọc theo toàn bộ sải cánh kiếm khí
+    if (Math.random() < 0.45 && window.fxManager) {
       const offsetSide = (Math.random() - 0.5) * this.span * 0.95;
-      const px = this.x + Math.cos(this.angle + Math.PI / 2) * offsetSide;
-      const py = this.y + Math.sin(this.angle + Math.PI / 2) * offsetSide;
+      const px = this.x + Math.cos(this.currentDrawAngle + Math.PI / 2) * offsetSide;
+      const py = this.y + Math.sin(this.currentDrawAngle + Math.PI / 2) * offsetSide;
       window.fxManager.spawnParticle(
         px,
         py,
-        -Math.cos(this.angle) * (Math.random() * 3.0 + 1.5),
-        -Math.sin(this.angle) * (Math.random() * 3.0 + 1.5),
-        Math.random() * 4 + 2.5,
+        -Math.cos(this.currentDrawAngle) * (Math.random() * 3.2 + 1.8),
+        -Math.sin(this.currentDrawAngle) * (Math.random() * 3.2 + 1.8),
+        Math.random() * 3.5 + 2.0,
         this.glowColor,
         0.07,
         "spark"
@@ -308,18 +345,18 @@ class CrescentWave {
       ctx.rotate(t.angle);
       this.drawCrescent(
         ctx,
-        this.span * (0.75 + ratio * 0.25),
-        this.thickness * (0.6 + ratio * 0.4),
+        (t.span || this.span) * (0.8 + ratio * 0.2),
+        (t.thickness || this.thickness) * (0.7 + ratio * 0.3),
         this.glowColor,
         ratio * 0.28
       );
       ctx.restore();
     }
 
-    // 2. Vẽ lưỡi kiếm khí chính siêu hoành tráng
+    // 2. Vẽ lưỡi kiếm khí chính siêu hoành tráng (theo góc vung chém currentDrawAngle)
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);
+    ctx.rotate(this.currentDrawAngle);
 
     // Hào quang năng lượng tỏa rộng ngoài cùng (Vùng xung kích chấn động)
     this.drawCrescent(ctx, this.span + 60, this.thickness + 32, this.glowColor, 0.18);

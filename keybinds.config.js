@@ -113,6 +113,89 @@ const TikTokGameConfig = {
       }
     },
 
+    // Hệ Thống Class Nghề Nghiệp & Tiến Hóa Cân Bằng (Class Balance & Evolutions)
+    classes: {
+      striker: {
+        name: "Striker",
+        code: "STRIKER",
+        desc: "Vũ Điệu Song Nòng — Tốc độ cao, xả đạn liên tục",
+        hpMultiplier: 0.85,
+        atkMultiplier: 0.78,       // 78% mỗi nòng (2 nòng = 156% DPS)
+        attackCooldownMs: 442,     // 442ms (~2.26 phát/s)
+        speedMultiplier: 1.6,      // Nhanh nhất chiến trường
+        damageReduction: 0.0,
+        attackRange: 1600,
+        evolutionLevel: 15,
+
+        // Tier 3 — Mở khóa cấp 45
+        tier3: {
+          evolutionLevel: 45,
+          gatlingGunner: {
+            id: "gatling_gunner",
+            name: "Gatling Gunner",
+            code: "GATLING",
+            desc: "Nòng quay xoáy bão lửa — Càng bắn càng nhanh",
+            passive: {
+              name: "Nòng Nóng",
+              hitsToStack: 5,           // 5 phát trúng liên tiếp
+              cdReductionPerStack: 0.05,// -5% CD mỗi tầng
+              maxStacks: 5,             // Tối đa 5 tầng = -25% CD
+              coolDownDelayMs: 1000     // Reset tầng nếu ngưng bắn 1s
+            },
+            active: {
+              name: "Overdrive",
+              chatCmds: ["overdrive", "speed", "turbo", "xadan"],
+              durationMs: 3000,         // 3s cuồng bạo
+              fireRateMultiplier: 1.8,  // Tốc độ bắn x1.8
+              dmgMultiplier: 0.7,       // Đánh đổi: -30% DMG mỗi viên
+              cooldownMs: 8000
+            }
+          },
+          bladeSkirmisher: {
+            id: "blade_skirmisher",
+            name: "Blade Skirmisher",
+            code: "BLADE",
+            desc: "Song kiếm năng lượng — Lướt né cơ động & chém xuyên giáp",
+            passive: {
+              name: "Máu Nóng",
+              percentHpPerHit: 0.02     // +2% MaxHP đối thủ mỗi đòn đánh
+            },
+            active: {
+              name: "Strafe Dash",
+              chatCmds: ["dash", "ne", "né", "lao", "chem", "chém"],
+              dashDurationMs: 300,      // 300ms lướt bất tử trước đạn thường
+              dashDistancePx: 180,      // Khoảng cách lướt
+              bonusDmgAfterDash: 0.25,  // +25% DMG đòn đánh tiếp theo trong 0.8s
+              bonusWindowMs: 800,
+              cooldownMs: 4000
+            }
+          }
+        },
+
+        // Tier 4 — Lv 75 Ultimate & Rage Meter System
+        tier4: {
+          evolutionLevel: 75,
+          rageThreshold: 100,           // 100 Nộ để đầy thanh Ultimate
+          rageFromDamageDealt: 1 / 100, // 1 nộ / 100 DMG gây ra
+          rageFromDamageTaken: 1 / 150, // 1 nộ / 150 DMG nhận vào
+          rageFromAssist: 2,            // 2 nộ / lần hỗ trợ
+          gatlingUltimate: {
+            name: "Mưa Đạn Tổng Lực",
+            durationMs: 4000,           // 4s xả đạn không cooldown
+            critChance: 0.15,           // 15% chí mạng
+            critMultiplier: 2.0         // x2 sát thương chí mạng
+          },
+          bladeUltimate: {
+            name: "Xử Trảm",
+            maxTargets: 3,              // Lướt chém tối đa 3 kẻ địch gần nhất
+            dashRadius: 400,
+            percentHpDmg: 0.08,         // 8% Max HP mục tiêu mỗi nhát
+            resetActiveOnKill: true     // Hạ gục mục tiêu lập tức hồi Strafe Dash
+          }
+        }
+      }
+    },
+
     // Comment Skill: Shockwave Surge (Tier D - Free Comment)
     commentSkill: {
       damage: 380, // ~5.8% Max HP (Cân bằng chuẩn Tier D)
@@ -135,11 +218,11 @@ const TikTokGameConfig = {
       tier1: {
         name: "Deployable Sentry Turret (Rose 1 Xu)",
         tier: "D",
-        duration: 6500, // 6.5s
-        fireInterval: 220, // 220ms
-        damage: 48, // 48 DMG/viên (Cân bằng chuẩn Tier D quà 1 xu)
+        duration: 30000, // 30s
+        fireInterval: 180, // 90ms / phát xen kẽ
+        damage: 48, // 48 DMG/viên chuẩn ban đầu
         range: 6000,
-        bulletSpeed: 10.5
+        bulletSpeed: 12.0
       },
       teamBracelet: {
         name: "Crescent Blade Wave (Team Bracelet)",

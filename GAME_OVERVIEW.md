@@ -59,6 +59,8 @@ Các món quà của người xem gửi lên luồng live sẽ kích hoạt các
 | 📿 **Team Bracelet (Vòng Tay)** | **Tier S** | **Crescent Blade Wave**: Chém ra nhát kiếm khí khổng lồ sải cánh 300px quét sạch bầy dơi và gây sát thương diện rộng. |
 | 👑 **TikTok Universe** | **Tier S+** | **Siêu Nuke Tận Thế (Mega Nuke)**: Quả cầu nhiệt hạch hủy diệt toàn bộ chiến trường. |
 
+> 📖 **Lập trình viên / AI Developer**: Khi mở rộng hoặc thêm skill mới, bắt buộc tham khảo và tuân theo quy chuẩn kiến trúc và hiệu năng tại [SKILLS_GUIDE.md](file:///Users/vanh/Documents/TikTokStream/SKILLS_GUIDE.md).
+
 ---
 
 ## 5. Hệ Thống Cấp Độ 1-100 & 7 Mốc Ngoại Trang Công Nghệ

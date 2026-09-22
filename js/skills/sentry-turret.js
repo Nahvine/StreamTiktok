@@ -16,22 +16,34 @@ class SentryTurret {
     this.accentColor = owner ? owner.accentColor : "#fb7185";
 
     const cfg = (config && config.balance && config.balance.gifts && config.balance.gifts.tier1) || {};
-    this.duration = cfg.duration || 6500; // 6.5s (~5-8s)
+    this.duration = cfg.duration || 30000; // Tồn tại 30 giây (30,000ms)
     this.lifeTime = 0;
     this.isAlive = true;
 
-    this.fireInterval = cfg.fireInterval || 220; // 220ms
+    this.fireInterval = cfg.fireInterval !== undefined ? (cfg.fireInterval / 2) : 90; // 90ms nhịp bắn xen kẽ siêu nhanh
     this.fireTimer = -160; // Delay nhỏ khi vừa tiếp đất (160ms)
-    this.damage = cfg.damage || 65; // Sát thương chuẩn
+    this.damage = cfg.damage || 48; // Sát thương chuẩn ban đầu (48 DMG/viên)
     this.range = cfg.range || 6000; // Tầm bắn toàn bản đồ (Full Map-Wide Range)
-    this.bulletSpeed = cfg.bulletSpeed || 11.5;
+    this.bulletSpeed = cfg.bulletSpeed || 12.0;
 
     // Thiết kế pháo đài cỡ lớn & Nòng đôi uy lực
     this.baseRadius = 36; // Bán kính thân tháp to đầm sộ (đường kính 72px)
     this.barrelLength = 44; // Chiều dài nòng pháo vươn xa
     this.barrelSpread = 8.5; // Khoảng cách song song giữa 2 nòng đạn đôi (17px tổng độ mở)
-    this.recoil = 0; // Độ giật lùi nòng pháo (pixels)
+    this.recoilLeft = 0; // Độ giật lùi nòng trái (pixels)
+    this.recoilRight = 0; // Độ giật lùi nòng phải (pixels)
+    this.bodyRecoil = 0; // Độ giật nảy lùi nhẹ của cả khối trụ (pixels)
+    this.fireBarrelSide = 0; // 0: Nòng Trái (Trên) | 1: Nòng Phải (Dưới) -> Xen kẽ liên tục
     this.deployProgress = 0; // Hiệu ứng tiếp đất / triển khai mượt mà 0 -> 1
+
+    // Hệ thống Tích lũy Tuyến tính theo từng bông hoa (Per-Rose Continuous Scaling)
+    this.rosesDonated = 1; // Số lượng hoa đã tích lũy vào trụ
+    this.shield = 0; // Khiên chắn hấp thụ sát thương
+    this.maxHp = 3500; // Máu tối đa của tháp pháo (Trâu và bền bỉ)
+    this.hp = 3500; // Máu hiện tại
+    this.radius = 36; // Bán kính va chạm vật lý
+    this.instantBarrageQueue = 0; // Số viên đạn hoa hồng xả tức thì khi được tặng thêm hoa
+    this.instantBarrageTimer = 0;
 
     // Góc nòng pháo & radar ngắm bắn
     this.turretAngle = team === "LEFT" ? 0 : Math.PI;
@@ -39,11 +51,62 @@ class SentryTurret {
 
     this.pulse = 0;
     this.target = null;
+    this._targetScanTimer = 0;
     this._baseCanvas = null;
   }
 
+  // Tích lũy giá trị từng bông hoa (1 Rose = +10s, +500 MaxHP & Hồi máu, +ATK Speed, +100 Shield, +1.5 DMG)
+  addRoseBuff(count = 1, gameBullets = null) {
+    if (count <= 0) return;
+    this.rosesDonated += count;
+    this.maxHp += count * 500; // Mỗi hoa tăng thêm +500 Máu tối đa
+    this.hp = Math.min(this.maxHp, this.hp + count * 500); // Hồi phục máu
+    this.duration += count * 10000; // Mỗi 1 hoa +10 giây tồn tại
+    this.fireInterval = Math.max(45, this.fireInterval - count * 4); // Buff tốc độ bắn (fire rate)
+    this.shield += count * 100; // Mỗi 1 hoa +100 Shield
+    this.damage += count * 1.5; // Mỗi 1 hoa +1.5 DMG/viên
+    this.instantBarrageQueue = Math.min(30, (this.instantBarrageQueue || 0) + count * 2); // Tối đa 30 viên hàng đợi để giữ 60 FPS
+
+    if (window.fxManager) {
+      window.fxManager.spawnShockwave(this.x, this.y, 65, "#fb7185", 5);
+      window.fxManager.spawnExplosion(this.x, this.y, 10, "#fb7185", [1.5, 3.5]);
+    }
+  }
+
+  takeDamage(amount, attacker = null) {
+    if (!this.isAlive) return;
+    let rem = amount;
+    if (this.shield > 0) {
+      if (this.shield >= rem) {
+        this.shield -= rem;
+        rem = 0;
+        if (window.fxManager) window.fxManager.spawnText(this.x, this.y - 20, `SHIELD -${Math.round(amount)}`, "#fb7185", 12);
+      } else {
+        rem -= this.shield;
+        this.shield = 0;
+      }
+    }
+    if (rem > 0) {
+      this.hp = Math.max(0, this.hp - rem);
+      if (window.fxManager) {
+        window.fxManager.spawnText(this.x, this.y - 20, `-${Math.round(rem)}`, "#f43f5e", 13, false);
+        window.fxManager.spawnParticle(this.x, this.y, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, 2.5, "#fb7185", 0.08, "spark");
+      }
+      if (this.hp <= 0) {
+        this.hp = 0;
+        this.destroy();
+      }
+    }
+  }
+
   _getOrCreateBaseCanvas() {
-    if (this._baseCanvas) return this._baseCanvas;
+    if (!SentryTurret._canvasCache) {
+      SentryTurret._canvasCache = new Map();
+    }
+    const cacheKey = `${this.team}_${this.color}_${this.secondaryColor}`;
+    if (SentryTurret._canvasCache.has(cacheKey)) {
+      return SentryTurret._canvasCache.get(cacheKey);
+    }
 
     const size = 140;
     const half = size / 2;
@@ -173,11 +236,22 @@ class SentryTurret {
     bCtx.stroke();
 
     this._baseCanvas = canvas;
-    return this._baseCanvas;
+    SentryTurret._canvasCache.set(cacheKey, canvas);
+    return canvas;
   }
 
   update(dt, enemies, shapes, gameBullets) {
     if (!this.isAlive) return;
+
+    // Kiểm tra chủ sở hữu tháp pháo: Nếu chủ nhân chết, tháp pháo tự động nổ / hủy theo ngay lập tức
+    if (this.owner && !this.owner.isAlive) {
+      if (window.fxManager) {
+        window.fxManager.spawnText(this.x, this.y - 25, "⚡ OFFLINE", "#94a3b8", 12, true);
+        window.fxManager.spawnShockwave(this.x, this.y, 45, "#64748b", 3);
+      }
+      this.destroy();
+      return;
+    }
 
     this.lifeTime += dt;
     this.pulse += 0.08;
@@ -187,34 +261,68 @@ class SentryTurret {
       this.deployProgress = Math.min(1, this.deployProgress + dt / 240);
     }
 
-    // Hết thời gian tồn tại (~5-8s)
+    // Hết thời gian tồn tại
     if (this.lifeTime >= this.duration) {
       this.destroy();
       return;
     }
 
-    // Hồi phục độ giật nòng pháo (Spring recovery mượt mà)
-    if (this.recoil > 0) {
-      this.recoil = Math.max(0, this.recoil - (dt / 16.66) * 1.8);
+    // Hồi phục độ giật nòng pháo & độ giật nảy thân trụ (Spring recovery)
+    if (this.bodyRecoil > 0) {
+      this.bodyRecoil = Math.max(0, this.bodyRecoil - (dt / 16.66) * 0.35);
+    }
+    if (this.recoilLeft > 0) {
+      this.recoilLeft = Math.max(0, this.recoilLeft - (dt / 16.66) * 1.5);
+    }
+    if (this.recoilRight > 0) {
+      this.recoilRight = Math.max(0, this.recoilRight - (dt / 16.66) * 1.5);
     }
 
-    // Tìm kẻ địch gần nhất còn sống trên TOÀN BỘ BẢN ĐỒ
-    let closestEnemy = null;
-    let minDistSq = Infinity;
+    // 1. Quét mục tiêu: Ưu tiên tướng địch trước. Khi hết sạch địch: tự động khóa bắn các khối Diep.io để farm exp
+    this._targetScanTimer += dt;
+    if (!this.target || !this.target.isAlive || (this.target.hp !== undefined && this.target.hp <= 0) || this._targetScanTimer >= 220) {
+      this._targetScanTimer = 0;
+      let bestTarget = null;
+      let minDistSq = Infinity;
 
-    for (let i = 0; i < enemies.length; i++) {
-      const enemy = enemies[i];
-      if (!enemy.isAlive) continue;
-      const dx = enemy.x - this.x;
-      const dy = enemy.y - this.y;
-      const distSq = dx * dx + dy * dy;
-      if (distSq < minDistSq) {
-        minDistSq = distSq;
-        closestEnemy = enemy;
+      // Bước 1: Quét tướng địch còn sống
+      if (enemies && enemies.length > 0) {
+        for (let i = 0; i < enemies.length; i++) {
+          const enemy = enemies[i];
+          if (!enemy.isAlive) continue;
+          const dx = enemy.x - this.x;
+          const dy = enemy.y - this.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < minDistSq) {
+            minDistSq = distSq;
+            bestTarget = enemy;
+          }
+        }
       }
-    }
 
-    this.target = closestEnemy;
+      // Bước 2: Khi không còn tướng địch nào trên map -> Quét sang các khối tài nguyên / quái Diep.io (shapes)
+      if (!bestTarget && shapes && shapes.length > 0) {
+        let bestShapeDistSq = Infinity;
+        for (let i = 0; i < shapes.length; i++) {
+          const s = shapes[i];
+          if (!s || !s.isAlive || (s.hp !== undefined && s.hp <= 0)) continue;
+          const dx = s.x - this.x;
+          const dy = s.y - this.y;
+          const distSq = dx * dx + dy * dy;
+
+          // Ưu tiên khối Alpha Pentagon / Pentagon lớn hoặc khối gần nhất
+          const priorityBonus = s.isAlpha ? 350 : (s.sides === 5 ? 150 : 0);
+          const effectiveDistSq = Math.max(0, distSq - priorityBonus * priorityBonus);
+
+          if (effectiveDistSq < bestShapeDistSq) {
+            bestShapeDistSq = effectiveDistSq;
+            bestTarget = s;
+          }
+        }
+      }
+
+      this.target = bestTarget;
+    }
 
     if (this.target) {
       this.targetAngle = Math.atan2(this.target.y - this.y, this.target.x - this.x);
@@ -229,7 +337,17 @@ class SentryTurret {
     while (diff > Math.PI) diff -= Math.PI * 2;
     this.turretAngle += diff * Math.min(1, (dt / 16.66) * 0.22);
 
-    // Tự động bắn khi có mục tiêu và đến lượt chu kỳ nạp đạn (bắn đạn đôi liên tục)
+    // Xả đạn tức thì theo bão hoa (Instant Rose Barrage Queue)
+    if (this.instantBarrageQueue > 0 && this.target && this.deployProgress >= 0.75) {
+      this.instantBarrageTimer = (this.instantBarrageTimer || 0) + dt;
+      if (this.instantBarrageTimer >= 50) {
+        this.instantBarrageTimer = 0;
+        this.instantBarrageQueue--;
+        this.fire(gameBullets);
+      }
+    }
+
+    // Tự động bắn khi có mục tiêu (tướng địch hoặc khối tài nguyên) và đến lượt chu kỳ nạp đạn
     this.fireTimer += dt;
     if (this.fireTimer >= this.fireInterval && this.target && this.deployProgress >= 0.75) {
       this.fireTimer = 0;
@@ -238,76 +356,67 @@ class SentryTurret {
   }
 
   /**
-   * BẮN ĐẠN ĐÔI SONG SONG LIÊN TỤC (TWIN PARALLEL BARRAGE)
-   * Thay vì bắn 1 tia đơn, tháp pháo phóng ra 2 viên đạn song song cùng một lúc từ 2 nòng súng riêng biệt
+   * BẮN XEN KẼ 2 NÒNG TRÁI - PHẢI (ALTERNATING TWIN GATLING FIRE)
+   * Nhịp bắn dồn dập luân phiên: Trái -> Phải -> Trái -> Phải tạo cảm giác xả đạn máy uy lực
    */
   fire(gameBullets) {
     if (!gameBullets) return;
 
-    // 1. Recoil giật lùi nòng pháo cực mạnh
-    this.recoil = 11.0;
+    const isLeft = (this.fireBarrelSide === 0);
+    this.fireBarrelSide = (this.fireBarrelSide + 1) % 2; // Đảo nòng cho phát bắn kế tiếp
+
+    // Kích hoạt recoil nòng vừa bắn (5.5px tinh tế) & recoil thân giật nhẹ lùi sau (1.6px)
+    if (isLeft) {
+      this.recoilLeft = 5.5;
+    } else {
+      this.recoilRight = 5.5;
+    }
+    this.bodyRecoil = 1.6;
 
     const cosA = Math.cos(this.turretAngle);
     const sinA = Math.sin(this.turretAngle);
     const perpX = -sinA;
     const perpY = cosA;
-    const effLen = this.barrelLength - this.recoil;
-    const spread = this.barrelSpread; // Khoảng cách song song 8.5px từ tâm mỗi nòng
+    const curRecoil = isLeft ? this.recoilLeft : this.recoilRight;
+    const effLen = this.barrelLength - curRecoil;
+    const spreadSign = isLeft ? -1 : 1;
+    const spreadOffset = spreadSign * this.barrelSpread;
 
-    // Vị trí đầu nòng 1 (Nòng trên / trái)
-    const tip1X = this.x + cosA * effLen + perpX * (-spread);
-    const tip1Y = this.y + sinA * effLen + perpY * (-spread);
-
-    // Vị trí đầu nòng 2 (Nòng dưới / phải)
-    const tip2X = this.x + cosA * effLen + perpX * spread;
-    const tip2Y = this.y + sinA * effLen + perpY * spread;
+    // Vị trí đầu nòng bắn hiện tại
+    const tipX = this.x + cosA * effLen + perpX * spreadOffset;
+    const tipY = this.y + sinA * effLen + perpY * spreadOffset;
 
     // Vận tốc đạn hướng thẳng về phía mục tiêu
     const vx = cosA * this.bulletSpeed;
     const vy = sinA * this.bulletSpeed;
 
-    // 2. KHỞI TẠO 2 ĐƯỜNG ĐẠN SONG SONG CÙNG LÚC (BẮN ĐÔI)
-    // Sát thương mỗi viên đạn: 70% dame gốc => Tổng 2 viên là 140% dame, cực kỳ bõ công và bắt mắt
-    const dmgPerBullet = Math.max(35, Math.round(this.damage * 0.7));
+    // Sát thương mỗi viên đạn: Tích lũy theo số hoa donate (+1.5 DMG/hoa)
+    const dmgPerBullet = Math.max(35, Math.round(this.damage));
+    const bulletColor = this.color; // "#00d2ff" cho Phe Lam, "#ff2a6d" cho Phe Đỏ
 
-    const bullet1 = new Bullet(tip1X, tip1Y, vx, vy, dmgPerBullet, "#fb7185", this.owner);
-    bullet1.maxLifeTime = 8000; // Đạn bay xa xuyên suốt toàn bộ sân đấu không bị hủy sớm
-    bullet1.pierceObstacles = true; // Bắn xuyên mọi vật cản/hình khối, đến thẳng tướng địch
-    bullet1.isRoseTurretBullet = true;
-    bullet1.radius = 5.0;
+    const bullet = new Bullet(tipX, tipY, vx, vy, dmgPerBullet, bulletColor, this.owner);
+    bullet.maxLifeTime = 8000;
+    bullet.pierceObstacles = true;
+    bullet.isRoseTurretBullet = true;
+    bullet.radius = 5.2;
 
-    const bullet2 = new Bullet(tip2X, tip2Y, vx, vy, dmgPerBullet, "#fb7185", this.owner);
-    bullet2.maxLifeTime = 8000;
-    bullet2.pierceObstacles = true;
-    bullet2.isRoseTurretBullet = true;
-    bullet2.radius = 5.0;
+    gameBullets.push(bullet);
 
-    gameBullets.push(bullet1, bullet2);
-
-    // 3. Chớp nòng đôi (Dual muzzle flashes) & Vỏ đạn văng kép (Twin shell casings)
+    // Chớp nòng & Vỏ đạn văng riêng biệt theo nòng vừa bắn
     if (window.fxManager) {
-      // Tia chớp sáng rực ở đầu nòng 1
-      window.fxManager.spawnParticle(tip1X, tip1Y, vx * 0.22, vy * 0.22, 6, "#ffffff", 0.18, "spark");
-      window.fxManager.spawnParticle(tip1X, tip1Y, vx * 0.14, vy * 0.14, 8, this.color, 0.14, "circle");
-      window.fxManager.spawnParticle(tip1X, tip1Y, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 3.5, "#fb7185", 0.08, "petal");
+      window.fxManager.spawnParticle(tipX, tipY, vx * 0.24, vy * 0.24, 6.5, "#ffffff", 0.18, "spark");
+      window.fxManager.spawnParticle(tipX, tipY, vx * 0.15, vy * 0.15, 8.5, this.color, 0.14, "circle");
+      window.fxManager.spawnParticle(tipX, tipY, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 3.5, this.color, 0.08, "spark");
 
-      // Tia chớp sáng rực ở đầu nòng 2
-      window.fxManager.spawnParticle(tip2X, tip2Y, vx * 0.22, vy * 0.22, 6, "#ffffff", 0.18, "spark");
-      window.fxManager.spawnParticle(tip2X, tip2Y, vx * 0.14, vy * 0.14, 8, this.color, 0.14, "circle");
-      window.fxManager.spawnParticle(tip2X, tip2Y, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 3.5, "#fb7185", 0.08, "petal");
-
-      // Vỏ đạn kim loại văng kép ra từ 2 buồng nạp đạn
+      // Vỏ đạn văng ra từ bên hông nòng bắn
       const sideAngle = this.turretAngle + (Math.PI * 0.5) * (this.team === "LEFT" ? 1 : -1);
-      const eject1X = this.x + cosA * 14 + perpX * (-spread);
-      const eject1Y = this.y + sinA * 14 + perpY * (-spread);
-      const eject2X = this.x + cosA * 14 + perpX * spread;
-      const eject2Y = this.y + sinA * 14 + perpY * spread;
+      const ejectX = this.x + cosA * 14 + perpX * spreadOffset;
+      const ejectY = this.y + sinA * 14 + perpY * spreadOffset;
 
-      window.fxManager.spawnShellCasing(eject1X, eject1Y, sideAngle + (Math.random() - 0.5) * 0.35, "#fbbf24");
-      window.fxManager.spawnShellCasing(eject2X, eject2Y, sideAngle + (Math.random() - 0.5) * 0.35, "#fbbf24");
+      window.fxManager.spawnShellCasing(ejectX, ejectY, sideAngle + (Math.random() - 0.5) * 0.35, "#fbbf24");
     }
 
-    // 4. Âm thanh bắn súng máy tháp pháo đôi
+    // Âm thanh bắn súng máy tháp pháo
     if (window.soundEngine) {
       window.soundEngine.playTurretShot();
     }
@@ -319,7 +428,7 @@ class SentryTurret {
       window.fxManager.spawnExplosion(this.x, this.y, 28, this.color, [3, 6]);
       window.fxManager.spawnParticle(this.x, this.y, 0, -1.2, 16, "rgba(148, 163, 184, 0.45)", 0.03, "smoke");
       window.fxManager.spawnParticle(this.x, this.y, (Math.random() - 0.5) * 3, -2.5, 5, "#fbbf24", 0.025, "casing");
-      window.fxManager.spawnShockwave(this.x, this.y, 55, "#fb7185", 4);
+      window.fxManager.spawnShockwave(this.x, this.y, 55, this.color, 4);
     }
   }
 
@@ -327,7 +436,12 @@ class SentryTurret {
     if (!this.isAlive) return;
 
     ctx.save();
-    ctx.translate(this.x, this.y);
+    // Áp dụng độ giật nảy lùi thân trụ theo góc ngắm
+    const cosA = Math.cos(this.turretAngle);
+    const sinA = Math.sin(this.turretAngle);
+    const drawX = this.x - cosA * this.bodyRecoil;
+    const drawY = this.y - sinA * this.bodyRecoil;
+    ctx.translate(drawX, drawY);
 
     const scale = this.deployProgress;
     ctx.scale(scale, scale);
@@ -349,11 +463,24 @@ class SentryTurret {
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(Math.cos(sweepAngle) * (r * 1.7), Math.sin(sweepAngle) * (r * 1.7));
-    ctx.strokeStyle = "#fb7185";
+    ctx.strokeStyle = this.color;
     ctx.globalAlpha = 0.38;
     ctx.lineWidth = 1.6;
     ctx.stroke();
     ctx.restore();
+
+    // 1.5 Khiên chắn bảo vệ tháp pháo khi có Shield
+    if (this.shield > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.25, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
+      ctx.fill();
+      ctx.restore();
+    }
 
     // 2. Thân bệ tháp pháo & Chân đế thủy lực (Được cache tĩnh qua OffscreenCanvas để tối ưu hiệu năng vẽ)
     const baseCanvas = this._getOrCreateBaseCanvas();
@@ -361,18 +488,20 @@ class SentryTurret {
       ctx.drawImage(baseCanvas, -70, -70);
     }
 
-    // 3. Tinh thể năng lượng hồng phát sáng nhịp nhàng (Dynamic Reactor Core Glow)
+    // 3. Tinh thể năng lượng phát sáng nhịp nhàng theo màu phe (Dynamic Reactor Core Glow)
     const coreR = 13;
     const pulseScale = 1 + Math.sin(this.pulse * 2.5) * 0.12;
     ctx.save();
     ctx.beginPath();
     ctx.arc(0, 0, coreR * 0.9 * pulseScale, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(244, 63, 94, 0.35)";
+    ctx.fillStyle = this.color;
+    ctx.globalAlpha = 0.35;
     ctx.fill();
 
     ctx.beginPath();
     ctx.arc(0, 0, coreR * 0.65 * pulseScale, 0, Math.PI * 2);
-    ctx.fillStyle = "#fb7185";
+    ctx.fillStyle = "#ffffff";
+    ctx.globalAlpha = 0.9;
     ctx.fill();
     ctx.restore();
 
@@ -381,15 +510,17 @@ class SentryTurret {
     const remainingFraction = Math.max(0, 1 - this.lifeTime / this.duration);
     ctx.beginPath();
     ctx.arc(0, 0, r * 0.88, -Math.PI / 2, -Math.PI / 2 + remainingFraction * Math.PI * 2);
-    ctx.strokeStyle = "rgba(244, 63, 94, 0.35)";
-    ctx.lineWidth = 5.5;
+    ctx.strokeStyle = this.color;
+    ctx.globalAlpha = 0.25;
+    ctx.lineWidth = 5.0;
     ctx.lineCap = "round";
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(0, 0, r * 0.88, -Math.PI / 2, -Math.PI / 2 + remainingFraction * Math.PI * 2);
-    ctx.strokeStyle = "#fb7185"; // Sắc hồng Rose
-    ctx.lineWidth = 3.0;
+    ctx.strokeStyle = this.color;
+    ctx.globalAlpha = 0.9;
+    ctx.lineWidth = 2.8;
     ctx.lineCap = "round";
     ctx.stroke();
     ctx.restore();
@@ -400,7 +531,7 @@ class SentryTurret {
       ctx.rotate(this.turretAngle);
       const sightDist = 180;
       ctx.setLineDash([6, 6]);
-      ctx.strokeStyle = "#fb7185";
+      ctx.strokeStyle = this.color;
       ctx.globalAlpha = 0.3 + Math.sin(this.pulse * 3) * 0.12;
       ctx.lineWidth = 1.2;
 
@@ -422,7 +553,8 @@ class SentryTurret {
     ctx.save();
     ctx.rotate(this.turretAngle);
 
-    const recoilOffset = -this.recoil;
+    const recoilL = -this.recoilLeft;
+    const recoilR = -this.recoilRight;
     const bLen = this.barrelLength; // 44px
     const spread = this.barrelSpread; // 8.5px
 
@@ -430,34 +562,34 @@ class SentryTurret {
     ctx.fillStyle = "#1e293b";
     ctx.strokeStyle = "#0f172a";
     ctx.lineWidth = 2.0;
-    ctx.fillRect(4 + recoilOffset, -14, 18, 28);
-    ctx.strokeRect(4 + recoilOffset, -14, 18, 28);
+    ctx.fillRect(4, -14, 18, 28);
+    ctx.strokeRect(4, -14, 18, 28);
 
     // Khe nhả vỏ đạn đôi (Twin Shell Ejection Ports)
     ctx.fillStyle = "#0f172a";
-    ctx.fillRect(8 + recoilOffset, -15, 8, 3);
-    ctx.fillRect(8 + recoilOffset, 12, 8, 3);
+    ctx.fillRect(8, -15, 8, 3);
+    ctx.fillRect(8, 12, 8, 3);
 
-    // NÒNG TRÊN (Upper Heavy Barrel)
+    // NÒNG TRÊN / TRÁI (Upper Heavy Barrel - Recoil Left)
     ctx.fillStyle = "#334155";
     ctx.strokeStyle = "#0f172a";
     ctx.lineWidth = 1.6;
-    ctx.fillRect(14 + recoilOffset, -spread - 2.8, bLen - 14, 5.6);
-    ctx.strokeRect(14 + recoilOffset, -spread - 2.8, bLen - 14, 5.6);
+    ctx.fillRect(14 + recoilL, -spread - 2.8, bLen - 14, 5.6);
+    ctx.strokeRect(14 + recoilL, -spread - 2.8, bLen - 14, 5.6);
 
-    // NÒNG DƯỚI (Lower Heavy Barrel)
-    ctx.fillRect(14 + recoilOffset, spread - 2.8, bLen - 14, 5.6);
-    ctx.strokeRect(14 + recoilOffset, spread - 2.8, bLen - 14, 5.6);
+    // NÒNG DƯỚI / PHẢI (Lower Heavy Barrel - Recoil Right)
+    ctx.fillRect(14 + recoilR, spread - 2.8, bLen - 14, 5.6);
+    ctx.strokeRect(14 + recoilR, spread - 2.8, bLen - 14, 5.6);
 
     // Đầu chụp giảm giật / Ống hãm đầu nòng đôi (Dual Slotted Muzzle Brakes)
     ctx.fillStyle = this.color;
-    ctx.fillRect(bLen - 5 + recoilOffset, -spread - 4.2, 5.5, 8.4);
-    ctx.fillRect(bLen - 5 + recoilOffset, spread - 4.2, 5.5, 8.4);
+    ctx.fillRect(bLen - 5 + recoilL, -spread - 4.2, 5.5, 8.4);
+    ctx.fillRect(bLen - 5 + recoilR, spread - 4.2, 5.5, 8.4);
 
     // Khe thoát khí phản lực đầu nòng
     ctx.fillStyle = "#0f172a";
-    ctx.fillRect(bLen - 3 + recoilOffset, -spread - 3, 2, 6);
-    ctx.fillRect(bLen - 3 + recoilOffset, spread - 3, 2, 6);
+    ctx.fillRect(bLen - 3 + recoilL, -spread - 3, 2, 6);
+    ctx.fillRect(bLen - 3 + recoilR, spread - 3, 2, 6);
 
     // Mâm xoay trung tâm hình vòm (Armored Turret Dome)
     ctx.beginPath();
@@ -481,42 +613,86 @@ class SentryTurret {
     // Đèn ngắm bắn hồng ngoại nhấp nháy đỏ/hồng (Tactical Diode)
     ctx.beginPath();
     ctx.arc(6, 4, 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#f43f5e";
+    ctx.fillStyle = this.color;
     ctx.fill();
 
     ctx.restore();
 
-    // 10. Bảng thông tin đếm ngược HUD hiện đại (Material 3 Modern Pill Badge)
+    // 9.5. SỐ ĐẾM NGƯỢC THỜI GIAN TO RÕ NGAY CHÍNH GIỮA THÁP PHÁO (Huge Bold Countdown Number in Center)
+    const remainingSec = Math.max(0, Math.ceil((this.duration - this.lifeTime) / 1000));
     ctx.save();
-    const remainingSec = Math.max(0, (this.duration - this.lifeTime) / 1000).toFixed(1);
+    // Đĩa đệm nền đen tròn ở tâm giúp số nổi bật cực nét trên mọi hiệu ứng/background
+    ctx.beginPath();
+    ctx.arc(0, 0, 13, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = this.color;
+    ctx.stroke();
 
-    const badgeW = 78;
-    const badgeH = 18;
-    const badgeX = -badgeW / 2;
-    const badgeY = -this.baseRadius - 26;
+    ctx.font = "900 15px 'Inter', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const secStr = `${remainingSec}`;
+    if (ctx.strokeText) {
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 3.5;
+      ctx.lineJoin = "round";
+      ctx.strokeText(secStr, 0, 0.5);
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(secStr, 0, 0.5);
+    ctx.restore();
 
-    // Nền mờ kính tối giản
-    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-    if (ctx.roundRect) ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 5);
-    else ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
+    // 10. THANH MÁU & THÔNG TIN TRỤ RÕ RÀNG, SẮC NÉT (High-Contrast Sentry Health Bar & Owner Name)
+    ctx.save();
+    const hpBarW = 76;
+    const hpBarH = 8;
+    const hpBarX = -hpBarW / 2;
+    const hpBarY = -this.baseRadius - 16;
+    const currentHp = Math.max(0, Math.round(this.hp));
+    const maxHp = Math.max(1, Math.round(this.maxHp || 3500));
+    const hpPct = Math.max(0, Math.min(1, currentHp / maxHp));
 
-    ctx.strokeStyle = "#fb7185";
+    // Nền thanh máu viền đen tương phản cực cao (Diep.io / Material 3 High Contrast Dark Plate)
+    ctx.fillStyle = "#0f172a";
+    if (ctx.roundRect) ctx.roundRect(hpBarX - 1.5, hpBarY - 1.5, hpBarW + 3, hpBarH + 3, 3.5);
+    else ctx.fillRect(hpBarX - 1.5, hpBarY - 1.5, hpBarW + 3, hpBarH + 3);
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
     ctx.lineWidth = 1.2;
-    if (ctx.roundRect) ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 5);
-    else ctx.strokeRect(badgeX, badgeY, badgeW, badgeH);
+    if (ctx.roundRect) ctx.roundRect(hpBarX - 1.5, hpBarY - 1.5, hpBarW + 3, hpBarH + 3, 3.5);
+    else ctx.strokeRect(hpBarX - 1.5, hpBarY - 1.5, hpBarW + 3, hpBarH + 3);
+
+    // Vạch máu xanh / vàng / đỏ theo % (Đậm nét và nổi bật)
+    if (hpPct > 0) {
+      ctx.fillStyle = hpPct > 0.5 ? "#10b981" : (hpPct > 0.25 ? "#f59e0b" : "#ef4444");
+      if (ctx.roundRect) ctx.roundRect(hpBarX, hpBarY, hpBarW * hpPct, hpBarH, 2.5);
+      else ctx.fillRect(hpBarX, hpBarY, hpBarW * hpPct, hpBarH);
+    }
+
+    // Vạch khiên chắn Shield màu xanh ngọc (nếu có)
+    if (this.shield > 0) {
+      const shieldPct = Math.min(1, this.shield / 1000);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.9)";
+      if (ctx.roundRect) ctx.roundRect(hpBarX, hpBarY, hpBarW * shieldPct, hpBarH * 0.6, 2);
+      else ctx.fillRect(hpBarX, hpBarY, hpBarW * shieldPct, hpBarH * 0.6);
+    }
+
+    // Tên người sở hữu & số lượng hoa gọn gàng phía trên thanh máu
+    const ownerName = (this.owner && this.owner.name) ? this.owner.name : (this.team === "LEFT" ? "Blue Sentry" : "Red Sentry");
+    const labelText = this.rosesDonated > 1 ? `${ownerName} (x${this.rosesDonated})` : ownerName;
 
     ctx.font = "bold 10px 'Inter', sans-serif";
     ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(`🌹 ${remainingSec}s`, 0, badgeY + badgeH / 2);
-
-    // Tên người tặng triển khai tháp pháo
-    if (this.owner && this.owner.name) {
-      ctx.font = "bold 9px 'Inter', sans-serif";
-      ctx.fillStyle = this.color;
-      ctx.fillText(this.owner.name, 0, badgeY - 8);
+    ctx.textBaseline = "bottom";
+    ctx.fillStyle = this.color;
+    if (ctx.strokeText) {
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.4;
+      ctx.strokeText(labelText, 0, hpBarY - 4);
     }
+    ctx.fillText(labelText, 0, hpBarY - 4);
 
     ctx.restore();
 

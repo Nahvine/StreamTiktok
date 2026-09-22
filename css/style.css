@@ -2004,7 +2004,117 @@ body.clean-stream-mode .modal-backdrop {
   font-size: 13.5px;
   font-weight: 500;
   color: var(--text-secondary);
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+}
+
+/* King of the Winning Team Spotlight Card */
+.victory-king-card {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(245, 158, 11, 0.06));
+  border: 1.5px solid rgba(251, 191, 36, 0.45);
+  border-radius: 18px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.18), inset 0 0 15px rgba(251, 191, 36, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vic-king-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.vic-king-crown-icon {
+  font-size: 16px;
+  filter: drop-shadow(0 2px 4px rgba(245, 158, 11, 0.5));
+}
+
+.vic-king-badge-tag {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  color: #b45309;
+  text-transform: uppercase;
+}
+
+.vic-king-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.vic-king-avatar-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid #fbbf24;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+  background: #0f172a;
+}
+
+.vic-king-avatar-wrap canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+}
+
+.vic-king-mini-crown {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 16px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  animation: miniCrownFloat 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes miniCrownFloat {
+  from { transform: translateX(-50%) translateY(0); }
+  to { transform: translateX(-50%) translateY(-3px); }
+}
+
+.vic-king-info {
+  flex: 1;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vic-king-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vic-king-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.vic-king-level-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 10.5px;
+}
+
+.vic-king-stats {
+  color: var(--text-secondary);
+  font-weight: 600;
 }
 
 .victory-stats-grid {

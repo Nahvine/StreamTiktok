@@ -101,6 +101,11 @@ class CloneMinion {
 
     // Đốm sáng linh hồn tan biến thanh thoát khi gục ngã (Ascending Soul Motes)
     this.soulMotes = [];
+
+    // Tối ưu hóa: Throttle lực tách đàn Flocking (80ms)
+    this._flockTimer = Math.random() * 80;
+    this._flockSepX = 0;
+    this._flockSepY = 0;
   }
 
   takeDamage(amount, attacker = null) {
@@ -147,7 +152,7 @@ class CloneMinion {
     }
   }
 
-  update(dt, enemies, shapes, gameWidth, gameHeight, bulletsArray) {
+  update(dt, enemies, shapes, gameWidth, gameHeight, bulletsArray, now = Date.now()) {
     if (!this.isAlive) return;
 
     // Nếu chủ triệu hồi tử trận, lính chết theo ngay lập tức với hiệu ứng biến mất
@@ -230,34 +235,15 @@ class CloneMinion {
     if (this.ramCooldown > 0) this.ramCooldown -= dt;
     if (this.flagWave !== undefined) this.flagWave += dt * 0.009;
 
-    // Quét mục tiêu gần nhất
-    let nearestTarget = null;
+    // Nhận mục tiêu từ Army (chia sẻ mục tiêu chung, tính toán 1 lần mỗi 150ms cho cả quân đoàn)
+    let nearestTarget = (this.army && this.army._sharedBestTarget && this.army._sharedBestTarget.isAlive)
+      ? this.army._sharedBestTarget
+      : null;
     let nearestDistSq = 650 * 650;
-    if (enemies && enemies.length > 0) {
-      for (let i = 0; i < enemies.length; i++) {
-        const e = enemies[i];
-        if (!e.isAlive) continue;
-        const dx = e.x - this.x;
-        const dy = e.y - this.y;
-        const distSq = dx * dx + dy * dy;
-        if (distSq < nearestDistSq) {
-          nearestDistSq = distSq;
-          nearestTarget = e;
-        }
-      }
-    }
-    if (!nearestTarget && shapes && shapes.length > 0) {
-      for (let i = 0; i < shapes.length; i++) {
-        const s = shapes[i];
-        if (!s.isAlive) continue;
-        const dx = s.x - this.x;
-        const dy = s.y - this.y;
-        const distSq = dx * dx + dy * dy;
-        if (distSq < nearestDistSq) {
-          nearestDistSq = distSq;
-          nearestTarget = s;
-        }
-      }
+    if (nearestTarget) {
+      const dx = nearestTarget.x - this.x;
+      const dy = nearestTarget.y - this.y;
+      nearestDistSq = dx * dx + dy * dy;
     }
     const nearestDist = nearestTarget ? Math.sqrt(nearestDistSq) : 9999;
 
@@ -273,13 +259,12 @@ class CloneMinion {
     if (!isPastMid && !inCombatRange) {
       // Giai đoạn đầu: Lao nhanh sang nửa sân địch theo làn
       targetVx = forwardDir * this.speed * 1.1;
-      const wave = Math.sin(this.runWavePhase + Date.now() * 0.0035) * 8;
+      const wave = Math.sin(this.runWavePhase + now * 0.0035) * 8;
       const desiredY = this.targetY + this.laneOffset + wave;
       const dy = desiredY - this.y;
       targetVy = Math.max(-this.speed * 0.75, Math.min(this.speed * 0.75, dy * 0.04));
     } else {
       // Giai đoạn giao chiến: Bay cơ động tuần hoàn (Lissajous / Rose Orbit) quanh địch
-      const now = Date.now();
 
       // Tâm quay: Nếu có địch sống thì quay quanh mục tiêu gần nhất, nếu không thì tuần tra nửa sân địch
       let centerX = this.team === "LEFT" ? gameWidth * 0.78 : gameWidth * 0.22;
@@ -325,24 +310,32 @@ class CloneMinion {
         targetVy = (toDy / toDist) * Math.min(moveSpeed, toDist * 0.08);
       }
 
-      // Lực tách đàn (Flocking Separation) với các minion đồng đội cùng quân đoàn
-      if (this.army && this.army.minions) {
-        for (let j = 0; j < this.army.minions.length; j++) {
-          if (j === this.index) continue;
-          const other = this.army.minions[j];
-          if (!other || !other.isAlive || !other.isSpawned) continue;
-          const sx = this.x - other.x;
-          const sy = this.y - other.y;
-          const sDistSq = sx * sx + sy * sy;
-          const minDist = (this.radius + other.radius + 8);
-          if (sDistSq < minDist * minDist && sDistSq > 0.01) {
-            const sDist = Math.sqrt(sDistSq);
-            const repulse = (minDist - sDist) / minDist * 1.6;
-            targetVx += (sx / sDist) * repulse;
-            targetVy += (sy / sDist) * repulse;
+      // Lực tách đàn (Flocking Separation) với các minion đồng đội cùng quân đoàn (throttled 80ms)
+      this._flockTimer = (this._flockTimer || 0) + dt;
+      if (this._flockTimer >= 80) {
+        this._flockTimer = 0;
+        this._flockSepX = 0;
+        this._flockSepY = 0;
+        if (this.army && this.army.minions) {
+          for (let j = 0; j < this.army.minions.length; j++) {
+            if (j === this.index) continue;
+            const other = this.army.minions[j];
+            if (!other || !other.isAlive || !other.isSpawned) continue;
+            const sx = this.x - other.x;
+            const sy = this.y - other.y;
+            const sDistSq = sx * sx + sy * sy;
+            const minDist = (this.radius + other.radius + 8);
+            if (sDistSq < minDist * minDist && sDistSq > 0.01) {
+              const sDist = Math.sqrt(sDistSq);
+              const repulse = (minDist - sDist) / minDist * 1.6;
+              this._flockSepX += (sx / sDist) * repulse;
+              this._flockSepY += (sy / sDist) * repulse;
+            }
           }
         }
       }
+      targetVx += this._flockSepX || 0;
+      targetVy += this._flockSepY || 0;
     }
 
     // Quán tính lướt êm
@@ -359,7 +352,7 @@ class CloneMinion {
     if (this.y > gameHeight - 55) { this.y = gameHeight - 55; this.vy = -Math.abs(this.vy) * 0.5; }
 
     // Hạt phản lực plasma tím neon phía sau khi lao đi
-    if (Math.random() < 0.35 && window.fxManager) {
+    if (Math.random() < 0.18 && window.fxManager) {
       const trailX = this.x - Math.cos(this.angle) * (this.radius + 3);
       const trailY = this.y - Math.sin(this.angle) * (this.radius + 3);
       window.fxManager.spawnParticle(trailX, trailY, -this.vx * 0.16 + (Math.random() - 0.5) * 0.5, -this.vy * 0.16 + (Math.random() - 0.5) * 0.5, 2.2, "#c084fc", 0.08, "spark");
@@ -682,6 +675,72 @@ class CloneArmy {
       window.fxManager.spawnShockwave(startX, startY, 95, this.accentColor, 7);
       window.fxManager.spawnShockwave(startX, startY, 55, "#ffffff", 10);
     }
+
+    // Cache mục tiêu chiến đấu chung cho toàn quân đoàn (150ms)
+    this._sharedBestTarget = null;
+    this._sharedTargetTimer = 150;
+  }
+
+  // Quét mục tiêu tối ưu cho cả quân đoàn
+  _findBestTarget(enemies, shapes) {
+    let nearestTarget = null;
+    let nearestDistSq = Infinity; // Quét toàn bản đồ không giới hạn cự ly
+    let refX = this.startX;
+    let refY = this.startY;
+    if (this.minions && this.minions[0] && this.minions[0].isAlive) {
+      refX = this.minions[0].x;
+      refY = this.minions[0].y;
+    }
+
+    // 1. TUYỆT ĐỐI ƯU TIÊN TƯỚNG ĐỊCH
+    if (enemies && enemies.length > 0) {
+      for (let i = 0; i < enemies.length; i++) {
+        const e = enemies[i];
+        if (!e || !e.isAlive || (e.hp !== undefined && e.hp <= 0)) continue;
+        const dx = e.x - refX;
+        const dy = e.y - refY;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < nearestDistSq) {
+          nearestDistSq = distSq;
+          nearestTarget = e;
+        }
+      }
+    }
+
+    if (nearestTarget) return nearestTarget;
+
+    // 2. CHỈ KHI HẾT SẠCH ĐỊCH MỚI QUÉT SANG KHỐI TÀI NGUYÊN SHAPES
+    if (shapes && shapes.length > 0) {
+      let nearestShapeDistSq = Infinity;
+      for (let i = 0; i < shapes.length; i++) {
+        const s = shapes[i];
+        if (!s || !s.isAlive || (s.hp !== undefined && s.hp <= 0)) continue;
+        const dx = s.x - refX;
+        const dy = s.y - refY;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < nearestShapeDistSq) {
+          nearestShapeDistSq = distSq;
+          nearestTarget = s;
+        }
+      }
+    }
+    return nearestTarget;
+  }
+
+  // Thu hồi / tan biến cưỡng bức khi bị quá tải số lượng hoặc kết thúc trận
+  forceExpire() {
+    this.isAlive = false;
+    this.portalAlpha = 0;
+    if (this.minions) {
+      for (let i = 0; i < this.minions.length; i++) {
+        const m = this.minions[i];
+        if (m && m.isAlive) {
+          m.hp = 0;
+          m.isAlive = false;
+          m.onDestroyed();
+        }
+      }
+    }
   }
 
   update(dt, enemies, shapes, gameWidth, gameHeight, bulletsArray) {
@@ -706,6 +765,14 @@ class CloneArmy {
       window.fxManager.spawnParticle(rx, ry, (Math.random() - 0.5) * 0.8, -Math.random() * 2.5 - 1.0, 2.2, "#c084fc", 0.05, "spark");
     }
 
+    // Cập nhật mục tiêu chung (150ms throttle)
+    this._sharedTargetTimer = (this._sharedTargetTimer || 0) + dt;
+    const isTargetValid = this._sharedBestTarget && this._sharedBestTarget.isAlive;
+    if (!isTargetValid || this._sharedTargetTimer >= 150) {
+      this._sharedTargetTimer = 0;
+      this._sharedBestTarget = this._findBestTarget(enemies, shapes);
+    }
+
     // Nếu chủ nhân tử trận hoặc hết thời gian 1 phút, toàn bộ quân đoàn tan biến
     const ownerDead = this.owner && !this.owner.isAlive;
     const timeExpired = this.lifeTime >= this.duration;
@@ -722,9 +789,10 @@ class CloneArmy {
 
     // CloneArmy tiếp tục duy trì trận hình cho đến khi toàn bộ lính bị tiêu diệt và đốm sáng tan hết
     let anyAlive = false;
+    const now = Date.now();
     for (let i = 0; i < this.minions.length; i++) {
       const m = this.minions[i];
-      m.update(dt, enemies, shapes, gameWidth, gameHeight, bulletsArray);
+      m.update(dt, enemies, shapes, gameWidth, gameHeight, bulletsArray, now);
       if (m.isAlive || (m.soulMotes && m.soulMotes.length > 0)) {
         anyAlive = true;
       }

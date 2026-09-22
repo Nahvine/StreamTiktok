@@ -646,8 +646,10 @@ class GroundSlam {
         for (let cIdx = 0; cIdx < sw.creatures.length; cIdx++) {
           const c = sw.creatures[cIdx];
           if (!c || !c.isAlive) continue;
-          const dist = Math.hypot(c.x - cx, c.y - cy);
-          if (dist <= epicR + (c.radius || 10) + 20) {
+          const dx = c.x - cx;
+          const dy = c.y - cy;
+          const maxR = epicR + (c.radius || 10) + 20;
+          if (dx * dx + dy * dy <= maxR * maxR) {
             c.takeDamage(9999, this.caster); // One-shot diệt dơi dọn sạch chiến trường
           }
         }
@@ -659,11 +661,15 @@ class GroundSlam {
       for (let cIdx = 0; cIdx < enemyClones.length; cIdx++) {
         const c = enemyClones[cIdx];
         if (!c || !c.isAlive) continue;
-        const dist = Math.hypot(c.x - cx, c.y - cy) || 1;
-        if (dist <= epicR + (c.radius || 15) + 15) {
+        const dx = c.x - cx;
+        const dy = c.y - cy;
+        const distSq = dx * dx + dy * dy;
+        const maxR = epicR + (c.radius || 15) + 15;
+        if (distSq <= maxR * maxR) {
+          const dist = Math.sqrt(distSq) || 1;
           c.takeDamage(this.epicenterBaseDamage, this.caster);
-          const nx = (c.x - cx) / dist;
-          const ny = (c.y - cy) / dist;
+          const nx = dx / dist;
+          const ny = dy / dist;
           c.vx += nx * this.knockbackForce * 1.3;
           c.vy += ny * this.knockbackForce * 1.3;
           c.x += nx * 24;
@@ -677,11 +683,15 @@ class GroundSlam {
       for (let i = 0; i < shapes.length; i++) {
         const s = shapes[i];
         if (!s || !s.isAlive) continue;
-        const dist = Math.hypot(s.x - cx, s.y - cy) || 1;
-        if (dist <= epicR + (s.radius || 15)) {
+        const dx = s.x - cx;
+        const dy = s.y - cy;
+        const distSq = dx * dx + dy * dy;
+        const maxR = epicR + (s.radius || 15);
+        if (distSq <= maxR * maxR) {
+          const dist = Math.sqrt(distSq) || 1;
           s.takeDamage(this.epicenterBaseDamage, this.caster);
-          const nx = (s.x - cx) / dist;
-          const ny = (s.y - cy) / dist;
+          const nx = dx / dist;
+          const ny = dy / dist;
           s.vx = (s.vx || 0) + nx * 16;
           s.vy = (s.vy || 0) + ny * 16;
         }

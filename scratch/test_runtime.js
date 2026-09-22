@@ -89,10 +89,20 @@ function loadScript(path) {
 }
 
 loadScript('./keybinds.config.js');
+loadScript('./js/audio/combat-audio.js');
+loadScript('./js/audio/skill-audio.js');
+loadScript('./js/audio/gift-audio.js');
 loadScript('./js/audio.js');
 loadScript('./js/avatars.js');
 loadScript('./js/particles.js');
 loadScript('./js/core/bullet.js');
+loadScript('./js/unit/unit-targeting.js');
+loadScript('./js/unit/unit-progression.js');
+loadScript('./js/unit/unit-combat.js');
+loadScript('./js/unit/unit-weapons.js');
+loadScript('./js/unit/unit-statuses.js');
+loadScript('./js/unit/unit-movement.js');
+loadScript('./js/unit/unit-renderer.js');
 loadScript('./js/core/unit.js');
 loadScript('./js/core/polygon.js');
 loadScript('./js/gifts/rocket.js');

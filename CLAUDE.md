@@ -1,7 +1,7 @@
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **TikTokStream** (210 symbols, 518 relationships, 17 execution flows).
+This project is indexed by GitNexus as **StreamTiktok** (2233 symbols, 5125 relationships, 108 execution flows).
 
 > Index stale? Run `node .gitnexus/run.cjs analyze --index-only` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? Bootstrap with `npx`, `bunx`, or `pnpm dlx` — e.g. `bunx gitnexus@latest analyze` (npm 11 npx crash; #1939).
 
@@ -25,10 +25,10 @@ This project is indexed by GitNexus as **TikTokStream** (210 symbols, 518 relati
 
 | Resource | Use for |
 | --- | --- |
-| `gitnexus://repo/TikTokStream/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/TikTokStream/clusters` | All functional areas |
-| `gitnexus://repo/TikTokStream/processes` | All execution flows |
-| `gitnexus://repo/TikTokStream/process/{name}` | Step-by-step execution trace |
+| `gitnexus://repo/StreamTiktok/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/StreamTiktok/clusters` | All functional areas |
+| `gitnexus://repo/StreamTiktok/processes` | All execution flows |
+| `gitnexus://repo/StreamTiktok/process/{name}` | Step-by-step execution trace |
 
 ## CLI
 

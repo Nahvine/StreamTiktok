@@ -319,6 +319,27 @@
       <h2 class="victory-title" id="victoryTitle">BLUE TEAM VICTORIOUS!</h2>
       <p class="victory-subtitle" id="victorySubtitle">Azure Vanguard dominated the battlefield and claimed victory!</p>
       
+      <!-- Crowned King of the Winning Team (Vinh quang vị Vua của phe chiến thắng) -->
+      <div class="victory-king-card" id="victoryKingCard">
+        <div class="vic-king-header">
+          <span class="vic-king-crown-icon">👑</span>
+          <span class="vic-king-badge-tag" id="vicKingBadgeTag">TEAM KING MVP</span>
+        </div>
+        <div class="vic-king-body">
+          <div class="vic-king-avatar-wrap" id="vicKingAvatarWrap">
+            <canvas id="vicKingAvatarCanvas" width="56" height="56"></canvas>
+            <div class="vic-king-mini-crown">👑</div>
+          </div>
+          <div class="vic-king-info">
+            <div class="vic-king-name" id="vicKingName">PlayerName</div>
+            <div class="vic-king-meta">
+              <span class="vic-king-level-pill" id="vicKingLevel">LV.100</span>
+              <span class="vic-king-stats" id="vicKingStats">0 Kills • 0 Assists</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="victory-stats-grid">
         <div class="vic-team-panel blue">
           <div class="vic-badge-title">AZURE VANGUARD</div>
@@ -343,8 +364,11 @@
   </div>
 
   <!-- Scripts -->
-  <script src="keybinds.config.js?v=20260921_16"></script>
-  <script src="js/audio.js?v=20260921_16"></script>
+  <!-- Audio Synthesizers -->
+  <script src="js/audio/combat-audio.js?v=20260922_02"></script>
+  <script src="js/audio/skill-audio.js?v=20260922_02"></script>
+  <script src="js/audio/gift-audio.js?v=20260922_02"></script>
+  <script src="js/audio.js?v=20260922_02"></script>
   <script src="js/avatars.js?v=20260921_16"></script>
   <script src="js/particles.js?v=20260921_16"></script>
 
@@ -353,9 +377,19 @@
   <script src="js/statuses/burn-status.js?v=20260921_17"></script>
 
   <!-- Core Entities & Progression -->
+  <script src="js/core/spatial-grid.js?v=20260922_03"></script>
   <script src="js/core/progression.js?v=20260921_18"></script>
+  <script src="js/classes/gatling-gunner.js?v=20260922_01"></script>
+  <script src="js/classes/blade-skirmisher.js?v=20260922_01"></script>
   <script src="js/core/bullet.js?v=20260921_16"></script>
-  <script src="js/core/unit.js?v=20260921_17"></script>
+  <script src="js/unit/unit-targeting.js?v=20260922_02"></script>
+  <script src="js/unit/unit-progression.js?v=20260922_02"></script>
+  <script src="js/unit/unit-combat.js?v=20260922_02"></script>
+  <script src="js/unit/unit-weapons.js?v=20260922_02"></script>
+  <script src="js/unit/unit-statuses.js?v=20260922_02"></script>
+  <script src="js/unit/unit-movement.js?v=20260922_02"></script>
+  <script src="js/unit/unit-renderer.js?v=20260922_02"></script>
+  <script src="js/core/unit.js?v=20260922_02"></script>
   <script src="js/core/polygon.js?v=20260921_16"></script>
 
   <!-- Gifts -->

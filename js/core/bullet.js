@@ -20,7 +20,15 @@ class Bullet {
     this.piercedShapeIds = null;
   }
 
-  update(dt, enemies, shapes = [], enemySwarms = [], enemyClones = []) {
+  _notifyOwnerHit() {
+    if (this.owner && this.owner.isAlive) {
+      if (this.owner.tier3Branch === "gatling_gunner" && window.GatlingGunner) {
+        window.GatlingGunner.onHit(this.owner);
+      }
+    }
+  }
+
+  update(dt, enemies, shapes = [], enemySwarms = [], enemyClones = [], enemyTurrets = [], spatialGrid = null) {
     if (!this.isAlive) return;
 
     this.lifeTime += dt;
@@ -32,26 +40,78 @@ class Bullet {
     this.x += this.vx * (dt / 16.66);
     this.y += this.vy * (dt / 16.66);
 
-    if (Math.random() < 0.25) {
+    this.trailTimer = (this.trailTimer || 0) + dt;
+    if (this.trailTimer >= 65) {
+      this.trailTimer = 0;
       window.fxManager.spawnParticle(this.x, this.y, 0, 0, 2, this.color, 0.08, "circle");
     }
 
-    // Va chạm với tướng đối phương (Thuật toán Fast AABB + Squared Distance, loại bỏ Math.sqrt)
+    // Va chạm với tướng đối phương (Truy vấn Spatial Grid O(1) hoặc fallback Fast AABB O(N))
     const bx = this.x;
     const by = this.y;
     const br = this.radius;
 
-    for (let i = 0; i < enemies.length; i++) {
-      const enemy = enemies[i];
-      if (!enemy.isAlive) continue;
-      const maxR = enemy.radius + br;
-      const dx = enemy.x - bx;
-      if (dx > -maxR && dx < maxR) {
-        const dy = enemy.y - by;
-        if (dy > -maxR && dy < maxR && (dx * dx + dy * dy <= maxR * maxR)) {
-          enemy.takeDamage(this.damage, this.owner);
-          this.isAlive = false;
-          return;
+    if (spatialGrid) {
+      const hit = spatialGrid.queryCircle(bx, by, br + 45, (enemy) => {
+        if (!enemy.isAlive || (this.owner && enemy.team === this.owner.team)) return false;
+        const maxR = enemy.radius + br;
+        const dx = enemy.x - bx;
+        if (dx > -maxR && dx < maxR) {
+          const dy = enemy.y - by;
+          if (dy > -maxR && dy < maxR && (dx * dx + dy * dy <= maxR * maxR)) {
+            enemy.takeDamage(this.damage, this.owner);
+            this._notifyOwnerHit();
+            if (window.fxManager && window.fxManager.spawnBulletHit) {
+              window.fxManager.spawnBulletHit(bx, by, Math.atan2(this.vy, this.vx), this.color, this.isRoseTurretBullet, this.isPlasmaNeedle);
+            }
+            this.isAlive = false;
+            return true; // Kết thúc sớm query
+          }
+        }
+        return false;
+      });
+      if (hit) return;
+    } else if (enemies) {
+      for (let i = 0; i < enemies.length; i++) {
+        const enemy = enemies[i];
+        if (!enemy.isAlive) continue;
+        const maxR = enemy.radius + br;
+        const dx = enemy.x - bx;
+        if (dx > -maxR && dx < maxR) {
+          const dy = enemy.y - by;
+          if (dy > -maxR && dy < maxR && (dx * dx + dy * dy <= maxR * maxR)) {
+            enemy.takeDamage(this.damage, this.owner);
+            this._notifyOwnerHit();
+            if (window.fxManager && window.fxManager.spawnBulletHit) {
+              window.fxManager.spawnBulletHit(bx, by, Math.atan2(this.vy, this.vx), this.color, this.isRoseTurretBullet, this.isPlasmaNeedle);
+            }
+            this.isAlive = false;
+            return;
+          }
+        }
+      }
+    }
+
+    // Va chạm với Tháp pháo Sentry Turret đối phương (Trụ có máu và có thể bị bắn hạ)
+    if (enemyTurrets && enemyTurrets.length > 0) {
+      for (let tIdx = 0; tIdx < enemyTurrets.length; tIdx++) {
+        const t = enemyTurrets[tIdx];
+        if (!t || !t.isAlive) continue;
+        const maxR = (t.baseRadius || 36) + br;
+        const dx = t.x - bx;
+        if (dx > -maxR && dx < maxR) {
+          const dy = t.y - by;
+          if (dy > -maxR && dy < maxR && (dx * dx + dy * dy <= maxR * maxR)) {
+            t.takeDamage(this.damage, this.owner);
+            this._notifyOwnerHit();
+            if (window.fxManager && window.fxManager.spawnBulletHit) {
+              window.fxManager.spawnBulletHit(bx, by, Math.atan2(this.vy, this.vx), this.color, this.isRoseTurretBullet, this.isPlasmaNeedle);
+            }
+            if (!this.pierceObstacles) {
+              this.isAlive = false;
+              return;
+            }
+          }
         }
       }
     }
@@ -67,6 +127,9 @@ class Bullet {
           const dy = c.y - by;
           if (dy > -maxR && dy < maxR && (dx * dx + dy * dy <= maxR * maxR)) {
             c.takeDamage(this.damage, this.owner);
+            if (window.fxManager && window.fxManager.spawnBulletHit) {
+              window.fxManager.spawnBulletHit(bx, by, Math.atan2(this.vy, this.vx), this.color, this.isRoseTurretBullet, this.isPlasmaNeedle);
+            }
             if (!this.pierceObstacles) {
               this.isAlive = false;
               return;
@@ -92,6 +155,9 @@ class Bullet {
             const dy = c.y - by;
             if (dy > -maxR && dy < maxR && (dx * dx + dy * dy <= maxR * maxR)) {
               c.takeDamage(this.damage, this.owner);
+              if (window.fxManager && window.fxManager.spawnBulletHit) {
+                window.fxManager.spawnBulletHit(bx, by, Math.atan2(this.vy, this.vx), this.color, this.isRoseTurretBullet, this.isPlasmaNeedle);
+              }
               if (!this.pierceObstacles) {
                 this.isAlive = false;
                 return;
@@ -196,12 +262,13 @@ class Bullet {
       const tailX = this.x - nx * tailLen;
       const tailY = this.y - ny * tailLen;
 
-      // Vệt sáng tracer đạn đôi năng lượng cao (Dual-stroke neon: Zero-allocation)
+      // Vệt sáng tracer đạn đôi năng lượng cao theo đúng màu chiến đội (Lam / Đỏ)
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(tailX, tailY);
       ctx.lineTo(this.x, this.y);
-      ctx.strokeStyle = "rgba(251, 113, 133, 0.75)";
+      ctx.strokeStyle = this.color;
+      ctx.globalAlpha = 0.75;
       ctx.lineWidth = this.radius * 1.6;
       ctx.stroke();
 
@@ -209,23 +276,26 @@ class Bullet {
       ctx.moveTo(tailX + nx * 3, tailY + ny * 3);
       ctx.lineTo(this.x, this.y);
       ctx.strokeStyle = "#ffffff";
+      ctx.globalAlpha = 0.95;
       ctx.lineWidth = this.radius * 0.7;
       ctx.stroke();
 
-      // Đầu đạn sáng rực lõi trắng viền hồng rực
+      // Đầu đạn sáng rực lõi trắng viền neon theo màu phe
+      ctx.globalAlpha = 0.32;
       ctx.beginPath();
       ctx.arc(this.x, this.y, this.radius * 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(244, 63, 94, 0.28)";
+      ctx.fillStyle = this.color;
       ctx.fill();
 
+      ctx.globalAlpha = 1.0;
       ctx.beginPath();
       ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
       ctx.fillStyle = "#ffffff";
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(this.x, this.y, this.radius * 1.4, 0, Math.PI * 2);
-      ctx.strokeStyle = "#fb7185";
+      ctx.arc(this.x, this.y, this.radius * 1.3, 0, Math.PI * 2);
+      ctx.strokeStyle = this.color;
       ctx.lineWidth = 1.6;
       ctx.stroke();
       ctx.restore();

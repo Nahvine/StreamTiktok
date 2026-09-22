@@ -102,6 +102,7 @@ class FlameBreath {
     this.puddles = [];
     this.lastPuddleSpawnTime = 0;
     this.puddleSpawnInterval = 170;
+    this._puddleIdCounter = 0;
 
     // Hệ thống hạt chuyên biệt theo thiết kế mới
     this.gasPuffs = [];        // Tia khí mờ xả đầu nòng (preheat)
@@ -183,7 +184,7 @@ class FlameBreath {
   checkFierySurge(enemies) {
     if (this.surgeExecuted || !this.caster || !enemies || enemies.length === 0) return;
 
-    let nearestDist = Infinity;
+    let nearestDistSq = Infinity;
     let nearestEnemy = null;
     const forwardSign = this.team === "LEFT" ? 1 : -1;
 
@@ -192,15 +193,18 @@ class FlameBreath {
       if (!e.isAlive) continue;
       const dx = (e.x - this.x) * forwardSign;
       if (dx > 0) {
-        const d = Math.hypot(e.x - this.x, e.y - this.y);
-        if (d < nearestDist) {
-          nearestDist = d;
+        const edx = e.x - this.x;
+        const edy = e.y - this.y;
+        const dSq = edx * edx + edy * edy;
+        if (dSq < nearestDistSq) {
+          nearestDistSq = dSq;
           nearestEnemy = e;
         }
       }
     }
 
-    if (nearestEnemy && nearestDist > 380) {
+    if (nearestEnemy && nearestDistSq > 380 * 380) {
+      const nearestDist = Math.sqrt(nearestDistSq);
       const advanceDist = Math.min(260, nearestDist - 340);
       this.surgeStartX = this.caster.x;
       this.surgeTargetX = Math.max(120, Math.min(this.gameWidth - 120, this.caster.x + forwardSign * advanceDist));
@@ -215,9 +219,10 @@ class FlameBreath {
   aimAtTarget(enemies) {
     if (!enemies || enemies.length === 0) return;
 
-    let bestDist = Infinity;
+    let bestDistSq = Infinity;
     let target = null;
     const forwardSign = this.team === "LEFT" ? 1 : -1;
+    const maxRangeSq = (this.coneRange * 1.3) * (this.coneRange * 1.3);
 
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
@@ -225,9 +230,9 @@ class FlameBreath {
       const dx = e.x - this.x;
       const dy = e.y - this.y;
       if (dx * forwardSign > -50) {
-        const d = Math.hypot(dx, dy);
-        if (d < bestDist && d <= this.coneRange * 1.3) {
-          bestDist = d;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < bestDistSq && dSq <= maxRangeSq) {
+          bestDistSq = dSq;
           target = e;
         }
       }
@@ -339,7 +344,7 @@ class FlameBreath {
         this.checkPuddleDamage(pud, enemies, enemyClones, enemySwarms);
 
         // Khói đen rỉ nhẹ lên từ vũng cháy
-        if (Math.random() < 0.18) {
+        if (Math.random() < 0.18 && this.smokeParticles.length < FlameBreath.MAX_SMOKE_PARTICLES) {
           this.smokeParticles.push({
             x: pud.x + (Math.random() - 0.5) * pud.radius * 0.8,
             y: pud.y + (Math.random() - 0.5) * pud.radius * 0.6,
@@ -364,10 +369,27 @@ class FlameBreath {
         this.magmaGlobs.length === 0 && this.emberParticles.length === 0 &&
         this.smokeParticles.length === 0) {
       this.isAlive = false;
+      this.cleanup();
       if (this.caster) {
         this.caster.isSkillLocked = false;
       }
     }
+  }
+
+  cleanup() {
+    this.flameHitMap.clear();
+    this.puddleHitMap.clear();
+    this.victimPuddleMap.clear();
+    this.victimCharMap.clear();
+    this.puddles.length = 0;
+    this.gasPuffs.length = 0;
+    this.pilotSparks.length = 0;
+    this.plasmaCores.length = 0;
+    this.flameTongues.length = 0;
+    this.magmaGlobs.length = 0;
+    this.emberParticles.length = 0;
+    this.smokeParticles.length = 0;
+    this.heatHazeWaves.length = 0;
   }
 
   // Khởi động: Tia khí mờ + đốm lửa mồi bùng "phù" + khói xám mỏng
@@ -380,6 +402,7 @@ class FlameBreath {
     if (this.lifeTime < 220) {
       const puffCount = Math.ceil(2 * (dt / 16.66));
       for (let i = 0; i < puffCount; i++) {
+        if (this.gasPuffs.length >= FlameBreath.MAX_GAS_PUFFS) break;
         const spread = (Math.random() - 0.5) * 0.35;
         const spd = Math.random() * 7 + 8;
         this.gasPuffs.push({
@@ -400,6 +423,7 @@ class FlameBreath {
     if (this.lifeTime >= 180 && this.lifeTime < 350) {
       const sparkCount = Math.ceil(3 * (dt / 16.66));
       for (let i = 0; i < sparkCount; i++) {
+        if (this.pilotSparks.length >= FlameBreath.MAX_PILOT_SPARKS) break;
         const ang = this.angle + (Math.random() - 0.5) * 0.9;
         const spd = Math.random() * 4 + 2;
         this.pilotSparks.push({
@@ -415,7 +439,7 @@ class FlameBreath {
       }
 
       // Khói xám mỏng cuộn lên
-      if (Math.random() < 0.45) {
+      if (Math.random() < 0.45 && this.smokeParticles.length < FlameBreath.MAX_SMOKE_PARTICLES) {
         this.smokeParticles.push({
           x: muzzleX,
           y: muzzleY,
@@ -447,6 +471,7 @@ class FlameBreath {
     // 1. LỚP 1: Lõi gần nòng (Trắng-Vàng chói và đặc nhất, áp lực cao)
     const coreCount = Math.ceil(3 * dtRatio);
     for (let i = 0; i < coreCount; i++) {
+      if (this.plasmaCores.length >= FlameBreath.MAX_PLASMA_CORES) break;
       const spread = (Math.random() - 0.5) * (halfAngle * 0.35);
       const spd = Math.random() * 12 + 18;
       this.plasmaCores.push({
@@ -464,6 +489,7 @@ class FlameBreath {
     // 2. LỚP 2 & 3: Lưỡi lửa liếm cuộn trào (Cam rực ở giữa -> Đỏ liếm loạn xạ ở ngọn)
     const tongueCount = Math.ceil(6 * dtRatio);
     for (let i = 0; i < tongueCount; i++) {
+      if (this.flameTongues.length >= FlameBreath.MAX_FLAME_TONGUES) break;
       const spread = (Math.random() - 0.5) * halfAngle * 2;
       const angle = this.angle + spread;
       const spd = Math.random() * 11 + 13;
@@ -483,7 +509,7 @@ class FlameBreath {
     }
 
     // 3. CỤC LỬA SÁNG VĂNG VỌT RA NGOÀI (Magma globs)
-    if (Math.random() < 0.35 * dtRatio) {
+    if (Math.random() < 0.35 * dtRatio && this.magmaGlobs.length < FlameBreath.MAX_MAGMA_GLOBS) {
       const globSpread = (Math.random() - 0.5) * halfAngle * 2.4; // Văng lệch ra ngoài luồng
       const globAngle = this.angle + globSpread;
       const globSpeed = Math.random() * 14 + 12;
@@ -502,6 +528,7 @@ class FlameBreath {
     // 4. VÔ SỐ TÀN LỬA LI TI BAY LƠ LỬNG NHƯ ĐOM ĐÓM (Ember sparks)
     const emberCount = Math.ceil(2 * dtRatio);
     for (let i = 0; i < emberCount; i++) {
+      if (this.emberParticles.length >= FlameBreath.MAX_EMBER_PARTICLES) break;
       const dist = Math.random() * effectiveRange * 0.85 + 30;
       const spread = (Math.random() - 0.5) * halfAngle * 2.6;
       const a = this.angle + spread;
@@ -520,7 +547,7 @@ class FlameBreath {
     }
 
     // 5. KHÓI ĐEN THỂ TÍCH CUỘN BỐC LÊN TỪ ĐẦU NGỌN
-    if (Math.random() < 0.8 * dtRatio) {
+    if (Math.random() < 0.8 * dtRatio && this.smokeParticles.length < FlameBreath.MAX_SMOKE_PARTICLES) {
       const tipDist = effectiveRange * (0.65 + Math.random() * 0.35);
       const tipSpread = (Math.random() - 0.5) * halfAngle * 2.2;
       const tipA = this.angle + tipSpread;
@@ -539,7 +566,7 @@ class FlameBreath {
     }
 
     // 6. GỢN SÓNG HƠI NÓNG (Heat haze distortion waves)
-    if (Math.random() < 0.4 * dtRatio) {
+    if (Math.random() < 0.4 * dtRatio && this.heatHazeWaves.length < FlameBreath.MAX_HEAT_HAZE_WAVES) {
       const hazeDist = Math.random() * effectiveRange * 0.8 + 60;
       this.heatHazeWaves.push({
         x: this.x + Math.cos(this.angle) * hazeDist + (Math.random() - 0.5) * 40,
@@ -557,6 +584,7 @@ class FlameBreath {
     const halfAngle = this.coneAngle * 0.5;
     const endDist = this.coneRange * 0.75;
     for (let i = 0; i < 14; i++) {
+      if (this.smokeParticles.length >= FlameBreath.MAX_SMOKE_PARTICLES) break;
       const a = this.angle + (Math.random() - 0.5) * halfAngle * 2.0;
       const d = endDist * (0.4 + Math.random() * 0.6);
       this.smokeParticles.push({
@@ -585,10 +613,12 @@ class FlameBreath {
   }
 
   spawnPuddleAt(px, py, baseRadius = 38) {
+    if (this.puddles.length >= FlameBreath.MAX_PUDDLES) return;
     const clampedX = Math.max(80, Math.min(this.gameWidth - 80, px));
     const clampedY = Math.max(80, Math.min(this.gameHeight - 80, py));
 
     this.puddles.push({
+      id: ++this._puddleIdCounter,
       x: clampedX,
       y: clampedY,
       radius: baseRadius,
@@ -667,8 +697,11 @@ class FlameBreath {
     if (enemyClones) {
       for (let i = 0; i < enemyClones.length; i++) {
         const ca = enemyClones[i];
-        if (ca && ca.isAlive && ca.minions) {
+        if (!ca || !ca.isAlive) continue;
+        if (ca.minions) {
           for (let j = 0; j < ca.minions.length; j++) this.processFlameVictim(ca.minions[j], halfAngle, currentEffectiveRange);
+        } else {
+          this.processFlameVictim(ca, halfAngle, currentEffectiveRange);
         }
       }
     }
@@ -685,13 +718,21 @@ class FlameBreath {
   processPuddleVictim(pud, t) {
     if (!t || !t.isAlive) return;
 
-    const dx = t.x - pud.x;
-    const dy = t.y - pud.y;
-    const distSq = dx * dx + dy * dy;
     const maxR = pud.radius + (t.radius || 15);
+    const dx = t.x - pud.x;
+    if (Math.abs(dx) > maxR) return;
+    const dy = t.y - pud.y;
+    if (Math.abs(dy) > maxR) return;
 
+    const distSq = dx * dx + dy * dy;
     if (distSq <= maxR * maxR) {
-      const key = `${pud.x}_${pud.y}_${t.id || t.name}`;
+      // Làm chậm 25% khi bước vào vũng dung nham
+      if (t.speed && !t.isTitanBoss) {
+        t.puddleSlowTimer = 350;
+      }
+
+      const victimId = t.id !== undefined ? t.id : (t.name || t);
+      const key = (pud.id || 0) + "_" + victimId;
       const lastTick = this.puddleHitMap.get(key) || 0;
       if (this.lifeTime - lastTick >= this.puddleTickInterval) {
         this.puddleHitMap.set(key, this.lifeTime);
@@ -707,8 +748,11 @@ class FlameBreath {
     if (enemyClones) {
       for (let i = 0; i < enemyClones.length; i++) {
         const ca = enemyClones[i];
-        if (ca && ca.isAlive && ca.minions) {
+        if (!ca || !ca.isAlive) continue;
+        if (ca.minions) {
           for (let j = 0; j < ca.minions.length; j++) this.processPuddleVictim(pud, ca.minions[j]);
+        } else {
+          this.processPuddleVictim(pud, ca);
         }
       }
     }
@@ -779,71 +823,34 @@ class FlameBreath {
     }
   }
 
-  checkPuddleDamage(pud, enemies, enemyClones, enemySwarms) {
-    const targets = [];
-    if (enemies) targets.push(...enemies);
-    if (enemyClones) {
-      for (let i = 0; i < enemyClones.length; i++) {
-        const ca = enemyClones[i];
-        if (ca && ca.isAlive && ca.minions) targets.push(...ca.minions);
-      }
+  applyPuddleDamage(t, pud) {
+    if (!t || !t.isAlive) return;
+
+    let percent = 0;
+    if (t.maxHp) {
+      const cap = t.isTitanBoss ? this.puddleBossCap : this.puddleNormalCap;
+      percent = Math.min(cap, t.maxHp * this.puddlePercentDamage);
     }
-    if (enemySwarms) {
-      for (let i = 0; i < enemySwarms.length; i++) {
-        const sw = enemySwarms[i];
-        if (sw && sw.isAlive && sw.creatures) targets.push(...sw.creatures);
-      }
+    const dmg = Math.round(this.puddleBaseDamage + percent);
+
+    if (t.takeDamage) {
+      t.takeDamage(dmg, this.caster);
+    } else if (t.hp !== undefined) {
+      t.hp -= dmg;
+      if (t.hp <= 0) t.isAlive = false;
     }
 
-    for (let i = 0; i < targets.length; i++) {
-      const t = targets[i];
-      if (!t || !t.isAlive) continue;
+    t.flameBurnTimer = this.burnDurationMs;
+    t.flameBurnElement = this.element;
 
-      const dx = t.x - pud.x;
-      const dy = t.y - pud.y;
-      const distSq = dx * dx + dy * dy;
-      const totalR = pud.radius + (t.radius || 15);
-
-      if (distSq <= totalR * totalR) {
-        // Làm chậm 25% khi bước vào vũng dung nham
-        if (t.speed && !t.isTitanBoss) {
-          t.puddleSlowTimer = 350;
-        }
-
-        const key = `${pud.x}_${pud.y}_${t.id || i}`;
-        const lastTick = this.puddleHitMap.get(key) || 0;
-
-        if (this.lifeTime - lastTick >= this.puddleTickInterval) {
-          this.puddleHitMap.set(key, this.lifeTime);
-
-          let percent = 0;
-          if (t.maxHp) {
-            const cap = t.isTitanBoss ? this.puddleBossCap : this.puddleNormalCap;
-            percent = Math.min(cap, t.maxHp * this.puddlePercentDamage);
-          }
-          const dmg = Math.round(this.puddleBaseDamage + percent);
-
-          if (t.takeDamage) {
-            t.takeDamage(dmg, this.caster);
-          } else if (t.hp !== undefined) {
-            t.hp -= dmg;
-            if (t.hp <= 0) t.isAlive = false;
-          }
-
-          t.flameBurnTimer = this.burnDurationMs;
-          t.flameBurnElement = this.element;
-
-          // HỆ THỐNG TRẠNG THÁI: Gán BurnStatus 7 - 10s khi dẫm vũng
-          if (t.addStatus) {
-            const BurnClass = (typeof window !== "undefined" && window.BurnStatus) || (typeof global !== "undefined" && global.BurnStatus);
-            if (BurnClass) {
-              t.addStatus(new BurnClass(t, this.caster, {
-                duration: Math.floor(7000 + Math.random() * 3000),
-                element: this.element
-              }));
-            }
-          }
-        }
+    // HỆ THỐNG TRẠNG THÁI: Gán BurnStatus 7 - 10s khi dẫm vũng
+    if (t.addStatus) {
+      const BurnClass = (typeof window !== "undefined" && window.BurnStatus) || (typeof global !== "undefined" && global.BurnStatus);
+      if (BurnClass) {
+        t.addStatus(new BurnClass(t, this.caster, {
+          duration: Math.floor(7000 + Math.random() * 3000),
+          element: this.element
+        }));
       }
     }
   }
@@ -1372,6 +1379,17 @@ class FlameBreath {
     }
   }
 }
+
+// Cấu hình giới hạn hạt phần cứng tối đa (Hard particle bounds)
+FlameBreath.MAX_PLASMA_CORES = 50;
+FlameBreath.MAX_FLAME_TONGUES = 80;
+FlameBreath.MAX_MAGMA_GLOBS = 20;
+FlameBreath.MAX_EMBER_PARTICLES = 60;
+FlameBreath.MAX_SMOKE_PARTICLES = 45;
+FlameBreath.MAX_HEAT_HAZE_WAVES = 20;
+FlameBreath.MAX_GAS_PUFFS = 30;
+FlameBreath.MAX_PILOT_SPARKS = 30;
+FlameBreath.MAX_PUDDLES = 25;
 
 // Xuất bản cho môi trường Trình duyệt (window) lẫn Node.js testing (global)
 if (typeof window !== "undefined") {

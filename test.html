@@ -568,15 +568,35 @@
           </div>
 
           <div class="test-card" style="border-color: #f59e0b;">
-            <span class="test-card-label" style="color: #b45309;">Class Evolution System (Chat)</span>
-            <button class="test-btn btn-amber" id="triggerPromptBtn">Open Upgrade Prompt (Level 3)</button>
+            <span class="test-card-label" style="color: #b45309;">Class Evolution System (Chat 1-5 & Sub-branches)</span>
+            <button class="test-btn btn-amber" id="triggerPromptBtn">Open Upgrade Prompt (Level 15)</button>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
               <button class="test-btn btn-outline" id="evolveTankBtn">1. Tanker</button>
               <button class="test-btn btn-outline" id="evolveSniperBtn">2. Sniper</button>
               <button class="test-btn btn-outline" id="evolveSupportBtn">3. Support</button>
               <button class="test-btn btn-outline" id="evolveDestroyerBtn">4. Destroyer</button>
             </div>
-            <button class="test-btn btn-outline" id="evolveTwinBtn">5. Twin (Rapid Fire)</button>
+            <button class="test-btn btn-outline" id="evolveTwinBtn">5. Striker (Twin-Barrel - Lv.15)</button>
+            
+            <div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1;">
+              <span style="font-size: 11px; font-weight: 600; color: #b45309; display: block; margin-bottom: 4px;">⚡ Striker Sub-Branches (Tier 3 - Lv 45+):</span>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                <button class="test-btn btn-amber" id="evolveGatlingBtn">🔥 Gatling Gunner</button>
+                <button class="test-btn btn-blue" id="evolveBladeBtn">🗡️ Blade Skirmisher</button>
+              </div>
+            </div>
+
+            <div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1;">
+              <span style="font-size: 11px; font-weight: 600; color: #6d28d9; display: block; margin-bottom: 4px;">👑 Tier 4 Rage & Abilities:</span>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;">
+                <button class="test-btn btn-outline" id="triggerOverdriveBtn">⚡ Overdrive (Gatling)</button>
+                <button class="test-btn btn-outline" id="triggerDashBtn">💨 Strafe Dash (Blade)</button>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                <button class="test-btn btn-purple" id="fillRageBtn">⚡ Fill 100 Rage</button>
+                <button class="test-btn btn-red" id="triggerUltBtn">🔥/🗡️ Unleash Ultimate</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -743,7 +763,11 @@
 
   <!-- Game Core Modules -->
   <script src="keybinds.config.js?v=20260921_16"></script>
-  <script src="js/audio.js?v=20260921_16"></script>
+  <!-- Audio Synthesizers -->
+  <script src="js/audio/combat-audio.js?v=20260922_02"></script>
+  <script src="js/audio/skill-audio.js?v=20260922_02"></script>
+  <script src="js/audio/gift-audio.js?v=20260922_02"></script>
+  <script src="js/audio.js?v=20260922_02"></script>
   <script src="js/avatars.js?v=20260921_16"></script>
   <script src="js/particles.js?v=20260921_16"></script>
 
@@ -752,9 +776,19 @@
   <script src="js/statuses/burn-status.js?v=20260921_17"></script>
 
   <!-- Core Entities & Progression -->
+  <script src="js/core/spatial-grid.js?v=20260922_03"></script>
   <script src="js/core/progression.js?v=20260921_18"></script>
+  <script src="js/classes/gatling-gunner.js?v=20260922_01"></script>
+  <script src="js/classes/blade-skirmisher.js?v=20260922_01"></script>
   <script src="js/core/bullet.js?v=20260921_16"></script>
-  <script src="js/core/unit.js?v=20260921_17"></script>
+  <script src="js/unit/unit-targeting.js?v=20260922_02"></script>
+  <script src="js/unit/unit-progression.js?v=20260922_02"></script>
+  <script src="js/unit/unit-combat.js?v=20260922_02"></script>
+  <script src="js/unit/unit-weapons.js?v=20260922_02"></script>
+  <script src="js/unit/unit-statuses.js?v=20260922_02"></script>
+  <script src="js/unit/unit-movement.js?v=20260922_02"></script>
+  <script src="js/unit/unit-renderer.js?v=20260922_02"></script>
+  <script src="js/core/unit.js?v=20260922_02"></script>
   <script src="js/core/polygon.js?v=20260921_16"></script>
 
   <!-- Gifts -->

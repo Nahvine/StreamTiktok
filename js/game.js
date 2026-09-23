@@ -46,8 +46,9 @@ class TikTokWarfareGame {
     this.lastDomFlush = 0;
     this._pendingShapeSpawns = [];
 
-    // Bảng lưu trữ tướng theo User ID (Định danh chính xác 1-1 từng người xem)
+    // Bảng lưu trữ tướng theo User ID & Username (Định danh kép O(1) tuyệt đối cho người xem)
     this.userUnits = new Map();
+    this.userUnitsByName = new Map();
 
     // Bảng vinh danh trực tiếp (Live Leaderboard)
     this.topLikers = new Map(); // global: name -> count
@@ -234,6 +235,7 @@ class TikTokWarfareGame {
     this.turrets = [];
     this.crescentWaves = [];
     this.userUnits.clear();
+    this.userUnitsByName.clear();
     this.topLikers.clear();
     this.topLikersTeam1.clear();
     this.topLikersTeam2.clear();
@@ -585,21 +587,28 @@ class TikTokWarfareGame {
     const user = data.user;
     if (!user || !user.id) return;
 
-    // 1. Tìm chính xác tướng của người chơi: tra cứu O(1) Map trước, sau đó fallback O(N) nếu cần
+    // 1. Tìm chính xác tướng của người chơi: tra cứu O(1) kép qua User ID & Username
     let unit = this.userUnits.get(user.id);
-    if (!unit || !unit.isAlive || (unit.name !== user.name && unit.userId !== user.id)) {
-      unit = this.units.find(u => u.isAlive && (u.userId === user.id || u.name === user.name));
-      if (unit) {
-        this.userUnits.set(user.id, unit);
-      }
+    if (!unit || !unit.isAlive) {
+      unit = this.userUnitsByName.get(user.name);
+    }
+
+    if (unit && unit.isAlive) {
+      // Đồng bộ nhanh cả 2 bảng tra cứu O(1)
+      this.userUnits.set(user.id, unit);
+      this.userUnitsByName.set(user.name, unit);
+      if (!unit.userId) unit.userId = user.id;
+    } else {
+      unit = null;
     }
 
     // 2. Tự động sinh tướng tham gia game NGAY LẬP TỨC cho người xem khi có BẤT KỲ tương tác nào (comment, like, gift, share, follow)
-    if (!unit || !unit.isAlive) {
+    if (!unit) {
       unit = this.smartSpawn(user.name, user.avatar);
       if (unit) {
         unit.userId = user.id;
         this.userUnits.set(user.id, unit);
+        this.userUnitsByName.set(user.name, unit);
         if (window.fxManager) {
           window.fxManager.spawnText(unit.x, unit.y - 35, `🎮 ${user.name} JOINED!`, unit.color, 14, true);
         }
@@ -2063,6 +2072,7 @@ class TikTokWarfareGame {
     this.rightSwarms.length = 0;
     this.shapes = [];
     this.userUnits.clear();
+    this.userUnitsByName.clear();
     this.topLikers.clear();
     this.topLikersTeam1.clear();
     this.topLikersTeam2.clear();

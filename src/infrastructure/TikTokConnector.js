@@ -62,7 +62,9 @@ class TikTokConnector {
     // Dọn dẹp kết nối cũ nếu có
     this.disconnect();
 
-    const conn = new TikTokLiveConnection(this.currentUser, {});
+    const conn = new TikTokLiveConnection(this.currentUser, {
+      processInitialData: false
+    });
     this.currentConnection = conn;
     this.isConnecting = true;
 
@@ -101,7 +103,6 @@ class TikTokConnector {
       if (this.currentConnection !== conn) return;
       const userDTO = UserDTO.fromTikTokUser(data.user, 'user');
       const comment = data.content || data.comment || '';
-      console.log(`[Chat] @${userDTO.id} (${userDTO.name}): "${comment}"`);
       this.onBroadcast(TikTokEventFactory.createChatEvent(userDTO, comment));
     });
 
@@ -110,7 +111,6 @@ class TikTokConnector {
       const userDTO = UserDTO.fromTikTokUser(data.user, 'liker');
       const count = data.count || 1;
       const total = data.total || data.totalLikeCount || count;
-      console.log(`[Like] @${userDTO.id} (${userDTO.name}) tapped ${count} likes (Room total: ${total})`);
       this.onBroadcast(TikTokEventFactory.createLikeEvent(userDTO, count, total));
     });
 
@@ -120,21 +120,18 @@ class TikTokConnector {
       const giftName = data.giftDetails?.giftName || data.gift?.name || data.giftName || 'Gift';
       const diamondCount = data.giftDetails?.diamondCount || data.gift?.diamondCount || data.diamondCount || 1;
       const repeatCount = data.repeatCount || 1;
-      console.log(`[Gift] @${userDTO.id} (${userDTO.name}) sent ${giftName} (Diamonds: ${diamondCount})`);
       this.onBroadcast(TikTokEventFactory.createGiftEvent(userDTO, giftName, diamondCount, repeatCount));
     });
 
     conn.on('share', (data) => {
       if (this.currentConnection !== conn) return;
       const userDTO = UserDTO.fromTikTokUser(data.user, 'sharer');
-      console.log(`[Share] @${userDTO.id} (${userDTO.name}) shared the live stream`);
       this.onBroadcast(TikTokEventFactory.createShareEvent(userDTO));
     });
 
     conn.on('follow', (data) => {
       if (this.currentConnection !== conn) return;
       const userDTO = UserDTO.fromTikTokUser(data.user, 'follower');
-      console.log(`[Follow] @${userDTO.id} (${userDTO.name}) followed the live stream`);
       this.onBroadcast(TikTokEventFactory.createFollowEvent(userDTO));
     });
 

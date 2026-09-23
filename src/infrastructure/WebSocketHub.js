@@ -29,6 +29,11 @@ class WebSocketHub {
       ws.isAlive = true;
       ws.on('pong', () => { ws.isAlive = true; });
 
+      // Tắt Nagle's Algorithm (TCP_NODELAY): gửi gói tin WebSocket ngay lập tức không chờ gom buffer TCP
+      if (ws._socket && typeof ws._socket.setNoDelay === 'function') {
+        ws._socket.setNoDelay(true);
+      }
+
       console.log('[WebSocketHub] Game client connected to WebSocket');
       const initialState = this.getInitialState();
       if (initialState) {

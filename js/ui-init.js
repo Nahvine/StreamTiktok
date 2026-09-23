@@ -154,9 +154,97 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
-  if (saveSettingsBtn) {
-    saveSettingsBtn.onclick = () => {
-      window.tiktokGame.toggleSettingsModal();
+  function syncSettingsValues() {
+    const cfg = window.TikTokGameConfig || {};
+    if (hpRange && hpLabel && cfg.balance) {
+      const v = cfg.balance.unitBaseHp || 6500;
+      hpRange.value = v;
+      hpLabel.innerText = v;
+    }
+    if (atkRange && atkLabel && cfg.balance) {
+      const v = cfg.balance.unitBaseAttack || 130;
+      atkRange.value = v;
+      atkLabel.innerText = v;
+    }
+    if (botSpeedRange && botSpeedLabel && cfg.balance && cfg.balance.botSimulation) {
+      const v = cfg.balance.botSimulation.actionIntervalMs || 250;
+      botSpeedRange.value = v;
+      botSpeedLabel.innerText = `${v} ms`;
+    }
+    if (mapScaleRange && mapScaleLabel) {
+      const currentMapScale = (window.tiktokGame && window.tiktokGame.mapScale) || cfg.mapScale || 1.6;
+      mapScaleRange.value = currentMapScale;
+      mapScaleLabel.innerText = `${parseFloat(currentMapScale).toFixed(2)}×`;
+    }
+    if (uiScaleRange && uiScaleLabel) {
+      const currentUiScale = (cfg.uiScale !== undefined) ? cfg.uiScale : 1.0;
+      uiScaleRange.value = currentUiScale;
+      uiScaleLabel.innerText = `${parseFloat(currentUiScale).toFixed(2)}×`;
+    }
+  }
+  window.syncSettingsValues = syncSettingsValues;
+
+  // Map Scale Slider — zoom chiến trường
+  const mapScaleRange = document.getElementById("mapScaleRange");
+  const mapScaleLabel = document.getElementById("mapScaleLabel");
+  if (mapScaleRange && mapScaleLabel) {
+    const initMapScale = (window.TikTokGameConfig && window.TikTokGameConfig.mapScale) || 1.6;
+    mapScaleRange.value = initMapScale;
+    mapScaleLabel.innerText = `${parseFloat(initMapScale).toFixed(2)}×`;
+
+    mapScaleRange.oninput = () => {
+      const v = parseFloat(mapScaleRange.value);
+      mapScaleLabel.innerText = `${v.toFixed(2)}×`;
+      if (window.tiktokGame) {
+        window.tiktokGame.setMapScale(v);
+      } else if (window.TikTokGameConfig) {
+        window.TikTokGameConfig.mapScale = v;
+      }
     };
   }
+
+  // UI Scale Slider — zoom cỡ chữ HUD
+  const uiScaleRange = document.getElementById("uiScaleRange");
+  const uiScaleLabel = document.getElementById("uiScaleLabel");
+  if (uiScaleRange && uiScaleLabel) {
+    const initUiScale = (window.TikTokGameConfig && window.TikTokGameConfig.uiScale) || 1.0;
+    uiScaleRange.value = initUiScale;
+    uiScaleLabel.innerText = `${parseFloat(initUiScale).toFixed(2)}×`;
+
+    uiScaleRange.oninput = () => {
+      const v = parseFloat(uiScaleRange.value);
+      uiScaleLabel.innerText = `${v.toFixed(2)}×`;
+      if (window.tiktokGame) {
+        window.tiktokGame.setUiScale(v);
+      } else {
+        if (window.TikTokGameConfig) window.TikTokGameConfig.uiScale = v;
+        document.documentElement.style.setProperty('--ui-scale', String(v));
+      }
+    };
+  }
+
+  // Hook toggleSettingsModal để luôn sync giá trị mới nhất khi mở
+  const origToggleSettings = window.tiktokGame ? window.tiktokGame.toggleSettingsModal.bind(window.tiktokGame) : null;
+  const openSettingsWithSync = () => {
+    syncSettingsValues();
+    if (window.tiktokGame && window.tiktokGame.toggleSettingsModal) {
+      window.tiktokGame.toggleSettingsModal();
+    } else {
+      const modal = document.getElementById("settingsModal");
+      if (modal) modal.classList.toggle("hidden");
+    }
+  };
+
+  if (settingsBtn) settingsBtn.onclick = openSettingsWithSync;
+  if (closeSettingsBtn) closeSettingsBtn.onclick = () => {
+    if (window.tiktokGame) window.tiktokGame.toggleSettingsModal();
+    else document.getElementById("settingsModal")?.classList.add("hidden");
+  };
+  if (saveSettingsBtn) saveSettingsBtn.onclick = () => {
+    if (window.tiktokGame) window.tiktokGame.toggleSettingsModal();
+    else document.getElementById("settingsModal")?.classList.add("hidden");
+  };
+
+  // Đồng bộ ngay ban đầu
+  syncSettingsValues();
 });

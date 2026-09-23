@@ -44,12 +44,14 @@ class StaticFileServer {
     if (reqPath === '/' || reqPath === '') reqPath = '/index.html';
     if (reqPath === '/test' || reqPath === '/test/') reqPath = '/test.html';
 
-    // Bảo mật: chuẩn hóa và ngăn path traversal
+    // Bảo mật: chuẩn hóa và ngăn path traversal (tương thích cả Windows & macOS/Linux)
     const safePath = path.normalize(reqPath).replace(/^(\.\.[\/\\])+/, '');
     const absoluteFilePath = path.resolve(this.rootDir, '.' + safePath);
 
-    // Kiểm tra containment: file phải nằm trong rootDir
-    if (!absoluteFilePath.startsWith(this.rootDir)) {
+    // Kiểm tra containment: file phải nằm trong rootDir (hỗ trợ case-insensitive cho Windows drive letters C:\ vs c:\)
+    const normalizedAbs = path.normalize(absoluteFilePath).toLowerCase();
+    const normalizedRoot = path.normalize(this.rootDir).toLowerCase();
+    if (!normalizedAbs.startsWith(normalizedRoot)) {
       res.writeHead(403, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Access denied' }));
       return;

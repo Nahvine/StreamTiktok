@@ -147,9 +147,29 @@ class TikTokWarfareGame {
       this.bgCanvas.height = Math.round(this.height * this.dpr);
       this.bgCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       this.renderStaticBackground();
+
+      // Apply UI Scale từ config lên CSS custom property (scale HUD text)
+      const uiScale = (this.config && this.config.uiScale) || 1.0;
+      document.documentElement.style.setProperty('--ui-scale', String(uiScale));
     };
     window.addEventListener("resize", resize);
     resize();
+  }
+
+  // Thay đổi Map Scale runtime — thu phóng toàn bộ canvas (units, skills, shapes...)
+  // Game logic không đổi: attackRange, collision, spawn zones vẫn hoạt động bình thường
+  setMapScale(newScale) {
+    if (!this.config) this.config = window.TikTokGameConfig || {};
+    this.config.mapScale = Math.max(0.5, Math.min(2.0, newScale));
+    this.mapScale = this.config.mapScale;
+    window.dispatchEvent(new Event('resize'));
+  }
+
+  // Thay đổi UI HUD Scale runtime — scale font-size score, MVP, boss banner...
+  setUiScale(newScale) {
+    if (!this.config) this.config = window.TikTokGameConfig || {};
+    this.config.uiScale = Math.max(0.5, Math.min(2.5, newScale));
+    document.documentElement.style.setProperty('--ui-scale', String(this.config.uiScale));
   }
 
   // Pre-render sàn đấu: Phong cách Clean Grid kinh điển (Nền sáng ngọc trai, đường lưới 54px căn chuẩn tâm đối xứng)
@@ -2017,7 +2037,11 @@ class TikTokWarfareGame {
 
   toggleSettingsModal() {
     const modal = document.getElementById("settingsModal");
-    if (modal) modal.classList.toggle("hidden");
+    if (!modal) return;
+    const isHidden = modal.classList.toggle("hidden");
+    if (!isHidden && typeof window.syncSettingsValues === "function") {
+      window.syncSettingsValues();
+    }
   }
 
   resetGame() {

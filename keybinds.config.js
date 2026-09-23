@@ -69,6 +69,9 @@ const TikTokGameConfig = {
 
   // Map Scaling (1.6x expanded area for livestreams)
   mapScale: 1.6,
+  // UI HUD Scale — điều chỉnh cỡ chữ HUD (score, MVP badge, boss banner...)
+  // 1.0 = giữ nguyên, 1.3 = +30%, 1.5 = +50%
+  uiScale: 1.0,
 
   // Game Balance Configuration
   balance: {

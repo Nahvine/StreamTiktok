@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rodGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#78350f"/>
+      <stop offset="40%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Nền hào quang xanh nước biển dịu -->
+  <circle cx="60" cy="60" r="55" fill="url(#bgGlow)"/>
+
+  <!-- Cán cần câu gỗ & Ổ cước bằng đồng -->
+  <line x1="22" y1="98" x2="36" y2="84" stroke="#3e2723" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="32" cy="88" r="5" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+
+  <!-- Thân cần tre cong uốn dẻo thanh thoát -->
+  <path d="M 32 88 Q 50 60 92 28" fill="none" stroke="url(#rodGrad)" stroke-width="4" stroke-linecap="round" filter="url(#glow)"/>
+  
+  <!-- Các khấc đốt tre -->
+  <line x1="43" y1="73" x2="47" y2="75" stroke="#78350f" stroke-width="2"/>
+  <line x1="58" y1="57" x2="62" y2="59" stroke="#78350f" stroke-width="2"/>
+  <line x1="74" y1="42" x2="77" y2="44" stroke="#78350f" stroke-width="2"/>
+
+  <!-- Ngọn cần phát sáng ngọc nổi bật -->
+  <circle cx="92" cy="28" r="3.5" fill="#ffffff" filter="url(#glow)"/>
+  <circle cx="92" cy="28" r="5.5" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+
+  <!-- Sợi dây câu mảnh lấp lánh buông uốn cong đàn hồi -->
+  <path d="M 92 28 Q 106 62 82 86" fill="none" stroke="url(#lineGrad)" stroke-width="1.8" filter="url(#glow)"/>
+
+  <!-- Cái phao tròn đỏ-trắng lủng lẳng -->
+  <g transform="translate(96, 56)">
+    <circle cx="0" cy="0" r="5" fill="#ffffff" stroke="#1e293b" stroke-width="1"/>
+    <path d="M -5 0 A 5 5 0 0 1 5 0 Z" fill="#ef4444"/>
+    <line x1="-5" y1="0" x2="5" y2="0" stroke="#0f172a" stroke-width="1.2"/>
+  </g>
+
+  <!-- Lưỡi câu cong ánh kim hình chữ J lấp lánh -->
+  <g transform="translate(82, 86)">
+    <path d="M 0 0 L 2 5 A 4.5 4.5 0 0 1 -5 7 L -4 4" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" filter="url(#glow)"/>
+    <!-- Đốm sáng kim cương ở mũi móc -->
+    <circle cx="-4" cy="4" r="1.8" fill="#ffffff" filter="url(#glow)"/>
+  </g>
+</svg>

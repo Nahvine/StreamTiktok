@@ -1,0 +1,235 @@
+/* ==========================================================================
+   Team War: Heaven vs Hell (Exact 100% Clone of TikTok Live @z.pk.yan)
+   9:16 Vertical Live Stream Format
+   ========================================================================== */
+
+:root {
+  --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', Helvetica, Arial, sans-serif;
+  --bg-deep: #050608;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  font-family: var(--font-main);
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 9:16 Vertical Stream Container */
+.stream-wrapper {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  max-width: calc(100vh * 9 / 16);
+  max-height: 100vh;
+  aspect-ratio: 9 / 16;
+  background: #000;
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Main Battle Canvas */
+#battleCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Exact Side Badges A & B stacked at the middle line (y=541px = 42.26%) */
+.side-badges {
+  position: absolute;
+  left: 0;
+  top: 42.26%;
+  transform: translateY(-50%);
+  width: 58px;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  pointer-events: none;
+  filter: drop-shadow(2px 4px 10px rgba(0, 0, 0, 0.6));
+}
+
+.badge-tab {
+  width: 58px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 38px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: -0.5px;
+}
+
+.badge-a {
+  background: rgba(245, 246, 250, 0.94);
+  color: #0a0e17;
+  border-radius: 0 16px 0 0;
+  border-right: 1.5px solid rgba(255, 255, 255, 0.8);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.8);
+}
+
+.badge-b {
+  background: rgba(185, 195, 210, 0.9);
+  color: #0a0e17;
+  border-radius: 0 0 16px 0;
+  border-right: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+/* Exact Skill List HUD (Bottom Right in black section - 100% Stream Accurate) */
+.skill-list-hud {
+  position: absolute;
+  bottom: 25px;
+  right: 12px;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 12;
+  pointer-events: auto;
+  min-width: 145px;
+}
+
+.skill-item-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 1px 0;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.skill-item-row:hover {
+  opacity: 0.8;
+}
+
+.skill-icon-wrap {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  filter: contrast(1.1);
+}
+
+.skill-title-text {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #ffffff;
+  white-space: nowrap;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* Subtle Dev Toggle Button */
+.dev-toggle-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 13px;
+  cursor: pointer;
+  z-index: 20;
+  opacity: 0.2;
+  transition: opacity 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dev-toggle-btn:hover {
+  opacity: 1;
+}
+
+.dev-panel {
+  position: absolute;
+  top: 80px;
+  right: 10px;
+  width: 240px;
+  background: rgba(10, 14, 22, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 10px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.dev-panel.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+}
+
+.dev-panel h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 3px;
+}
+
+.dev-btn-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.dev-btn {
+  background: #1e2638;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 5px 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dev-btn.btn-a {
+  background: rgba(0, 225, 255, 0.15);
+  border-color: rgba(0, 225, 255, 0.4);
+  color: #38bdf8;
+}
+
+.dev-btn.btn-b {
+  background: rgba(255, 51, 68, 0.15);
+  border-color: rgba(255, 51, 68, 0.4);
+  color: #f87171;
+}
+
+@keyframes slideFadeIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}

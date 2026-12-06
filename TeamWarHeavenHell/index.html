@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Team War: Heaven vs Hell - TikTok Live Battle</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 9:16 Vertical Stream Frame -->
+  <div class="stream-wrapper">
+    <!-- Battle Canvas -->
+    <canvas id="battleCanvas"></canvas>
+
+    <!-- Exact Side Badges A & B stacked at middle divider -->
+    <div class="side-badges">
+      <div class="badge-tab badge-a">A</div>
+      <div class="badge-tab badge-b">B</div>
+    </div>
+
+    <!-- Exact 10-Skill List HUD (Bottom Right matching live stream) -->
+    <div class="skill-list-hud" id="skillListHud">
+      <div class="skill-item-row" data-skill="MISSILE">
+        <div class="skill-icon-wrap">🌹</div>
+        <span class="skill-title-text">MISSILE</span>
+      </div>
+      <div class="skill-item-row" data-skill="LEISURE">
+        <div class="skill-icon-wrap">🫰</div>
+        <span class="skill-title-text">LEISURE</span>
+      </div>
+      <div class="skill-item-row" data-skill="BULLET STORM">
+        <div class="skill-icon-wrap">🌹</div>
+        <span class="skill-title-text">BULLET STORM</span>
+      </div>
+      <div class="skill-item-row" data-skill="THUNDER BRIDGE">
+        <div class="skill-icon-wrap">🎁</div>
+        <span class="skill-title-text">THUNDER BRIDGE</span>
+      </div>
+      <div class="skill-item-row" data-skill="TORNADO">
+        <div class="skill-icon-wrap">🍩</div>
+        <span class="skill-title-text">Tornado</span>
+      </div>
+      <div class="skill-item-row" data-skill="FIRE LOTUS">
+        <div class="skill-icon-wrap">🪷</div>
+        <span class="skill-title-text">FIRE LOTUS</span>
+      </div>
+      <div class="skill-item-row" data-skill="MURAD">
+        <div class="skill-icon-wrap">☁️</div>
+        <span class="skill-title-text">MURAD</span>
+      </div>
+      <div class="skill-item-row" data-skill="DRAGON'S PALM">
+        <div class="skill-icon-wrap">🐉</div>
+        <span class="skill-title-text">Dragon's Palm</span>
+      </div>
+      <div class="skill-item-row" data-skill="ALL COMBO">
+        <div class="skill-icon-wrap">🎮</div>
+        <span class="skill-title-text">All combo</span>
+      </div>
+      <div class="skill-item-row" data-skill="ALL +1 WIN">
+        <div class="skill-icon-wrap">💎</div>
+        <span class="skill-title-text">All +1 WIN</span>
+      </div>
+    </div>
+
+    <!-- Hidden Controls Drawer Toggle Button (click or press 'C') -->
+    <button class="dev-toggle-btn" id="devToggleBtn">⚙️</button>
+
+    <!-- Floating Dev Drawer -->
+    <div class="dev-panel hidden" id="devPanel">
+      <h3>War Controls</h3>
+
+      <div class="status-indicator" style="display: flex; align-items: center; gap: 6px; font-size: 10.5px;">
+        <div class="dot" id="bridgeStatusDot" style="width: 7px; height: 7px; border-radius: 50%; background: #ff4757;"></div>
+        <span id="bridgeStatusText" style="color: #94a3b8;">Bridge Offline</span>
+      </div>
+
+      <div class="dev-btn-group">
+        <button class="dev-btn btn-a" id="spawnABtn">+ Spawn Team A</button>
+        <button class="dev-btn btn-b" id="spawnBBtn">+ Spawn Team B</button>
+      </div>
+
+      <div class="dev-btn-group">
+        <button class="dev-btn" id="autoSimBtn">Auto Bot: ON</button>
+        <button class="dev-btn" id="soundToggleBtn">Sound: ON</button>
+      </div>
+
+      <h3>Quick Cast</h3>
+      <div class="dev-btn-group">
+        <button class="dev-btn quick-skill-btn" data-skill="MISSILE" data-team="A">🚀 Missile</button>
+        <button class="dev-btn quick-skill-btn" data-skill="LEISURE" data-team="A">🛡️ Shield</button>
+        <button class="dev-btn quick-skill-btn" data-skill="BULLET STORM" data-team="A">⚡ Bullet Storm</button>
+        <button class="dev-btn quick-skill-btn" data-skill="THUNDER BRIDGE" data-team="A">🌩️ Lightning</button>
+        <button class="dev-btn quick-skill-btn" data-skill="TORNADO" data-team="A">🌪️ Tornado</button>
+        <button class="dev-btn quick-skill-btn" data-skill="FIRE LOTUS" data-team="A">🪷 Fire Lotus</button>
+        <button class="dev-btn quick-skill-btn" data-skill="MURAD" data-team="A">⚔️ Murad</button>
+        <button class="dev-btn quick-skill-btn" data-skill="DRAGON'S PALM" data-team="A">🐉 Palm</button>
+        <button class="dev-btn quick-skill-btn" data-skill="ALL COMBO" data-team="A" style="grid-column: span 2;">💥 All Combo</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

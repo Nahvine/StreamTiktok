@@ -1,0 +1,40 @@
+{
+    "weapons": [
+        {
+            "id": "fire_sword",
+            "name": "Hỏa Long Kiếm (Fire Sword)",
+            "type": "sword",
+            "style": 1,
+            "styleName": "Style 1: Xoay theo bóng",
+            "description": "Kiếm lửa pixel rực cháy gắn cố định vào thân bóng, bóng lăn xoay như thế nào kiếm xoay theo y như thế.",
+            "image": "assets/weapons/swords/fire_sword.png",
+            "sprite": "assets/weapons/swords/fire_sword_sprite.png?v=2",
+            "hd": "assets/weapons/swords/fire_sword_hd.png?v=2",
+            "default": true
+        },
+        {
+            "id": "ice_sword",
+            "name": "Băng Tinh Kiếm (Ice Thrust)",
+            "type": "sword",
+            "style": 2,
+            "styleName": "Style 2: Xiên kiếm",
+            "description": "Thanh kiếm băng tinh lam ngọc, cơ chế đâm xiên liên hồi cực mạnh vào đối thủ.",
+            "image": "assets/weapons/swords/ice_sword.png",
+            "sprite": "assets/weapons/swords/ice_sword_sprite.png?v=1",
+            "hd": "assets/weapons/swords/ice_sword_hd.png?v=1",
+            "default": false
+        },
+        {
+            "id": "leaf_fan",
+            "name": "Quạt Diệp Vũ (Lá Bay Có Ánh Sáng)",
+            "type": "leaf",
+            "style": 3,
+            "styleName": "Style 3: Lá Bay",
+            "description": "Cụm lá nan quạt xoay quanh bóng. Khi trúng bung cả chục lá chao liệng trong slow-motion bắt nắng lấp lánh, dải bụi lá rắc sau bóng gây 1 sát thương.",
+            "image": "assets/weapons/leaves/leaf.png",
+            "sprite": "assets/weapons/leaves/leaf_sprite.png",
+            "hd": "assets/weapons/leaves/leaf_oriented.png",
+            "default": false
+        }
+    ]
+}

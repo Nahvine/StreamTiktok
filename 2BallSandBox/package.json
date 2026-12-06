@@ -1,0 +1,17 @@
+{
+  "name": "2ball-sandbox-tiktok",
+  "version": "1.0.0",
+  "description": "2BallSandBox with TikTok Live integration",
+  "main": "bridge.js",
+  "scripts": {
+    "start": "node bridge.js",
+    "bridge": "node bridge.js"
+  },
+  "keywords": ["tiktok-live", "game"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "tiktok-live-connector": "^2.5.0",
+    "ws": "^8.21.3"
+  }
+}

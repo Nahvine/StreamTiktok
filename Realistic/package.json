@@ -1,0 +1,23 @@
+{
+  "name": "realistic-sand-mortar-stream",
+  "version": "1.0.0",
+  "description": "Photorealistic Interactive Sand Mortar Game with TikTok Live Integration",
+  "main": "server/BridgeServer.js",
+  "scripts": {
+    "start": "node server/BridgeServer.js",
+    "bridge": "node server/BridgeServer.js"
+  },
+  "keywords": [
+    "tiktok-live",
+    "threejs",
+    "webgpu",
+    "interactive-game",
+    "sand-physics"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "tiktok-live-connector": "^2.5.0",
+    "ws": "^8.21.3"
+  }
+}

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bouncing Balls Gravity Arena · TikTok Live Battle</title>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="css/style.css?v=tiktok_live_v2">
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <div class="kicker">Physics Simulation · TikTok Live Arena</div>
+            <h1>Bouncing Balls Gravity Arena<br>Spinning Weapons Clash</h1>
+            <p class="sub">Infinite bouncing physics with modular spinning weapons. King of the hill rules: the winner defends the arena, and the #1 challenger in the TikTok Live queue enters next!
+            </p>
+        </header>
+
+        <div class="layout">
+            <div class="stage">
+                <!-- TikTok Stream Overlay HUD (Gift to Weapon Guide) -->
+                <div class="stream-banner-hud" id="streamBannerHud">
+                    <div class="hud-header">
+                        <div class="hud-title-wrap">
+                            <span class="hud-pill">🎁 TIKTOK GIFTS ➜ WEAPONS GUIDE</span>
+                        </div>
+                        <div class="hud-notice-wrap">
+                            <span class="hud-notice">In Arena: <strong>Instant Swap</strong> · In Queue: <strong>Pre-equipped</strong></span>
+                        </div>
+                    </div>
+                    <div class="hud-gifts-grid">
+                        <!-- Row 1: 1 Coin Gifts (Official TikTok Live) -->
+                        <div class="hud-gift-item tier-1c" title="Rose (1 Coin) equips Fire Sword">
+                            <div class="hud-icon-wrap">
+                                <img src="assets/gifts/rose.png" alt="Rose" class="hud-gift-img" />
+                                <span class="coin-tag">1c</span>
+                            </div>
+                            <div class="hud-meta">
+                                <span class="hud-name">Rose</span>
+                                <span class="hud-wpn">🔥 Fire Sword</span>
+                            </div>
+                        </div>
+                        <div class="hud-gift-item tier-1c" title="TikTok Logo (1 Coin) equips Ice Sword">
+                            <div class="hud-icon-wrap">
+                                <img src="assets/gifts/tiktok.png" alt="TikTok" class="hud-gift-img" />
+                                <span class="coin-tag">1c</span>
+                            </div>
+                            <div class="hud-meta">
+                                <span class="hud-name">TikTok</span>
+                                <span class="hud-wpn">❄️ Ice Sword</span>
+                            </div>
+                        </div>
+                        <div class="hud-gift-item tier-1c" title="Ice Cream Cone (1 Coin) equips Leaf Fan">
+                            <div class="hud-icon-wrap">
+                                <img src="assets/gifts/icecream.png" alt="Ice Cream Cone" class="hud-gift-img" />
+                                <span class="coin-tag">1c</span>
+                            </div>
+                            <div class="hud-meta">
+                                <span class="hud-name">Ice Cream</span>
+                                <span class="hud-wpn">🍃 Leaf Fan</span>
+                            </div>
+                        </div>
+                        <div class="hud-gift-item tier-1c" title="GG (1 Coin) equips Magic Staff">
+                            <div class="hud-icon-wrap">
+                                <img src="assets/gifts/gg.png" alt="GG" class="hud-gift-img" />
+                                <span class="coin-tag">1c</span>
+                            </div>
+                            <div class="hud-meta">
+                                <span class="hud-name">GG</span>
+                                <span class="hud-wpn">🪄 Magic Staff</span>
+                            </div>
+                        </div>
+                        <div class="hud-gift-item tier-1c" title="Weights (1 Coin) equips Kinetic Orb">
+                            <div class="hud-icon-wrap">
+                                <img src="assets/gifts/weights.png" alt="Weights" class="hud-gift-img" />
+                                <span class="coin-tag">1c</span>
+                            </div>
+                            <div class="hud-meta">
+                                <span class="hud-name">Weights</span>
+                                <span class="hud-wpn">⚡ Kinetic Orb</span>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: 5 Coin Gifts (Official TikTok Live) -->
+                        <div class="hud-gift-item tier-5c" title="Finger Heart (5 Coins) equips Vampire Fangs">
+                            <div class="hud-icon-wrap">
+                                <img src="assets/gifts/fingerheart.png" alt="Finger Heart" class="hud-gift-img" />
+                                <span class="coin-tag gold">5c</span>
+                            </div>
+                            <div class="hud-meta">
+                                <span class="hud-name">Finger Heart</span>
+                                <span class="hud-wpn">🩸 Vampire Fangs</span>
+                            </div>
+                        </div>
+                        <div class="hud-gift-item tier-5c" title="Panda (5 Coins) equips War Hammer">
+                            <div class="hud-icon-wrap">
+                                <img src="assets/gifts/panda.png" alt="Panda" class="hud-gift-img" />
+                                <span class="coin-tag gold">5c</span>
+                            </div>
+                            <div class="hud-meta">
+                                <span class="hud-name">Panda</span>
+                                <span class="hud-wpn">🔨 War Hammer</span>
+                            </div>
+                        </div>
+                        <div class="hud-gift-item tier-5c" title="Hi (5 Coins) equips Scroll Tome">
+                            <div class="hud-icon-wrap">
+                                <img src="assets/gifts/hi.png" alt="Hi" class="hud-gift-img" />
+                                <span class="coin-tag gold">5c</span>
+                            </div>
+                            <div class="hud-meta">
+                                <span class="hud-name">Hi Wave</span>
+                                <span class="hud-wpn">📜 Scroll Tome</span>
+                            </div>
+                        </div>
+                        <div class="hud-gift-item tier-5c" title="Mic (5 Coins) equips Rotating Laser">
+                            <div class="hud-icon-wrap">
+                                <img src="assets/gifts/mic.png" alt="Mic" class="hud-gift-img" />
+                                <span class="coin-tag gold">5c</span>
+                            </div>
+                            <div class="hud-meta">
+                                <span class="hud-name">Mic Check</span>
+                                <span class="hud-wpn">🚨 Laser Beam</span>
+                            </div>
+                        </div>
+                        <div class="hud-gift-item tier-1c" title="Mini Speaker (1 Coin) equips Anti-Gravity">
+                            <div class="hud-icon-wrap">
+                                <img src="assets/gifts/minispeaker.png" alt="Mini Speaker" class="hud-gift-img" />
+                                <span class="coin-tag">1c</span>
+                            </div>
+                            <div class="hud-meta">
+                                <span class="hud-name">Mini Speaker</span>
+                                <span class="hud-wpn">🌌 Anti-Gravity</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Symmetrical Scorebar (Adjacent above Canvas) -->
+                <div class="scorebar">
+                    <div class="team red">
+                        <div class="player-avatar-wrap red-avatar" id="avatarBoxR">
+                            <img id="avatarR" src="" alt="Red" class="player-avatar" style="display:none;" />
+                            <span class="avatar-fallback dot" id="dotR"></span>
+                        </div>
+                        <div class="player-info-meta">
+                            <span class="name" id="nameR">RED</span>
+                            <span class="streak-badge" id="streakR" style="display:none;"></span>
+                        </div>
+                        <span class="hpnum" id="hpR">100</span>
+                    </div>
+
+                    <div class="scorebar-vs">VS</div>
+
+                    <div class="team blue">
+                        <div class="player-avatar-wrap blue-avatar" id="avatarBoxB">
+                            <img id="avatarB" src="" alt="Blue" class="player-avatar" style="display:none;" />
+                            <span class="avatar-fallback dot" id="dotB"></span>
+                        </div>
+                        <div class="player-info-meta">
+                            <span class="name" id="nameB">BLUE</span>
+                            <span class="streak-badge" id="streakB" style="display:none;"></span>
+                        </div>
+                        <span class="hpnum" id="hpB">100</span>
+                    </div>
+                </div>
+
+                <!-- Arena Canvas Frame -->
+                <div class="canvas-frame">
+                    <canvas id="cv" width="640" height="640"></canvas>
+                    <div class="winner" id="winner">
+                        <div class="big" id="winnerText">RED WINS</div>
+                        <div class="small">Click Restart to Play</div>
+                    </div>
+                    <div class="match-banner" id="matchBanner">
+                        <div class="banner-title" id="matchBannerTitle">👑 KING OF THE HILL!</div>
+                        <div class="banner-body" id="matchBannerBody">...</div>
+                    </div>
+                </div>
+
+                <!-- 5-Slot Fighter Queue -->
+                <div class="queue-section">
+                    <div class="queue-header">
+                        <div class="queue-title">
+                            <span class="queue-icon">⚔️</span>
+                            <span class="queue-heading">BATTLE QUEUE</span>
+                        </div>
+                        <span class="queue-sub">Gifts (1c & 5c) lock top slots · Normal interactions follow</span>
+                    </div>
+                    <div id="queueContainer" class="queue-slots-row">
+                        <!-- QueueController renders 5 slots here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Control Panel with Tabs -->
+            <aside class="panel">
+                <div class="panel-header">
+                    <div class="panel-tabs">
+                        <button type="button" class="panel-tab active" data-tab="game">🎮 Game Settings</button>
+                        <button type="button" class="panel-tab" data-tab="tiktok">🔴 TikTok Live</button>
+                    </div>
+                </div>
+
+                <div class="body">
+                    <!-- Tab 1: Game Settings -->
+                    <div id="tabGameContent" class="tab-pane active-pane">
+                        <div class="ctl">
+                            <div class="row"><label>Gravity (Downforce)</label><span class="val" id="vGrav">0.28</span></div>
+                            <input type="range" id="grav" min="0" max="0.7" step="0.02" value="0.28">
+                        </div>
+                        <div class="ctl">
+                            <div class="row"><label>Speed Floor (Energy)</label><span class="val" id="vSpeed">6.5</span></div>
+                            <input type="range" id="speed" min="2" max="14" step="0.5" value="6.5">
+                        </div>
+                        <div class="ctl">
+                            <div class="row"><label>Weapon Spin Speed</label><span class="val" id="vSpin">0.12</span></div>
+                            <input type="range" id="spin" min="0" max="0.25" step="0.01" value="0.12">
+                        </div>
+                        <div class="ctl">
+                            <div class="row"><label>Ball Size</label><span class="val" id="vSize">42</span></div>
+                            <input type="range" id="size" min="12" max="42" step="1" value="42">
+                        </div>
+                        <div class="ctl">
+                            <div class="row"><label>Initial Health (HP)</label><span class="val" id="vHp">100</span></div>
+                            <input type="range" id="hp" min="20" max="300" step="10" value="100">
+                        </div>
+                        <div class="ctl">
+                            <div class="row"><label>Damage / Hit</label><span class="val" id="vDmg">1</span></div>
+                            <input type="range" id="dmg" min="1" max="20" step="1" value="1">
+                        </div>
+
+                        <!-- Weapon Armory -->
+                        <div class="weapon-inventory">
+                            <div class="inv-header">
+                                <label class="inv-title">Weapon Armory</label>
+                                <div class="ball-tabs">
+                                    <button type="button" class="ball-tab active tab-red" data-target-ball="red">🔴 Red Ball</button>
+                                    <button type="button" class="ball-tab tab-blue" data-target-ball="blue">🔵 Blue Ball</button>
+                                </div>
+                            </div>
+                            <div id="weaponListContainer" class="weapon-cards-list">
+                                <!-- Rendered dynamically by UIController -->
+                            </div>
+                        </div>
+
+                        <div class="toggles">
+                            <div class="tg on" data-t="weapon"><span class="box"></span>Spinning Weapon Damage</div>
+                            <div class="tg on" data-t="hitfx"><span class="box"></span>Hit-Stop + Slow-Motion FX</div>
+                            <div class="tg on" data-t="keepE"><span class="box"></span>Infinite Kinetic Energy</div>
+                            <div class="tg on" data-t="trail"><span class="box"></span>Motion Trail FX</div>
+                            <div class="tg on" data-t="sound"><span class="box"></span>Impact Audio</div>
+                        </div>
+
+                        <div class="btns">
+                            <button id="restart">Restart Game</button>
+                            <button class="ghost" id="pause">Pause</button>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: TikTok Live Controls -->
+                    <div id="tabTikTokContent" class="tab-pane" style="display:none;">
+                        <!-- TikTok Live Connector -->
+                        <div class="tiktok-card">
+                            <div class="tiktok-card-header">
+                                <span class="tiktok-title">🔴 TIKTOK LIVE STREAM</span>
+                                <div class="tiktok-status-wrap">
+                                    <span class="status-dot disconnected" id="tiktokStatusDot"></span>
+                                    <span class="status-text" id="tiktokStatusText">Bridge Offline</span>
+                                </div>
+                            </div>
+                            <div class="tiktok-input-group">
+                                <input type="text" id="tiktokUsername" placeholder="@TikTok username..." autocomplete="off" />
+                                <button type="button" id="btnConnectTikTok" class="btn-tt-connect">Connect</button>
+                            </div>
+
+                            <!-- Fast Test Simulator -->
+                            <div class="sim-actions-box">
+                                <div class="sim-label">⚡ Live Simulation (Test Without Stream):</div>
+                                <div class="sim-btn-row">
+                                    <button type="button" class="btn-sim" data-sim="comment" title="Chat interaction">💬 Chat</button>
+                                    <button type="button" class="btn-sim" data-sim="like" title="Heart like">❤️ Like</button>
+                                    <button type="button" class="btn-sim" data-sim="rose" title="Rose (1 Coin)">🌹 Rose (1c)</button>
+                                    <button type="button" class="btn-sim" data-sim="tiktok" title="TikTok (1 Coin)">🎵 TikTok (1c)</button>
+                                    <button type="button" class="btn-sim" data-sim="icecream" title="Ice Cream Cone (1 Coin)">🍦 Ice Cream (1c)</button>
+                                    <button type="button" class="btn-sim" data-sim="gg" title="GG (1 Coin)">🎮 GG (1c)</button>
+                                    <button type="button" class="btn-sim" data-sim="weights" title="Weights (1 Coin)">🏋️ Weights (1c)</button>
+                                    <button type="button" class="btn-sim" data-sim="fingerheart" title="Finger Heart (5 Coins)">🫰 Finger Heart (5c)</button>
+                                    <button type="button" class="btn-sim" data-sim="panda" title="Panda (5 Coins)">🐼 Panda (5c)</button>
+                                    <button type="button" class="btn-sim" data-sim="hi" title="Hi (5 Coins)">👋 Hi (5c)</button>
+                                    <button type="button" class="btn-sim" data-sim="mic" title="Mic (5 Coins)">🎤 Mic (5c)</button>
+                                    <button type="button" class="btn-sim" data-sim="minispeaker" title="Mini Speaker (1 Coin)">📢 Speaker (1c)</button>
+                                    <button type="button" class="btn-sim" data-sim="share" title="Share stream">↗️ Share</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- King of the Hill Arena Rules -->
+                        <div class="koth-rules-card">
+                            <div class="koth-title">👑 KING OF THE HILL RULES</div>
+                            <ul class="koth-list">
+                                <li><strong>Winner Defends:</strong> The winning ball heals and stays in the arena with an active streak.</li>
+                                <li><strong>Loser Leaves:</strong> The defeated ball is replaced by <strong>Slot #1</strong> from the queue.</li>
+                                <li><strong>Gift Priority:</strong> Donors lock the top slots. Higher coins beat lower coins. Equal coins respect first-come order.</li>
+                                <li><strong>Weapon Unlocks:</strong> In arena = instant weapon swap. In queue = enters with the chosen weapon.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Leaderboard Top 10 -->
+                        <div class="leaderboard-section">
+                            <div class="lb-header">
+                                <span class="lb-icon">🏆</span>
+                                <span class="lb-title">TOP 10 ARENA KINGS</span>
+                            </div>
+                            <div id="leaderboardContainer" class="lb-container">
+                                <!-- LeaderboardController renders here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <section class="explain">
+            <h3>Physics Engine: Why Does It Never Settle?</h3>
+            <p class="note">There is a real gravity vector pulling both fighters downward, <strong>yet the balls never settle or lose momentum</strong>. This is achieved through two harmonized mechanics: (1) <em>fully elastic boundary collisions</em> — reflection without velocity damping; and (2) an <em>enforced kinetic speed floor</em> — if a ball decelerates below threshold, the system imparts an elastic rebound impulse. No randomness, just deterministic chaos.</p>
+            <div class="grid3">
+                <div class="card">
+                    <div class="n">01</div>
+                    <h4>Gravity + Undamped Restitution</h4>
+                    <p>Every physics substep applies <code>vy += g</code>. Upon boundary contact, the velocity normal is inverted with <code>restitution = 1.0</code>, preserving total kinetic momentum.</p>
+                </div>
+                <div class="card">
+                    <div class="n">02</div>
+                    <h4>Vertical Apex Launch Floor</h4>
+                    <p>To ensure full-frame coverage, floor bounces calibrate vertical impulse to <code>v = √(2gh)</code> where <code>h</code> reaches 65–100% frame height, producing dynamic vertical trajectory.</p>
+                </div>
+                <div class="card">
+                    <div class="n">03</div>
+                    <h4>Spinning Weapon Collision Points</h4>
+                    <p>Each weapon rotates continuously at <code>angle += spin</code>. Tip contact checks calculate precise segment-to-circle intersections with calibrated hit cooldowns.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Main Module Entry Point -->
+    <script type="module" src="js/main.js?v=oop_fixed_v1"></script>
+</body>
+
+
+</html>

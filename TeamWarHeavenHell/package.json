@@ -1,0 +1,12 @@
+{
+  "name": "team-war-heaven-hell",
+  "version": "1.0.0",
+  "description": "Interactive TikTok Live Clone of @z.pk.yan's Heaven vs Hell Army War",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["tiktok", "live", "interactive-game", "heaven-vs-hell"],
+  "author": "",
+  "license": "ISC"
+}

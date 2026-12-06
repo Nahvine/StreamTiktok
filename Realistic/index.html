@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cối Cát Donate — Photorealistic Sandbox</title>
+  <meta name="description" content="Hệ thống game tương tác livestream cối cát donate với servo mở van và vật lý Three.js">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Importmap cho Three.js ES Modules -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.174.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.174.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <!-- Tone.js cho tổng hợp âm thanh servo van cơ khí -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+</head>
+<body>
+  <!-- 3D Canvas Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- UI Overlay (Minimal - Modern - WinUI 3) -->
+  <div class="ui-overlay">
+    <!-- Header Bar -->
+    <header class="header-bar">
+      <div class="interactive-panel app-title-group">
+        <div class="app-logo">C</div>
+        <div class="app-info">
+          <h1>Cối Cát Donate</h1>
+          <span class="stage-badge">Giai đoạn 0 — MVP Luồng Nghiệp Vụ</span>
+        </div>
+      </div>
+
+      <div class="interactive-panel status-badge-container">
+        <div id="ws-badge" class="status-indicator disconnected"></div>
+        <span id="ws-text" class="status-text">Đang kết nối WebSocket...</span>
+      </div>
+
+      <div class="interactive-panel metrics-row">
+        <div class="metric-item">
+          <span class="metric-label">Tốc độ cối</span>
+          <span id="bowl-speed-val" class="metric-value">0.60 rad/s</span>
+        </div>
+        <div class="metric-item" style="border-left: 1px solid var(--panel-border); padding-left: 12px;">
+          <span class="metric-label">Lượt Donate</span>
+          <span id="total-donates-val" class="metric-value">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Right Side: Live Donate Feed -->
+    <aside class="interactive-panel feed-panel">
+      <div class="feed-header">
+        <span>Nhật ký Donate</span>
+        <span class="audio-hint">🔊 Tone.js Ready</span>
+      </div>
+      <div id="donate-feed" class="donate-feed">
+        <!-- Feed items dynamically prepended here -->
+        <div class="feed-item" style="border-left: 3px solid #64748b;">
+          <div class="feed-content">
+            <span class="feed-user" style="color: var(--text-sub);">Hệ thống đã sẵn sàng</span>
+            <span class="feed-gift">Bấm nút bên dưới để test xả van cát</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Controls: 6 Tube Buttons & TikTok Connect -->
+    <footer class="bottom-controls">
+      <div class="interactive-panel tubes-panel">
+        <div class="panel-title-bar">
+          <span class="panel-title">Bảng Điều Khiển 6 Ống Cát (Test Donate)</span>
+          <span class="panel-hint">Nhấp vào ống để kích hoạt servo & van đổ cát</span>
+        </div>
+
+        <div class="tube-buttons-grid">
+          <!-- Ống 0: Đỏ -->
+          <button id="btn-test-tube-0" class="btn-tube" title="Ống 1: Đỏ (1 Xu)">
+            <span class="btn-tube-dot" style="background-color: #ef4444; color: #ef4444;"></span>
+            <span class="btn-tube-label">Ống 1 (Đỏ)</span>
+            <span class="btn-tube-sub">Hoa hồng (1x)</span>
+          </button>
+
+          <!-- Ống 1: Xanh dương -->
+          <button id="btn-test-tube-1" class="btn-tube" title="Ống 2: Xanh dương (5 Xu)">
+            <span class="btn-tube-dot" style="background-color: #3b82f6; color: #3b82f6;"></span>
+            <span class="btn-tube-label">Ống 2 (Lam)</span>
+            <span class="btn-tube-sub">Kem tuyết (5x)</span>
+          </button>
+
+          <!-- Ống 2: Vàng Amber -->
+          <button id="btn-test-tube-2" class="btn-tube" title="Ống 3: Vàng Amber (20 Xu)">
+            <span class="btn-tube-dot" style="background-color: #f59e0b; color: #f59e0b;"></span>
+            <span class="btn-tube-label">Ống 3 (Vàng)</span>
+            <span class="btn-tube-sub">Nước hoa (20x)</span>
+          </button>
+
+          <!-- Ống 3: Xanh ngọc -->
+          <button id="btn-test-tube-3" class="btn-tube" title="Ống 4: Xanh ngọc (50 Xu)">
+            <span class="btn-tube-dot" style="background-color: #10b981; color: #10b981;"></span>
+            <span class="btn-tube-label">Ống 4 (Lục)</span>
+            <span class="btn-tube-sub">Kính râm (50x)</span>
+          </button>
+
+          <!-- Ống 4: Tím -->
+          <button id="btn-test-tube-4" class="btn-tube" title="Ống 5: Tím (199 Xu)">
+            <span class="btn-tube-dot" style="background-color: #8b5cf6; color: #8b5cf6;"></span>
+            <span class="btn-tube-label">Ống 5 (Tím)</span>
+            <span class="btn-tube-sub">Vương miện (199x)</span>
+          </button>
+
+          <!-- Ống 5: Cam -->
+          <button id="btn-test-tube-5" class="btn-tube" title="Ống 6: Cam (500 Xu)">
+            <span class="btn-tube-dot" style="background-color: #f97316; color: #f97316;"></span>
+            <span class="btn-tube-label">Ống 6 (Cam)</span>
+            <span class="btn-tube-sub">Pháo hoa (500x)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="interactive-panel bottom-bar">
+        <form id="tiktok-connect-form" class="tiktok-form">
+          <input id="tiktok-username-input" type="text" class="input-field" placeholder="@username TikTok Live" spellcheck="false" autocomplete="off">
+          <button type="submit" class="btn-primary">Kết nối Live</button>
+          <span id="tiktok-status-msg" class="status-msg">Sẵn sàng nhận donate</span>
+        </form>
+        <span class="audio-hint">💡 Nhấp chuột bất kỳ để bật âm thanh servo</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Entry Script -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
